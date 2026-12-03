@@ -3,7 +3,8 @@
 import { asset } from './asset';
 import { MOODS } from './moods';
 
-const icon = (m: string) => asset(m === 'mascot' ? 'favicon-64.png' : `img/mood/${m}-64.png`);
+/** A mood's small picture (64 px): the tab icon and the nav mark. */
+export const moodIcon = (m: string) => asset(m === 'mascot' ? 'favicon-64.png' : `img/mood/${m}-64.png`);
 let link: HTMLLinkElement | null = null;
 let current = 0;
 let last = 0;
@@ -14,14 +15,14 @@ export function nextTabMood() {
   if (!link || now - last < 900) return;
   last = now;
   current = (current + 1 + Math.floor(Math.random() * (MOODS.length - 1))) % MOODS.length; // never the same twice
-  link.href = icon(MOODS[current]);
+  link.href = moodIcon(MOODS[current]);
 }
 
 export function startTabMoods() {
   if (link) return;
   link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!link) return;
-  for (const m of MOODS) new Image().src = icon(m);
+  for (const m of MOODS) new Image().src = moodIcon(m);
   let y = scrollY;
   addEventListener('scroll', () => {
     if (Math.abs(scrollY - y) < innerHeight * 0.8) return; // about once per screen scrolled
