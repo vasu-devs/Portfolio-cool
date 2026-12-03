@@ -138,14 +138,20 @@ export function runSwarm(waitMs = 0): SwarmRun {
     }
     CSS.highlights.set(HIDE, highlight);
 
+    // A frame reads the page's geometry first and writes styles last: a write before a read forces the browser to
+    // restyle and lay out again, once per cursor, which is what made the swarm stutter. Writes queue here until flush().
+    let writes: (() => void)[] = [];
+    const later = (f: () => void) => { writes.push(f); };
+    const flush = () => { const w = writes; writes = []; for (const f of w) f(); };
+
     let done = 0;
     const finishTask = (t: Task) => {
       if (t.state === 2) return;
       t.state = 2;
       done++;
-      if (t.kind === 'box') t.el.style.clipPath = t.saved ?? '';
-      else if (t.kind === 'line') t.el.style.borderColor = t.saved ?? '';
-      else if (t.kind === 'media') t.el.style.opacity = t.saved ?? '';
+      if (t.kind === 'box') later(() => { t.el.style.clipPath = t.saved ?? ''; });
+      else if (t.kind === 'line') later(() => { t.el.style.borderColor = t.saved ?? ''; });
+      else if (t.kind === 'media') later(() => { t.el.style.opacity = t.saved ?? ''; });
       else highlight.delete(t.hidden!);
     };
 
@@ -199,8 +205,7 @@ export function runSwarm(waitMs = 0): SwarmRun {
       const caret = document.createElement('div');
       caret.className = 'sw-caret';
       caret.style.cssText = `--c:${color}`;
-      root.prepend(sel, caret);
-      root.append(c);
+      later(() => { root.prepend(sel, caret); root.append(c); });
       // Enter from a random edge.
       const side = from === 'top' ? 2 : from === 'bottom' ? 3 : Math.floor(Math.random() * 4);
       const x = side === 0 ? -30 : side === 1 ? innerWidth + 30 : rand(0, innerWidth);
@@ -294,10 +299,15 @@ export function runSwarm(waitMs = 0): SwarmRun {
     }
 
     function place(el: HTMLElement, x: number, y: number, w: number, h: number) {
-      el.style.transform = `translate(${x}px, ${y}px)`;
-      el.style.width = `${Math.max(0, w)}px`;
-      el.style.height = `${Math.max(0, h)}px`;
+      later(() => {
+        el.style.transform = `translate(${x}px, ${y}px)`;
+        el.style.width = `${Math.max(0, w)}px`;
+        el.style.height = `${Math.max(0, h)}px`;
+      });
     }
+
+    const label = (c: Cursor, text: string) => later(() => { c.dims.textContent = text; });
+    const cls = (el: HTMLElement, name: string, on: boolean) => later(() => { el.classList.toggle(name, on); });
 
     const dimsFor = (r: DOMRect, w: number, h: number) => (r.width < 70 || r.height < 24 ? '' : `${Math.round(w)} × ${Math.round(h)}`);
 
@@ -311,15 +321,16 @@ export function runSwarm(waitMs = 0): SwarmRun {
         c.y = top + (bottom - top) * p;
         t.px = r.width ? clamp((c.x - r.left) / r.width, 0, 1) : 1;
         t.py = r.height ? clamp((c.y - r.top) / r.height, 0, 1) : 1;
-        if (t.kind === 'box') t.el.style.clipPath = `inset(0 ${(1 - t.px) * 100}% ${(1 - t.py) * 100}% 0)`;
+        const clip = `inset(0 ${(1 - t.px) * 100}% ${(1 - t.py) * 100}% 0)`;
+        if (t.kind === 'box') later(() => { t.el.style.clipPath = clip; });
         place(c.sel, r.left, r.top, c.x - r.left, c.y - r.top);
-        c.dims.textContent = dimsFor(r, r.width * p, r.height * p);
+        label(c, dimsFor(r, r.width * p, r.height * p));
       } else if (t.kind === 'media') {
         c.x = r.left + r.width / 2;
         c.y = r.top + r.height / 2;
-        t.el.style.opacity = String(p);
+        later(() => { t.el.style.opacity = String(p); });
         place(c.sel, r.left, r.top, r.width, r.height);
-        c.dims.textContent = dimsFor(r, r.width, r.height);
+        label(c, dimsFor(r, r.width, r.height));
       } else {
         const n = Math.round(t.node!.length * p);
         if (n > c.typed) { // a key tick as letters appear (one per ~45 ms: fast typing stays ticks, not a buzz)
@@ -342,9 +353,7 @@ export function runSwarm(waitMs = 0): SwarmRun {
     function leave(c: Cursor) {
       if (c.task && c.task.state === 1) c.task.state = 0; // hand it back
       c.task = null;
-      c.sel.classList.remove('on');
-      c.caret.classList.remove('on');
-      c.root.classList.remove('tap');
+      cls(c.sel, 'on', false); cls(c.caret, 'on', false); cls(c.root, 'tap', false);
       c.phase = 'leave'; c.t = 0; c.dur = rand(0.4, 0.6);
       c.fx = c.x; c.fy = c.y;
       c.tx = c.x < innerWidth / 2 ? -60 : innerWidth + 60;
@@ -383,15 +392,15 @@ export function runSwarm(waitMs = 0): SwarmRun {
           c.y = c.fy + dy * p + dx * arc;
           if (c.t >= c.dur) {
             c.phase = 'work'; c.t = 0; c.dur = workDur(c.task!) / pace;
-            c.root.classList.add('tap');
+            cls(c.root, 'tap', true);
             // It lands and presses: a tick now; a frame's swipe lasts as long as its drag; letters tick as they appear.
             const k = c.task!.kind;
             const pan = panAt(c.x);
             play(k === 'media' ? 'drop' : 'tap', { pan });
             if (k === 'box' || k === 'line') play('draw', { pan, dur: c.dur });
             c.typed = 0;
-            if (c.task!.kind !== 'text') c.sel.classList.add('on');
-            else if (c.task!.node!.length > 2) c.caret.classList.add('on'); // a lone display letter just appears
+            if (c.task!.kind !== 'text') cls(c.sel, 'on', true);
+            else if (c.task!.node!.length > 2) cls(c.caret, 'on', true); // a lone display letter just appears
           }
           break;
         }
@@ -404,7 +413,7 @@ export function runSwarm(waitMs = 0): SwarmRun {
         }
         case 'rest':
           if (c.t >= c.dur) {
-            c.sel.classList.remove('on'); c.caret.classList.remove('on'); c.root.classList.remove('tap');
+            cls(c.sel, 'on', false); cls(c.caret, 'on', false); cls(c.root, 'tap', false);
             c.phase = 'idle'; c.wait = 0; c.tx = c.x; c.ty = c.y;
           }
           break;
@@ -412,13 +421,14 @@ export function runSwarm(waitMs = 0): SwarmRun {
           const p = ease(Math.min(1, c.t / c.dur));
           c.x = c.fx + (c.tx - c.fx) * p;
           c.y = c.fy + (c.ty - c.fy) * p;
-          if (p >= 1) { c.root.remove(); c.sel.remove(); c.caret.remove(); cursors.splice(cursors.indexOf(c), 1); return; }
+          if (p >= 1) { later(() => { c.root.remove(); c.sel.remove(); c.caret.remove(); }); cursors.splice(cursors.indexOf(c), 1); return; }
           break;
         }
       }
       // Only write when it moved: a still cursor costs nothing per frame.
       if (Math.abs(c.x - c.wx) > 0.1 || Math.abs(c.y - c.wy) > 0.1) {
-        c.root.style.transform = `translate(${c.x}px, ${c.y}px)`;
+        const move = `translate(${c.x}px, ${c.y}px)`;
+        later(() => { c.root.style.transform = move; });
         c.wx = c.x; c.wy = c.y;
       }
     }
@@ -435,6 +445,7 @@ export function runSwarm(waitMs = 0): SwarmRun {
     function frame(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4; // read before any write
       if ((surveyT -= dt) <= 0) { survey(); surveyT = 0.12; }
       // A cursor comes in only for work nobody has picked up yet, and leaves when there is none.
       const open = pool.filter((e) => e.t.state === 0).length;
@@ -454,9 +465,9 @@ export function runSwarm(waitMs = 0): SwarmRun {
       for (const c of [...cursors]) step(c, dt);
       if ((hudT -= dt) <= 0) { renderHud(); hudT = 0.1; }
       // Done, or nothing left that can come into view (bottom of the page and idle): wrap up.
-      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
       stuck = !pool.length && atBottom && !cursors.some((c) => c.task) ? stuck + dt : 0;
       if (!ending && (done >= tasks.length || stuck > 1.2)) wrapUp();
+      flush();
       if (ending && !cursors.length) { cleanup(); return; }
       raf = requestAnimationFrame(frame);
     }
@@ -476,6 +487,7 @@ export function runSwarm(waitMs = 0): SwarmRun {
       closed = true;
       cancelAnimationFrame(raf);
       for (const t of tasks) finishTask(t);
+      flush();
       CSS.highlights.delete(HIDE);
       removeEventListener('keydown', onKey, true);
       root.remove();
