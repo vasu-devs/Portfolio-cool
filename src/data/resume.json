@@ -35,7 +35,7 @@
     {
       "role": "Full-Stack AI Engineer (Contract)",
       "company": "Confidential client (consumer-AI startup, UK)",
-      "dates": "May 2026 - Present",
+      "dates": "May 2026 - Nov 2026",
       "bullets": [
         "Rebuilt the AI assistant backend in Python and FastAPI; its score on a 54-case evaluation rose from 32 to 52.",
         "Cut time to first results in production from 72-122 s to under 10 s by profiling every stage.",
@@ -65,7 +65,7 @@
       "tech": "Tauri, Rust, React, Python, FastAPI, SQLite, LanceDB, Kuzu",
       "bullets": [
         "Built a desktop app that finds job leads, explains their fit and drafts tailored resumes, all on your own machine.",
-        "2,200+ GitHub stars and 365 forks after a 380K-view launch; 110 tagged releases."
+        "2,200+ GitHub stars and 360+ forks after a 380K-view launch; 110 tagged releases."
       ]
     },
     {
@@ -117,5 +117,5 @@
     "detail": "CGPA: 8.59"
   },
   "recognition": "Smart India Hackathon 2025 semifinalist: top 15 of 900+ teams. Oracle OCI AI Foundations Associate (98%). 8 merged open-source pull requests across 5 external repositories, including one in a 275k-star repository.",
-  "updated": "November 2026"
+  "updated": "December 2026"
 }

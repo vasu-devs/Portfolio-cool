@@ -47,9 +47,9 @@
   "id": 2,
   "title": "Full-Stack AI Engineer (Contract)",
   "company": "Confidential client",
-  "display_date": "May 2026 - Present",
-  "summary": "I run engineering end to end for a venture-backed consumer-AI startup: the AI assistant backend, data acquisition and enrichment, retrieval and recommendations, AWS operations, CI/CD and iOS releases.",
-  "description": "I run engineering end to end for a venture-backed consumer-AI startup: the AI assistant backend, data acquisition and enrichment pipelines, retrieval, search and recommendations, AWS operations, CI/CD and iOS releases, plus reviewing, integrating and releasing the team's work.\n\nAI assistant backend: I rebuilt the assistant as a Python/FastAPI service with tool orchestration, retrieval, conversation context and structured responses the mobile app renders, then took it to production. Time to first results went from 72-122 s to under 10 s by profiling every stage, with request deadlines, concurrency and deterministic fast paths. Golden and adversarial evaluation suites came next, because passing unit tests didn't prove useful behaviour.\n\nData acquisition and enrichment: the core acquisition engine (source adapters, pagination, normalisation, deduplication and data-quality gates), and enrichment pipelines that combine deterministic checks, model classification and image and text embeddings, taking coverage from 0% to 99.5%. An uncertain paid request is never silently repeated.\n\nRetrieval, search and recommendations: a multi-million-vector retrieval index answering in ~15-21 ms, keyword search from 10.6 s to 53 ms, and a recommender with a closed feedback loop across the AI service, the backend and the iOS app.\n\nAWS, CI/CD and releases: ECS/Fargate, ECR, Batch, Step Functions, Lambda, S3, DynamoDB, CloudFormation, IAM and CloudWatch, with guarded rollouts, immutable image identity, cost controls and incident containment. I own CI/CD in GitHub Actions and run iOS release engineering: signing and provisioning, self-hosted Mac runners, TestFlight and App Store submission.\n\nBackend and ownership: Node.js/TypeScript work on price and currency consistency, a notification pipeline rebuilt from 100% failed deliveries with truthful reporting, and idempotent credit accounting; onboarding packages, technical handoffs, a security assessment, and incidents owned end to end, including ones I caused.\n\nPython, FastAPI, MongoDB, vector search, Node.js, TypeScript, AWS, Docker, GitHub Actions, Swift, Xcode, TestFlight.",
+  "display_date": "May 2026 - Nov 2026",
+  "summary": "I ran engineering end to end for a venture-backed consumer-AI startup: the AI assistant backend, data acquisition and enrichment, retrieval and recommendations, AWS operations, CI/CD and iOS releases.",
+  "description": "I ran engineering end to end for a venture-backed consumer-AI startup: the AI assistant backend, data acquisition and enrichment pipelines, retrieval, search and recommendations, AWS operations, CI/CD and iOS releases, plus reviewing, integrating and releasing the team's work.\n\nAI assistant backend: I rebuilt the assistant as a Python/FastAPI service with tool orchestration, retrieval, conversation context and structured responses the mobile app renders, then took it to production. Time to first results went from 72-122 s to under 10 s by profiling every stage, with request deadlines, concurrency and deterministic fast paths. Golden and adversarial evaluation suites came next, because passing unit tests didn't prove useful behaviour.\n\nData acquisition and enrichment: the core acquisition engine (source adapters, pagination, normalisation, deduplication and data-quality gates), and enrichment pipelines that combine deterministic checks, model classification and image and text embeddings, taking coverage from 0% to 99.5%. An uncertain paid request is never silently repeated.\n\nRetrieval, search and recommendations: a multi-million-vector retrieval index answering in ~15-21 ms, keyword search from 10.6 s to 53 ms, and a recommender with a closed feedback loop across the AI service, the backend and the iOS app.\n\nAWS, CI/CD and releases: ECS/Fargate, ECR, Batch, Step Functions, Lambda, S3, DynamoDB, CloudFormation, IAM and CloudWatch, with guarded rollouts, immutable image identity, cost controls and incident containment. I owned CI/CD in GitHub Actions and ran iOS release engineering: signing and provisioning, self-hosted Mac runners, TestFlight and App Store submission.\n\nBackend and ownership: Node.js/TypeScript work on price and currency consistency, a notification pipeline rebuilt from 100% failed deliveries with truthful reporting, and idempotent credit accounting; onboarding packages, technical handoffs, a security assessment, and incidents owned end to end, including ones I caused.\n\nPython, FastAPI, MongoDB, vector search, Node.js, TypeScript, AWS, Docker, GitHub Actions, Swift, Xcode, TestFlight.",
   "highlights": [
    "Rebuilt the AI assistant as a Python/FastAPI service with tool orchestration and retrieval, and took it to production",
    "Cut time to first results from 72-122 s to under 10 s by profiling every stage",
@@ -58,9 +58,9 @@
    "Built a multi-million-vector retrieval index answering in ~15-21 ms; keyword search from 10.6 s to 53 ms",
    "Built a recommender with a closed feedback loop across the AI service, backend and iOS app",
    "Ran AWS operations with guarded rollouts, immutable image identity, cost controls and incident containment",
-   "Run iOS release engineering: signing, self-hosted Mac runners, TestFlight and App Store submission",
+   "Ran iOS release engineering: signing, self-hosted Mac runners, TestFlight and App Store submission",
    "Rebuilt a notification pipeline that was failing 100% of deliveries, with truthful delivery reporting",
-   "Review, integrate and release teammates' work, and own incidents end to end, including ones I caused"
+   "Reviewed, integrated and released teammates' work, and owned incidents end to end, including ones I caused"
   ],
   "skills": [
    "Python",
@@ -84,7 +84,7 @@
    "TestFlight",
    "Recommender Systems"
   ],
-  "current": true,
+  "current": false,
   "related_projects": [
    12,
    10,
