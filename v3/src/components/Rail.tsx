@@ -10,18 +10,20 @@ import { projectLink } from './ProjectOverlay';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Selected work: the section pins and scrolling down carries the cards sideways. Reduced motion gets a plain scroller. */
+/** Selected work: the section pins and scrolling down carries the cards sideways. Phones and reduced motion get a
+ *  plain sideways scroller instead (styles.css), set by media query so turning a tablet switches it live. */
 export function Rail({ items }: { items: Work[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { wrap.current!.classList.add('rail--native'); return; }
-    const dist = () => Math.max(0, track.current!.scrollWidth - wrap.current!.clientWidth);
-    gsap.to(track.current, {
-      x: () => -dist(),
-      ease: 'none',
-      scrollTrigger: { trigger: wrap.current!.closest('section'), start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+    gsap.matchMedia().add('(min-width: 641px) and (prefers-reduced-motion: no-preference)', () => {
+      const dist = () => Math.max(0, track.current!.scrollWidth - wrap.current!.clientWidth);
+      gsap.to(track.current, {
+        x: () => -dist(),
+        ease: 'none',
+        scrollTrigger: { trigger: wrap.current!.closest('section'), start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      });
     });
   }, { scope: wrap });
 

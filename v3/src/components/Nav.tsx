@@ -23,7 +23,7 @@ export function Nav() {
   return (
     <header className="nav">
       {/* Already home: the route doesn't change, so glide back up to the hero instead. */}
-      <Link to="/" className="nav-mark" onClick={() => { if (pathname === '/') lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: 'smooth' }); }}><img src={moodIcon(MOODS[mood])} alt="" width={28} height={28} />Vasu-Devs</Link>
+      <Link to="/" className="nav-mark" aria-label="Vasu-Devs, home" onClick={() => { if (pathname === '/') lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: 'smooth' }); }}><img src={moodIcon(MOODS[mood])} alt="" width={28} height={28} /><span className="nav-name">Vasu-Devs</span></Link>
       <nav aria-label="Pages">
         <NavLink to="/projects">Projects</NavLink>
         <NavLink to="/about">About</NavLink>

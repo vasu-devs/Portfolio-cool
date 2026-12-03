@@ -132,7 +132,6 @@ h1, h2, h3, p { margin: 0; }
 .h-work { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; padding: 5.5rem var(--pad) 2.5rem; overflow: hidden; background: var(--paper); }
 .h-work .sec-head { margin-bottom: 1.5rem; }
 .rail { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
-.rail--native { overflow-x: auto; }
 .rail-track { display: flex; gap: 1.2rem; width: max-content; will-change: transform; }
 .rail-card { display: flex; flex-direction: column; width: min(78vw, 540px); height: calc(100svh - 14rem); padding: 1.5rem; border-radius: 18px; background: var(--field); color: var(--ink); text-decoration: none; transition: box-shadow 0.4s var(--ease); }
 .rail-card:hover { box-shadow: 0 24px 50px rgb(13 13 18 / 0.18); }
@@ -145,6 +144,14 @@ h1, h2, h3, p { margin: 0; }
 .rail-card dl div { display: flex; flex-direction: column-reverse; }
 .rail-card dd { margin: 0; font: 400 1.9rem/0.95 var(--display); }
 .rail-card dt { font-size: 0.8rem; }
+@media (max-width: 640px), (prefers-reduced-motion: reduce) { .rail { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .rail-card { scroll-snap-align: center; } }
+/* A phone gets short cards that swipe sideways: no diagram (too small to read there; the project page has it). */
+@media (max-width: 640px) {
+  .h-work { min-height: 0; padding-bottom: 3.5rem; }
+  .rail-card { width: 84vw; height: auto; min-height: 21rem; }
+  .rail-diagram { display: none; }
+  .rail-card dl { margin-top: auto; padding-top: 1.5rem; }
+}
 
 /* Services */
 
@@ -333,7 +340,12 @@ h1, h2, h3, p { margin: 0; }
 .ov-actions :is(button, a):hover { background: var(--ink); color: #fff; }
 .ov-actions .ov-copy { width: auto; padding: 0 1rem; font-size: 0.85rem; }
 .ov-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
-@media (max-width: 640px) { .ov-sheet { inset: 1.5vh 0 0; } }
+@media (max-width: 640px) {
+  .ov-sheet { inset: 1.5vh 0 0; }
+  /* The bar holds one line: Copy (Markdown, a desktop job) goes; the résumé's Download PDF (a link) stays. */
+  .ov-actions button.ov-copy { display: none; }
+  .ov-bar > .mono { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 
 /* ---------- Overlay: next project ---------- */
 .ov-next { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.6rem; width: 100%; min-height: 100%; /* fills the sheet, then becomes the next page */ margin-top: 3rem; padding: 2rem var(--pad) 3rem; border: 0; background: var(--field); color: var(--ink); text-align: left; cursor: pointer; }
@@ -436,8 +448,21 @@ html.swarming body { visibility: hidden; }
 /* ---------- Phones ---------- */
 .foot-top > *, .foot-sheet dd { min-width: 0; }
 .foot-sheet dd { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  /* Hero on a phone: the line and its buttons come straight after the name, then the contact icons in one row.
+     "Now" and "Based in" are left to the experience list and the footer. */
+  .h-side { order: 3; padding-bottom: 0; }
+  .h-facts { order: 4; }
+  .h-facts > div:not(:has(.h-icons)):not(.h-visitors) { display: none; }
+  .h-facts > div:has(.h-icons) { grid-template-columns: 1fr; }
+  .h-facts > div:has(.h-icons) > dt { display: none; }
+  .h-facts .h-icons { display: flex; justify-content: space-between; }
+  /* Experience rows: date, company, role and the case-study link; the summary is in the case study and on About. */
+  .exp-sum { display: none; }
+}
 @media (max-width: 430px) {
-  .nav-cta { display: none; } /* Book a call stays first in the hero and the footer */
+  .nav-name { display: none; } /* the mascot alone marks home, so Book a call fits on the right */
+  .nav-mark { padding-right: 0.2rem; } .nav nav a { padding-inline: 0.5rem; } .nav-cta { padding: 0 0.7rem; }
   .h-meta { font-size: 0.68rem; gap: 0.45rem; }
   .h-meta img { display: none; } /* the mascot is already in the nav: keeps the line on one row */
   .foot-sheet div { grid-template-columns: 5.2rem 1fr; gap: 0.7rem; }
