@@ -27,7 +27,7 @@ export function ResumeBody() {
         <section className="case-sec"><h3>Projects</h3>
           <div className="rs-items">{r.projects.map((p) => (
             <article className="rs-item" key={p.name}>
-              <h4>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.name} ↗</a> : p.name} <span>· {p.label}</span></h4>
+              <h4>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.name}</a> : p.name} <span>· {p.label}</span></h4>
               <ul className="case-list">{p.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
               <ul className="chips">{p.tech.split(', ').map((t) => <li key={t}>{t}</li>)}</ul>
             </article>

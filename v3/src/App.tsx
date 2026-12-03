@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
-import { Agent } from './components/Agent';
 import { Home } from './pages/Home';
 import { WorkPage } from './pages/Work';
 import { ProjectOverlay } from './components/ProjectOverlay';
@@ -77,7 +76,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-      <Agent />
       <ProjectOverlay />
       <ScrollDot />
     </>

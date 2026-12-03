@@ -60,10 +60,5 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/agent.js": {
-      "maxDuration": 30
-    }
-  }
+  ]
 }

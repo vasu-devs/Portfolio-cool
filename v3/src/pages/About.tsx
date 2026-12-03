@@ -19,7 +19,7 @@ export function AboutPage() {
       <section className="ab-sec"><h2>On GitHub</h2><Heatmap /></section>
       <section className="ab-sec">
         <h2>Experience</h2>
-        <ol className="ab-roles">{experience.map((r) => <li key={r.id}><Link to={roleLink(r.id)}><p className="mono">{r.display_date}</p><h3>{r.company}<span>{r.title}</span></h3><p>{r.summary}</p><b className="exp-open">Case study →</b></Link></li>)}</ol>
+        <ol className="ab-roles">{experience.map((r) => <li key={r.id}><Link to={roleLink(r.id)}><p className="mono">{r.display_date}</p><h3>{r.company}<span>{r.title}</span></h3><p>{r.summary}</p><b className="exp-open">Case study</b></Link></li>)}</ol>
       </section>
       <section className="ab-sec">
         <h2>How I work</h2>

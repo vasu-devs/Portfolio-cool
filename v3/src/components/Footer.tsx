@@ -8,6 +8,7 @@ import { startSwarm, swarmVisit } from '../lib/swarm';
 import { siteMd } from '../lib/markdown';
 import { CopyButton, siteRoot } from './CopyButton';
 import { resumeLink } from './ProjectOverlay';
+import { Icon } from './Icon';
 
 const WORD = 'Vasu-Devs';
 
@@ -49,12 +50,12 @@ export function Footer() {
           <div><dt className="mono">Based in</dt><dd>India · <IstClock /> IST, works your hours</dd></div>
           <div><dt className="mono">Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
           <div><dt className="mono">Elsewhere</dt><dd className="foot-links">
-            {person.socials.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}
-            <Link to={resumeLink}>Résumé</Link>
+            {person.socials.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer"><Icon k={s.label} />{s.label}</a>)}
+            <Link to={resumeLink}><Icon k="Résumé" />Résumé</Link>
           </dd></div>
         </dl>
       </div>
-      <p className="foot-copy mono">© 2026 Vasu-Devs · <CopyButton className="foot-md" label="Copy this site as Markdown" text={() => siteMd(siteRoot())} /><span className="foot-rebuild"> · <button type="button" className="foot-swarm" onClick={rebuild}>Watch this page build ↺</button></span></p>
+      <p className="foot-copy mono">© 2026 Vasu-Devs · <CopyButton className="foot-md" label="Copy this site as Markdown" text={() => siteMd(siteRoot())} /><span className="foot-rebuild"> · <button type="button" className="foot-swarm" onClick={rebuild}>Watch this page build</button></span></p>
       <p className="foot-mark" ref={mark} aria-hidden="true">
         {[...WORD].map((ch, i) => <span key={i} style={{ ['--c' as string]: featuredWork[i % featuredWork.length].color }}>{ch}</span>)}
       </p>

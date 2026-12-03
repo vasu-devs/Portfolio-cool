@@ -24,7 +24,7 @@ export function ExperienceBody({ r }: { r: Role }) {
         {r.highlights.length > 0 && <section className="case-sec"><h3>Highlights</h3><ul className="case-list">{r.highlights.map((h) => <li key={h}>{h}</li>)}</ul></section>}
         {related.length > 0 && (
           <section className="case-sec"><h3>Projects</h3>
-            <ul className="case-related">{related.map((w) => <li key={w.slug}><Link to={projectLink(w.slug)}>{w.title} →</Link></li>)}</ul>
+            <ul className="case-related">{related.map((w) => <li key={w.slug}><Link to={projectLink(w.slug)}>{w.title}</Link></li>)}</ul>
           </section>
         )}
         <section className="case-sec"><h3>Stack</h3><ul className="chips">{r.skills.map((s) => <li key={s}>{s}</li>)}</ul></section>

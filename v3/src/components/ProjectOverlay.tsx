@@ -11,6 +11,7 @@ import { play } from '../lib/sound';
 import { projectMd, roleMd } from '../lib/markdown';
 import { CopyButton, siteRoot } from './CopyButton';
 import { asset } from '../lib/asset';
+import { Icon } from './Icon';
 
 /** Link targets that open a project (?p=slug) or a role (?x=id) over the current page, so it never reloads. */
 export const projectLink = (slug: string) => ({ search: `?p=${slug}` });
@@ -142,8 +143,8 @@ export function ProjectOverlay() {
           <div className="ov-actions">
             {resume ? <a className="ov-copy" href={asset('resume.pdf')} download="Vasudev-Siddh-Resume.pdf">Download PDF</a> : <>
               <CopyButton className="ov-copy" label="Copy" text={() => (w ? projectMd(w, siteRoot()) : roleMd(role!))} />
-              <button type="button" onClick={() => go(-1)} aria-label="Previous project">←</button>
-              <button type="button" onClick={() => go(1)} aria-label="Next project">→</button>
+              <button type="button" onClick={() => go(-1)} aria-label="Previous project"><Icon k="Prev" size={18} /></button>
+              <button type="button" onClick={() => go(1)} aria-label="Next project"><Icon k="Next" size={18} /></button>
             </>}
             <button type="button" ref={closeBtn} onClick={close} aria-label="Close">✕</button>
           </div>

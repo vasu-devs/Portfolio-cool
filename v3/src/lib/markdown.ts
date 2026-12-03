@@ -20,7 +20,7 @@ export function projectMd(w: Work, root: string) {
     w.summary,
     w.facts && list(w.facts.map((f) => `**${f.value}** ${f.label}`)),
     w.link && `${linkLabel(w.link)}: ${w.link}`,
-    d && `## How it works\n\n${d.caption}\n\n${list(d.edges.map(([a, b]) => `${label[a]} → ${label[b]}`))}`,
+    d && `## How it works\n\n${d.caption}\n\n${list(d.edges.map(([a, b]) => `${label[a]} to ${label[b]}`))}`,
     w.paragraphs.length && `## The detail\n\n${w.paragraphs.join('\n\n')}`,
     w.did.length && `## What I did\n\n${list(w.did)}`,
     `## Stack\n\n${w.skills.join(', ')}`,

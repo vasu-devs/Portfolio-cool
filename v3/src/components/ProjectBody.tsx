@@ -1,4 +1,7 @@
 import { GROUPS, linkLabel, type Work } from '../data/work';
+import { Icon } from './Icon';
+
+const LINK_ICON: Record<string, string> = { Code: 'GitHub', Watch: 'YouTube', Open: 'Link' };
 import { diagrams } from '../data/diagrams';
 import { Pipeline } from './Pipeline';
 
@@ -12,7 +15,7 @@ export function ProjectBody({ w }: { w: Work }) {
         <h2 className={`case-title${w.title.length > 34 ? ' is-long' : ''}`}>{w.title}</h2>
         <p className="case-line">{w.summary}</p>
         <p className="mono case-status">{w.role} · {w.status}</p>
-        {w.link && <div className="case-links"><a className="btn btn--ink" href={w.link} target="_blank" rel="noreferrer">{linkLabel(w.link)} ↗</a></div>}
+        {w.link && <div className="case-links"><a className="btn btn--ink" href={w.link} target="_blank" rel="noreferrer"><Icon k={LINK_ICON[linkLabel(w.link)]} />{linkLabel(w.link)}</a></div>}
         {w.facts && (
           <dl className="case-facts">
             {w.facts.map((f) => <div key={f.label}><dd>{f.value}</dd><dt>{f.label}</dt></div>)}
