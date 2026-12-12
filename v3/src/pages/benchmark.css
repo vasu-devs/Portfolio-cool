@@ -10,6 +10,7 @@
 .bench caption { text-align: left; padding-bottom: 0.75rem; border-bottom: 2px solid; }
 .bench th, .bench td { padding: 0.85rem 0.4rem; text-align: right; border-bottom: 1px solid var(--line); }
 .bench th:first-child { text-align: left; padding-left: 0; width: 37%; }
+.bench thead th { text-wrap: balance; }
 .bench td { font-family: var(--mono); white-space: nowrap; }
 .bench tbody tr:first-child { color: var(--blue); }
 .bench ul { padding-left: 1.2rem; }
@@ -17,5 +18,7 @@
   .bench { padding-top: 6.5rem; }
   .bench table { font-size: 0.8rem; }
   .bench th, .bench td { padding: 0.65rem 0.14rem; }
-  .bench th:first-child { width: 31%; overflow-wrap: anywhere; }
+  .bench th { overflow-wrap: anywhere; }
+  .bench th:first-child { width: 31%; }
+  .bench td { white-space: normal; }
 }

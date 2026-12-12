@@ -9,10 +9,12 @@ export const benchmark = {
   date: '2026-12-12',
   intro: 'In my Linux dictation benchmark, Moonshine base processed the first slice of speech in 54 ms. That sounds like a promise about how soon you’ll see a word. The timer actually stops before I even check whether the decoder returned one.',
   setup: 'I was choosing a speech recognition engine for Svara, my offline dictation app. I ran the comparison on an Intel Core i7-13650HX CPU. Here are three of the configurations I tested with the same recordings.',
+  caption: 'Svara Linux CPU benchmark',
+  columns: ['Engine', 'First window median', 'Full clip p95', 'Word error rate'],
   rows: [
-    { engine: 'Moonshine base', first: 54, final: 708, wer: '5.56%' },
-    { engine: 'faster-whisper base.en', first: 290, final: 514, wer: '8.33%' },
-    { engine: 'Moonshine base + Whisper small.en', first: 55, final: 2283, wer: '4.17%' },
+    ['Moonshine base', '54 ms', '708 ms', '5.56%'],
+    ['faster-whisper base.en', '290 ms', '514 ms', '8.33%'],
+    ['Moonshine base + Whisper small.en', '55 ms', '2283 ms', '4.17%'],
   ],
   sections: [
     {

@@ -2,6 +2,7 @@
 // ~/archive/e by scripts/sync-content.mjs) and are shown verbatim. Facts on featured projects come only from the
 // Evidence Ledger (§16) of his content.md.
 import raw from './projects.json' with { type: 'json' };
+import { descriptions } from './search-descriptions.ts';
 
 export type Group = 'client' | 'ai' | 'tools' | 'play';
 export const GROUPS: { id: Group; label: string; blurb: string }[] = [
@@ -77,4 +78,4 @@ export const examples = [
   { id: 65, label: 'browser automation', text: 'The jevbrowse prototype lets AI agents drive a browser with Playwright and verify the result of each action.' },
 ].map((example) => ({ ...example, project: work.find((w) => w.id === example.id)! }));
 
-export const searchSummary = (w: Work) => examples.find((item) => item.id === w.id)?.text ?? w.summary;
+export const searchSummary = (w: Work) => descriptions[w.id] ?? examples.find((item) => item.id === w.id)?.text ?? w.summary;

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { person } from '../content';
-import { benchmark } from '../data/benchmark';
+import { notes } from '../data/notes';
 import { GROUPS, linkLabel, type Work } from '../data/work';
 import { Icon } from './Icon';
 
@@ -20,7 +20,7 @@ export function ProjectBody({ w }: { w: Work }) {
         <p className="mono case-status">{w.role} · {w.status}</p>
         {w.link && <div className="case-links"><a className="btn btn--ink" href={w.link} target="_blank" rel="noreferrer"><Icon k={LINK_ICON[linkLabel(w.link)]} />{linkLabel(w.link)}</a>
           {w.slug === 'justhireme' && <Link className="btn" to="/lab/gate">Try the job filter</Link>}
-          {w.slug === 'svara' && <Link className="btn" to={benchmark.path}>Read the CPU benchmark</Link>}
+          {notes.filter((n) => n.project.slug === w.slug).map((n) => <Link className="btn" key={n.path} to={n.path}>{n.label}</Link>)}
         </div>}
         {w.facts && (
           <dl className="case-facts">

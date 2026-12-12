@@ -1,7 +1,7 @@
 // One source for the static HTML and for navigation without a page load.
 import { person } from '../content.ts';
 import { expertise, topicFor } from '../data/expertise.ts';
-import { benchmark } from '../data/benchmark.ts';
+import { noteFor, notePages } from '../data/notes.ts';
 import { featuredWork, searchSummary, work, type Work } from '../data/work.ts';
 
 export const origin = 'https://www.siddhvasudev.com';
@@ -10,7 +10,7 @@ const clip = (s: string) => s.length <= 158 ? s : `${s.slice(0, s.lastIndexOf(' 
 
 export const mainPages = {
   ...expertise,
-  [benchmark.path]: benchmark,
+  ...notePages,
   '/': {
     title: 'Vasudev Siddh (Vasu-Devs) | AI Engineer in India',
     description: 'Vasudev Siddh builds voice AI agents, document search and browser automation. Explore his case studies or get in touch about freelance work and AI engineering roles.',
@@ -34,6 +34,7 @@ export function metadata(page: Page, base: string) {
   const w = typeof page === 'object' ? page : undefined;
   const path = typeof page === 'string' ? page : projectPath(page.slug);
   const topic = topicFor(path);
+  const note = noteFor(path);
   const root = origin + base;
   const url = root + path.slice(1);
   const { title, description } = typeof page === 'string'
@@ -65,15 +66,15 @@ export function metadata(page: Page, base: string) {
       { '@type': 'BreadcrumbList', itemListElement: [['Home', root], ['Projects', `${root}projects`], [w.title, url]]
         .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     );
-  } else if (path === benchmark.path) {
+  } else if (note) {
     const article = { '@id': `${url}#article` };
     graph.push(
       { ...webPage, '@type': 'WebPage', mainEntity: article },
       {
-        ...article, '@type': 'Article', headline: benchmark.heading, description, url, author,
-        datePublished: benchmark.date, inLanguage: 'en', mainEntityOfPage: { '@id': webPage['@id'] },
-        about: { '@id': `${root}projects/svara#project`, name: 'Svara' },
-        citation: benchmark.sources.map((s) => s.url),
+        ...article, '@type': 'Article', headline: note.heading, description, url, author,
+        datePublished: note.date, inLanguage: 'en', mainEntityOfPage: { '@id': webPage['@id'] },
+        about: { '@id': `${root}projects/${note.project.slug}#project`, name: note.name },
+        citation: note.sources.map((s) => s.url),
       },
     );
   } else if (topic) {
@@ -102,5 +103,5 @@ export function metadata(page: Page, base: string) {
     });
   }
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-  return { path, title, description, url, markdown, type: w || path === benchmark.path ? 'article' : 'website', ld };
+  return { path, title, description, url, markdown, type: w || note ? 'article' : 'website', ld };
 }

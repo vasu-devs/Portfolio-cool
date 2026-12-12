@@ -3,7 +3,7 @@
 import { GROUPS, work, shownWork, featuredWork, examples, searchSummary, linkLabel, type Work } from '../data/work.ts';
 import { diagrams } from '../data/diagrams.ts';
 import { topics, type Topic } from '../data/expertise.ts';
-import { benchmark as note } from '../data/benchmark.ts';
+import { notes, type Note } from '../data/notes.ts';
 import { person, principles, openSource } from '../content.ts';
 import experience from '../data/experience.json' with { type: 'json' };
 
@@ -12,19 +12,20 @@ const list = (items: string[]) => items.map((s) => `- ${s}`).join('\n');
 /** Listed projects first, in the site's order, then the rest. */
 export const allWork = shownWork.concat(work.filter((w) => !w.shown));
 
-const noteLink = (root: string, ext = '') => `[${note.heading}](${root}${note.path.slice(1)}${ext})`;
+const noteLink = (note: Note, root: string, ext = '') => `[${note.heading}](${root}${note.path.slice(1)}${ext})`;
 
-export function benchmarkMd(root: string) {
+export function noteMd(note: Note, root: string) {
   return [
     `# ${note.heading}`,
     `[${person.name}](${root}about) · ${note.date}`,
     note.intro, note.setup,
-    '## Svara Linux CPU benchmark',
-    list(note.rows.map((r) => `**${r.engine}** · First window median ${r.first} ms · Full clip p95 ${r.final} ms · Word error rate ${r.wer}`)),
+    `## ${note.caption}`,
+    list(note.rows.map(([label, ...cells]) =>
+      [`**${label}**`, ...cells.map((value, i) => `${note.columns[i + 1]} ${value}`)].join(' · '))),
     ...note.sections.flatMap((s) => [`## ${s.heading}`, ...s.text]),
     '## Code and data',
     list(note.sources.map((s) => `[${s.label}](${s.url})`)),
-    `[Svara case study](${root}projects/svara) · [More voice AI work](${root}expertise/voice-ai)`,
+    `[${note.name} case study](${root}projects/${note.project.slug}) · [${note.more}](${root}${note.topic.slice(1)})`,
   ].join('\n\n');
 }
 
@@ -40,7 +41,7 @@ export function topicMd(topic: Topic, root: string) {
     list(topic.cases.map(({ project, name, detail }) =>
       `[${name}](${root}projects/${project.slug}) (${project.status}). ${detail}`)),
     `## ${topic.question}`, topic.answer,
-    topic.path === '/expertise/voice-ai' && noteLink(root),
+    ...notes.filter((n) => n.topic === topic.path).map((n) => noteLink(n, root)),
     `[All projects](${root}projects) · [Email ${person.name}](mailto:${person.email}) · [Book a call](${person.call})`,
   ].filter(Boolean).join('\n\n');
 }
@@ -57,7 +58,7 @@ export function projectMd(w: Work, root: string) {
     w.facts && list(w.facts.map((f) => `**${f.value}** ${f.label}`)),
     w.link && `${linkLabel(w.link)}: ${w.link}`,
     w.slug === 'justhireme' && `[Try the job filter](${root}lab/gate)`,
-    w.slug === 'svara' && noteLink(root),
+    ...notes.filter((n) => n.project.slug === w.slug).map((n) => noteLink(n, root)),
     d && `## How it works\n\n${d.caption}\n\n${list(d.edges.map(([a, b]) => `${label[a]} to ${label[b]}`))}`,
     w.paragraphs.length && `## The detail\n\n${w.paragraphs.join('\n\n')}`,
     w.did.length && `## What I did\n\n${list(w.did)}`,
@@ -88,7 +89,7 @@ export function homeMd(root: string) {
   return [
     intro(root),
     topicListMd(root),
-    `## Engineering notes\n\n${noteLink(root)}`,
+    `## Engineering notes\n\n${list(notes.map((n) => noteLink(n, root)))}`,
     `## Experience\n\n${list(experience.map((r) => `**${r.title} at ${r.company}** (${r.display_date}). ${r.summary}`))}`,
     `## Selected work\n\n${list(featuredWork.map((w) => `[${w.title}](${root}projects/${w.slug}): ${w.summary}`))}`,
     `[All projects](${root}projects) · [About and open source](${root}about)`,
@@ -103,7 +104,7 @@ export function llmsTxt(root: string) {
   return [
     intro(root),
     topicListMd(root, '.md'),
-    `## Engineering notes\n\n- ${noteLink(root, '.md')}\n- [RSS](${root}feed.xml)`,
+    `## Engineering notes\n\n${list(notes.map((n) => noteLink(n, root, '.md')))}\n- [RSS](${root}feed.xml)`,
     examplesMd(root),
     `## Pages\n\n${list([`[Home](${root})`, `[Projects](${root}projects)`, `[About](${root}about)`, `[Portfolio as JSON](${root}portfolio.json)`, `[The whole site in one file](${root}llms-full.txt)`])}`,
     projectListMd(root, '.md'),
@@ -130,7 +131,7 @@ export const aboutMd = (root: string) => [
 export function siteMd(root: string) {
   return [
     aboutMd(root),
-    benchmarkMd(root).replace(/^#/gm, '##'),
+    ...notes.map((n) => noteMd(n, root).replace(/^#/gm, '##')),
     ...topics.map((topic) => topicMd(topic, root).replace(/^#/gm, '##')),
     `## Projects\n\n${allWork.map((w) => projectMd(w, root).replace(/^#/gm, '###')).join('\n\n---\n\n')}`,
   ].join('\n\n') + '\n';

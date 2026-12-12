@@ -5,7 +5,7 @@ import { person } from '../content';
 import { lenis } from '../lib/smooth';
 import { featuredWork } from '../data/work';
 import { topics } from '../data/expertise';
-import { benchmark } from '../data/benchmark';
+import { notes } from '../data/notes';
 import { startSwarm, swarmVisit } from '../lib/swarm';
 import { siteMd } from '../lib/markdown';
 import { CopyButton, siteRoot } from './CopyButton';
@@ -54,7 +54,7 @@ export function Footer() {
             {topics.map(({ path, heading }) => <Link key={path} to={path}>{heading}</Link>)}
           </dd></div>
           <div><dt className="mono">Notes</dt><dd className="foot-links">
-            <Link to={benchmark.path}>Svara CPU benchmark</Link>
+            {notes.map((note) => <Link key={note.path} to={note.path}>{note.label}</Link>)}
             <a href={import.meta.env.BASE_URL + 'feed.xml'}>RSS</a>
           </dd></div>
           <div><dt className="mono">Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>

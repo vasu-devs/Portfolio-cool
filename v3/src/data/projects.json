@@ -999,7 +999,7 @@
  {
   "id": 33,
   "title": "Personal Portfolio With Themed Realms, Case Studies and a Contact API",
-  "link": "https://siddhvasudev.com",
+  "link": "https://www.siddhvasudev.com/bleach/",
   "role": "Creator, sole engineer",
   "confidential": false,
   "skills": [
@@ -1271,7 +1271,7 @@
  {
   "id": 42,
   "title": "AI Email Drafting Tool With Tone and Length Control",
-  "link": "https://email-drafter-three.vercel.app",
+  "link": "https://github.com/vasu-devs/EmailDrafter",
   "role": "Creator, sole engineer",
   "confidential": false,
   "skills": [
@@ -1283,7 +1283,7 @@
    "LLM Integration"
   ],
   "description": "Writing the same kind of email repeatedly, in the right register, is a real recurring time cost - and generic AI drafts consistently land in the wrong tone.\n\nTwo modes: draft from scratch with a prompt plus optional tone and length hints, or refine an existing draft with instructions. Live preview before you copy or send.\n\nTwo design decisions worth naming. The draft and refine paths are separate endpoints rather than one endpoint with a mode flag, which gives genuine prompt-level control over each. And every API call in the frontend goes through a single thin wrapper module, so the base URL is environment-swappable and the entire backend can be replaced without touching a single component.\n\nPython, FastAPI, React, Vite, Tailwind.",
-  "status": "live",
+  "status": "complete",
   "domains": [
    "AI Apps",
    "Full-Stack"

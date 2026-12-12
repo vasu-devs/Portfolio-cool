@@ -4,8 +4,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { esc, mdToHtml } from './md-html.ts';
-import { aboutMd, allWork, benchmarkMd, homeMd, llmsTxt, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
-import { benchmark } from '../src/data/benchmark.ts';
+import { aboutMd, allWork, homeMd, llmsTxt, noteMd, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { notes } from '../src/data/notes.ts';
+import { indexNowMarker } from './indexnow.ts';
 import { topics } from '../src/data/expertise.ts';
 import { searchSummary } from '../src/data/work.ts';
 import { person } from '../src/content.ts';
@@ -22,15 +23,16 @@ export function seo(): Plugin {
     configResolved(c) { base = c.base; outDir = resolve(c.root, c.build.outDir); },
     closeBundle() {
       const root = origin + base;
-      const note = benchmarkMd(root);
-      const noteUrl = root + benchmark.path.slice(1);
+      const articles = notes.map((note) => ({
+        note, url: root + note.path.slice(1), markdown: noteMd(note, root),
+      }));
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8');
       const pages: [Page, string][] = [
         ['/', homeMd(root)],
         ['/projects', `# Projects by ${person.name}\n\n${topicListMd(root)}\n\n${projectListMd(root)}`],
         ...topics.map((topic): [Page, string] => [topic.path, topicMd(topic, root)]),
         ['/about', aboutMd(root)],
-        [benchmark.path, note],
+        ...articles.map(({ note, markdown }): [Page, string] => [note.path, markdown]),
         ['/lab/gate', `# JustHireMe job filter\n\nTry the [JustHireMe](${root}projects/justhireme) quality gate by ${person.name}. With JavaScript enabled, paste a job description or choose an example to see the score and the reasons for accepting or filtering it.`],
         ...allWork.map((w): [Page, string] => [w, projectMd(w, root)]),
       ];
@@ -81,8 +83,10 @@ export function seo(): Plugin {
       const portfolio = {
         name, handle, intro, about, specialties, email, call, socials, url: root, resume: `${root}resume.html`,
         feed: `${root}feed.xml`,
-        notes: [{ title: benchmark.heading, description: benchmark.description, date: benchmark.date,
-          url: noteUrl, markdown: noteUrl + '.md', sources: benchmark.sources }],
+        notes: articles.map(({ note, url }) => ({
+          title: note.heading, description: note.description, date: note.date, url,
+          markdown: url + '.md', sources: note.sources, project: `${root}projects/${note.project.slug}`,
+        })),
         expertise: topics.map(({ path, heading, description, cases }) => ({
           name: heading, description, url: root + path.slice(1), markdown: root + path.slice(1) + '.md',
           projects: cases.map(({ project }) => `${root}projects/${project.slug}`),
@@ -104,16 +108,21 @@ export function seo(): Plugin {
   <atom:link href="${root}feed.xml" rel="self" type="application/rss+xml" />
   <description>First-hand notes on building and measuring AI systems.</description>
   <language>en</language>
-  <item>
-    <title>${esc(benchmark.heading)}</title>
-    <link>${noteUrl}</link>
-    <guid isPermaLink="true">${noteUrl}</guid>
-    <description>${esc(mdToHtml(note))}</description>
-  </item>
+${articles.map(({ note, url, markdown }) => `  <item>
+    <title>${esc(note.heading)}</title>
+    <link>${url}</link>
+    <guid isPermaLink="true">${url}</guid>
+    <description>${esc(mdToHtml(markdown))}</description>
+  </item>`).join('\n')}
 </channel>
 </rss>\n`);
       // The build date says nothing about when an individual case study changed.
       urls.add(`${root}resume.html`);
+      // Verification only. Notify search engines after the live URLs have been checked.
+      if (base === '/' && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_ID) {
+        const marker = indexNowMarker(process.env.VERCEL_PROJECT_ID, new URL(root).hostname);
+        writeFileSync(join(outDir, marker + '.txt'), marker);
+      }
       writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
       console.log(`seo: ${urls.size} sitemap URLs, ${pages.length} Markdown pages and ${allWork.length} projects under ${root}`);
     },

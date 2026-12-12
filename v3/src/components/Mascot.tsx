@@ -14,15 +14,29 @@ export function Mascot() {
   const run = useRef<gsap.core.Timeline | null>(null);
   const shown = useRef('mascot'); // the mood on screen now (state lags a render behind)
 
-  // Load every mood up front so the swap is instant.
-  useEffect(() => { for (const m of MOODS) new Image().src = src(m); }, []);
+  // Warm only the next image, and only once someone approaches the control.
+  const pending = useRef<{ mood: string; image: HTMLImageElement } | null>(null);
+  const prepare = () => {
+    if (pending.current) return pending.current;
+    const others = MOODS.filter((m) => m !== shown.current);
+    const image = new Image();
+    const next = others[Math.floor(Math.random() * others.length)];
+    image.src = src(next);
+    pending.current = { mood: next, image };
+    return pending.current;
+  };
   useEffect(() => () => { run.current?.progress(1); }, []); // leaving the page mid-swap: finish and clean up
 
   const swap = () => {
     run.current?.progress(1); // a click mid-swap finishes that one at once, so every click answers
-    const others = MOODS.filter((m) => m !== shown.current);
-    const next = others[Math.floor(Math.random() * others.length)];
-    const show = () => { shown.current = next; setMood(next); };
+    const { mood: next, image } = prepare();
+    pending.current = null;
+    shown.current = next;
+    const show = () => {
+      const apply = () => { if (shown.current === next && img.current) setMood(next); };
+      if (image.complete && image.naturalWidth) apply();
+      else void image.decode().then(apply, () => { /* Keep the current image if this one is unavailable. */ });
+    };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
 
     // One named agent, drawn like the swarm's: arrow + tag, and a selection box with live dimensions.
@@ -65,7 +79,7 @@ export function Mascot() {
   };
 
   return (
-    <button type="button" className="mascot" ref={wrap} onClick={swap} aria-label="Change Vasu's mood">
+    <button type="button" className="mascot" ref={wrap} onPointerEnter={prepare} onFocus={prepare} onClick={swap} aria-label="Change Vasu's mood">
       <img ref={img} src={src(mood)} alt={mood === 'mascot' ? "Vasu's mascot" : `Vasu's mascot, ${mood}`} width={640} height={618} draggable={false} />
       <span className="mono mascot-hint">Click me for a new mood</span>
     </button>

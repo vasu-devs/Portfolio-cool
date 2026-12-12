@@ -110,8 +110,8 @@
       "destination": "/expertise/:slug/index.html"
     },
     {
-      "source": "/notes/svara-linux-dictation",
-      "destination": "/notes/svara-linux-dictation/index.html"
+      "source": "/notes/:slug([a-z0-9-]+)",
+      "destination": "/notes/:slug/index.html"
     },
     {
       "source": "/lab/gate",
@@ -119,6 +119,22 @@
     }
   ],
   "headers": [
+    {
+      "source": "/assets/:name([a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{8,}).:ext(js|css)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/index.md",
+      "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/:page(about|projects).md",
+      "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/:page>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/:section(notes|expertise|projects|lab)/:slug([a-z0-9-]+).md",
+      "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/:section/:slug>; rel=\"canonical\"" }]
+    },
     {
       "source": "/resume.pdf",
       "headers": [

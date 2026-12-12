@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bySlug } from './data/work';
 import { topics, topicFor } from './data/expertise';
-import { benchmark } from './data/benchmark';
+import { notes, noteFor } from './data/notes';
 import { projectPath } from './lib/metadata';
 import { updatePageHead } from './lib/page-head';
 import { Nav } from './components/Nav';
@@ -26,8 +26,8 @@ import { startTraffic } from './lib/traffic';
 import { ScrollDot } from './components/ScrollDot';
 
 const titleFor = (path: string) =>
-  path === benchmark.path ? 'Svara' :
-  path === '/' ? 'Home' : path === '/projects' ? 'Projects' : path === '/about' ? 'About' : topicFor(path)?.heading ?? 'Vasu-Devs';
+  path === '/' ? 'Home' : path === '/projects' ? 'Projects' : path === '/about' ? 'About' :
+    noteFor(path)?.name ?? topicFor(path)?.heading ?? 'Vasu-Devs';
 
 export default function App() {
   useSmooth();
@@ -39,7 +39,7 @@ export default function App() {
   const path = pathname.replace(/\/+$/, '') || '/';
   // Opening or paging through a case study must not reset the underlying filters or scroll position.
   const from = state?.background;
-  const background = project ? (from === '/' || from === '/about' || from === benchmark.path || topicFor(from) ? from : '/projects') : path;
+  const background = project ? (from === '/' || from === '/about' || noteFor(from) || topicFor(from) ? from : '/projects') : path;
   const [shown, setShown] = useState<string>(background);
   const shownPath = useRef<string>(background);
   useEffect(() => updatePageHead(project ?? path), [project, path]);
@@ -77,13 +77,14 @@ export default function App() {
     if (!opening) return;
     gsap.set(curtain.current, { yPercent: 0, autoAlpha: 1 });
     let lift: gsap.core.Tween | undefined;
-    const show = () => {
+    const show = (hasFont = false) => {
       if (lift) return;
-      label.current!.textContent = 'Vasu-Devs';
-      lift = gsap.to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: 0.55 });
+      label.current!.textContent = hasFont ? 'Vasu-Devs' : '';
+      lift = gsap.to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: hasFont ? 0.55 : 0 });
     };
-    void Promise.race([document.fonts.load('400 1em Tanker'), new Promise((r) => setTimeout(r, 1200))]).then(show);
-    return () => { show(); lift!.progress(1); };
+    const timeout = window.setTimeout(() => show(), 1200);
+    void document.fonts.load('400 1em Tanker').then((faces) => show(faces.length > 0), () => show());
+    return () => { clearTimeout(timeout); show(); lift!.progress(1); };
   }, []);
 
   useEffect(startTabMoods, []);
@@ -104,7 +105,7 @@ export default function App() {
           {/* Old /work links keep working. */}
           <Route path="/work" element={<Navigate to="/projects" replace />} />
           <Route path="/lab/gate" element={<GateLab />} />
-          <Route path={benchmark.path} element={<BenchmarkPage />} />
+          {notes.map((note) => <Route key={note.path} path={note.path} element={<BenchmarkPage note={note} />} />)}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
