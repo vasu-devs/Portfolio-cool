@@ -13,7 +13,7 @@
          which stays in the HTML for crawlers and readers without JavaScript. -->
     <script>document.documentElement.classList.add('js')</script>
     <style>
-      html.js body:has(#root > .pre) { background: #2d4bff; }
+      html.js:has(#root > .pre) { background: #2d4bff; }
       html.js #root > .pre { visibility: hidden; }
       .pre { max-width: 76ch; margin: 2rem auto; padding: 0 1.25rem; overflow-wrap: anywhere; }
       .pre :is(h1,h2,h3,p) { margin-block: 1em; }
