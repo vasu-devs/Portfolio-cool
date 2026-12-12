@@ -17,7 +17,7 @@ export const mainPages = {
   },
   '/lab/gate': {
     title: 'JustHireMe Job Filter Demo | Vasudev Siddh',
-    description: 'Test a job listing against the JustHireMe quality filter. See how eligibility, dates and job details affect the score in your browser.',
+    description: 'Try the JustHireMe job filter. See why the same listing scores 91 after seven days and 56 after eight, or paste a job to check its score in your browser.',
   },
   '/about': {
     title: 'About Vasudev Siddh | AI & Full-Stack Engineer',

@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { esc, mdToHtml } from './md-html.ts';
-import { aboutMd, allWork, homeMd, llmsTxt, noteMd, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { aboutMd, allWork, gateMd, homeMd, llmsTxt, noteMd, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { gateExample } from '../src/lab/gateExample.ts';
 import { notes } from '../src/data/notes.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { topics } from '../src/data/expertise.ts';
@@ -33,7 +34,7 @@ export function seo(): Plugin {
         ...topics.map((topic): [Page, string] => [topic.path, topicMd(topic, root)]),
         ['/about', aboutMd(root)],
         ...articles.map(({ note, markdown }): [Page, string] => [note.path, markdown]),
-        ['/lab/gate', `# JustHireMe job filter\n\nTry the [JustHireMe](${root}projects/justhireme) quality gate by ${person.name}. With JavaScript enabled, paste a job description or choose an example to see the score and the reasons for accepting or filtering it.`],
+        ['/lab/gate', gateMd(root)],
         ...allWork.map((w): [Page, string] => [w, projectMd(w, root)]),
       ];
       const urls = new Set<string>();
@@ -83,6 +84,8 @@ export function seo(): Plugin {
       const portfolio = {
         name, handle, intro, about, specialties, email, call, socials, url: root, resume: `${root}resume.html`,
         feed: `${root}feed.xml`,
+        demos: [{ name: gateExample.name, url: root + 'lab/gate', markdown: root + 'lab/gate.md',
+          description: gateExample.intro, source: gateExample.source, project: root + 'projects/justhireme' }],
         notes: articles.map(({ note, url }) => ({
           title: note.heading, description: note.description, date: note.date, url,
           markdown: url + '.md', sources: note.sources, project: `${root}projects/${note.project.slug}`,

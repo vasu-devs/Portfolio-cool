@@ -1,19 +1,20 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { evaluateLead, type Lead } from '../lab/jhmGate';
 import fixture from '../lab/jhm-gate-parity.json';
+import { gateExample } from '../lab/gateExample';
 
 // JustHireMe's lead quality gate, running in the page. Presets are the synthetic postings from the parity test.
 const DAY = 86_400_000;
-const AGES = [['today', 0], ['2 days ago', 2], ['10 days ago', 10], ['30 days ago', 30], ['no date', -1]] as const;
+const AGES = [['today', 0], ['yesterday', 1], ['2 days ago', 2], ['7 days ago', 7], ['8 days ago', 8], ['10 days ago', 10], ['30 days ago', 30], ['no date', -1]] as const;
 const PRESETS: { label: string; name: string; age: number }[] = [
-  { label: 'A real role', name: 'good', age: 2 },
+  { label: 'Backend engineer', name: 'good', age: 2 },
   { label: 'Unpaid gig', name: 'unpaid', age: 1 },
   { label: 'Senior, beginner feed', name: 'senior-for-junior', age: 0 },
   { label: 'A month old', name: 'stale', age: 30 },
   { label: 'Scraper junk', name: 'boilerplate', age: 1 },
 ];
-const SOURCE = 'https://github.com/vasu-devs/JustHireMe/blob/v1.7.0/backend/discovery/quality_gate.py';
 
 type Form = { title: string; company: string; description: string; url: string; age: number; beginner: boolean };
 const fromPreset = (name: string, age: number): Form => {
@@ -24,11 +25,10 @@ const fromPreset = (name: string, age: number): Form => {
 export function GateLab() {
   const [form, setForm] = useState<Form>(() => fromPreset('good', 2));
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
-  const verdict = useMemo(() => {
-    const lead: Lead = { title: form.title, company: form.company, description: form.description, url: form.url,
-      posted_date: form.age < 0 ? undefined : new Date(Date.now() - form.age * DAY).toISOString() };
-    return evaluateLead(lead, { targetLevel: form.beginner ? 'junior' : 'any' });
-  }, [form]);
+  // A relative age has no dependence on today's date. Use the same clock for both sides.
+  const lead: Lead = { title: form.title, company: form.company, description: form.description, url: form.url,
+    posted_date: form.age < 0 ? undefined : new Date(fixture.now - form.age * DAY).toISOString() };
+  const verdict = evaluateLead(lead, { targetLevel: form.beginner ? 'junior' : 'any', now: fixture.now });
 
   // The score counts to its new value instead of jumping.
   const scoreEl = useRef<HTMLSpanElement>(null);
@@ -48,7 +48,7 @@ export function GateLab() {
       <header className="gate-head">
         <p className="mono">JustHireMe / lead quality gate</p>
         <h1>Would it make the list?</h1>
-        <p>Paste any job post. This is the gate JustHireMe runs before a lead reaches you, running here in your browser.</p>
+        <p>{gateExample.intro}</p>
       </header>
 
       <div className="gate-grid">
@@ -89,9 +89,14 @@ export function GateLab() {
         </div>
       </div>
 
-      <p className="gate-foot mono">
-        Ported line for line from <a href={SOURCE} target="_blank" rel="noreferrer">quality_gate.py</a> (v1.7.0) and checked against the Python on 10 postings: same verdict, score and reason.
-      </p>
+      <section className="gate-foot">
+        <h2>{gateExample.heading}</h2>
+        <p>{gateExample.steps}</p>
+        <p>{gateExample.explanation}</p>
+        <p className="mono">
+          {gateExample.evidence} <a href={gateExample.source}>Python source (v1.7.0)</a> · <Link to="/projects/justhireme">JustHireMe case study</Link>
+        </p>
+      </section>
     </section>
   );
 }

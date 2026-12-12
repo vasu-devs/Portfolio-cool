@@ -65,6 +65,15 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   }
   assert.equal(titles.size, pages.length);
   const feed = JSON.parse(read('portfolio.json'));
+  const demo = feed.demos.find((item: { url: string }) => item.url === root + 'lab/gate');
+  assert.equal(demo.markdown, root + 'lab/gate.md');
+  assert.ok(read('llms.txt').includes(demo.markdown));
+  for (const file of ['lab/gate/index.html', 'lab/gate.md', 'llms-full.txt']) {
+    const text = read(file);
+    for (const sample of ['7 days ago', '8 days ago', 'scores 91', 'drops to 56', 'deducts 35 points', demo.project, demo.source]) {
+      assert.ok(text.includes(sample), file + ' missing ' + sample);
+    }
+  }
   assert.equal(feed.notes.length, notes.length);
   assert.equal(read('feed.xml').match(/<item>/g)?.length, notes.length);
   for (const [index, note] of notes.entries()) {
