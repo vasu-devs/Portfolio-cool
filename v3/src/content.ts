@@ -34,7 +34,7 @@ export const openSource = {
 };
 
 export const principles = [
-  { title: 'Measure before optimizing', text: 'A latency waterfall before a speed-up, an eval gate before a prompt ships.' },
+  { title: 'Measure before optimising', text: 'A latency waterfall before a speed-up, an eval gate before a prompt ships.' },
   { title: 'Mechanisms, not instructions', text: 'LLM reliability comes from contracts, reason codes and tests, not from asking the model nicely.' },
   { title: 'A regression test for every bug', text: 'Reproduce it first. A fix without a test is unfinished.' },
   { title: 'Ship behind flags', text: 'Default off, one-variable rollback, no redeploy.' },

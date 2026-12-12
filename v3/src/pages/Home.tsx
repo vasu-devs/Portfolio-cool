@@ -8,6 +8,7 @@ import { Heatmap } from '../components/Heatmap';
 import { featuredWork } from '../data/work';
 import experience from '../data/experience.json';
 import { resumeLink, roleLink } from '../components/ProjectOverlay';
+import { dateRange } from '../components/ExperienceBody';
 import { person } from '../content';
 import { asset } from '../lib/asset';
 import { useTraffic } from '../lib/traffic';
@@ -50,10 +51,10 @@ export function Home() {
       <section className="h-hero">
         <p className="mono h-meta"><img src={asset('favicon-64.png')} alt="" width={64} height={64} /><span className="h-who">{person.name} · AI engineer</span> <span className="h-status h-pop" onKeyDown={blurOnEscape}>
           {/* Hover, focus or tap: every way to reach me (the black-and-white site's "Let's talk" panel). */}
-          <button type="button" className="h-pop-btn" aria-controls="h-contact"><i className="h-dot" />Open to freelance</button>
+          <button type="button" className="h-pop-btn" aria-controls="h-contact"><i className="h-dot" />Open to work</button>
           <span className="h-card h-contact" id="h-contact" role="group" aria-label="Contact" data-swarm-skip>
             <b>Let’s talk</b>
-            <span className="h-contact-lead">Freelance builds, AI engineering and full-stack roles.</span>
+            <span className="h-contact-lead">Freelance builds and AI engineering roles.</span>
             {CONTACTS.map((c) => <Link key={c.url} to={c.url} {...c.ext} style={{ ['--c' as string]: c.color }}><i><Icon k={c.icon} /></i><span>{c.label}</span><em>{c.handle}</em></Link>)}
           </span>
         </span></p>
@@ -66,7 +67,7 @@ export function Home() {
           <div><dt className="mono">Contact</dt><dd className="h-icons">
             {CONTACTS.map((c) => <Link key={c.url} to={c.url} {...c.ext} aria-label={c.label} data-tip={c.label} style={{ ['--c' as string]: c.color }}><Icon k={c.icon} size={22} /></Link>)}
           </dd></div>
-          <div><dt className="mono">Based in</dt><dd>India, working your hours</dd></div>
+          <div><dt className="mono">Based in</dt><dd>India, works your hours</dd></div>
           {traffic && (
             <div className="h-visitors"><dt className="mono">Visitors</dt><dd className="h-pop" onKeyDown={blurOnEscape}>
               {/* Hover, focus or tap for the full numbers. */}
@@ -104,7 +105,7 @@ export function Home() {
           {experience.map((e) => (
             <li key={e.id}>
               <Link to={roleLink(e.id)} className="exp-row">
-                <span className="mono exp-date">{e.display_date}</span>
+                <span className="mono exp-date">{dateRange(e.display_date)}</span>
                 <div><h3>{e.company}</h3><p className="exp-role">{e.title}</p></div>
                 <p className="exp-sum">{e.summary}</p>
                 <span className="exp-open">Case study</span>
