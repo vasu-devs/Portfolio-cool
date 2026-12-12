@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { bySlug, featuredWork, work, GROUPS } from '../data/work';
+import { projectPath } from '../lib/metadata';
+import { type Work, featuredWork, work, GROUPS } from '../data/work';
 import { lenis } from '../lib/smooth';
 import { ProjectBody } from './ProjectBody';
 import { ExperienceBody, ROLE_COLOR, roles } from './ExperienceBody';
@@ -13,8 +14,6 @@ import { CopyButton, siteRoot } from './CopyButton';
 import { asset } from '../lib/asset';
 import { Icon } from './Icon';
 
-/** Link targets that open a project (?p=slug) or a role (?x=id) over the current page, so it never reloads. */
-export const projectLink = (slug: string) => ({ search: `?p=${slug}` });
 export const roleLink = (id: number) => ({ search: `?x=${id}` });
 /** ?resume opens the résumé in the same sheet. */
 export const resumeLink = '?resume';
@@ -22,14 +21,12 @@ export const resumeLink = '?resume';
 type Item = { key: string; title: string; color: string };
 
 /** The open project as a sheet over the page. Arrows (or ←/→) move to the neighbouring project, Esc closes. */
-export function ProjectOverlay() {
-  const { search, pathname } = useLocation();
+export function ProjectOverlay({ project: w, background }: { project?: Work; background: string }) {
+  const { search } = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(search);
-  const w = bySlug(params.get('p') ?? '');
   const role = !w ? roles.find((r) => String(r.id) === params.get('x')) : undefined;
   const resume = !w && !role && params.has('resume');
-  const param = w ? 'p' : 'x';
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -52,37 +49,40 @@ export function ProjectOverlay() {
     // Scrolled into the next panel: it is already the new colour on screen. Arrows: blend from the old one.
     fromColor.current = scrolled ? to.color : pool[i].color;
     fromPanel.current = scrolled;
-    navigate({ pathname, search: `?${param}=${to.key}` }, { replace: true });
+    if (w) navigate(projectPath(to.key), { replace: true, state: { background } });
+    else navigate({ search: `?x=${to.key}` }, { replace: true });
   };
   const close = () => {
     play('close');
-    const done = () => navigate({ pathname, search: '' });
+    const done = () => navigate(background);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
     gsap.to(root.current!.querySelector('.ov-backdrop'), { autoAlpha: 0, duration: 0.35 });
     gsap.to(sheet.current, { yPercent: 100, duration: 0.45, ease: 'power3.in', onComplete: done });
   };
 
-  // Open: lock the page, slide the sheet up. Switching projects: slide the content sideways instead.
+  // The lock belongs to the sheet, so changing the project URL must not release it.
+  const open = !!current;
   useEffect(() => {
-    if (!current) { lastSlug.current = null; return; }
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (lastSlug.current === null) {
-      play('open');
-      lenis?.stop();
-      document.documentElement.style.overflow = 'hidden';
-      const opener = document.activeElement as HTMLElement | null;
-      closeBtn.current?.focus();
-      if (!reduced) {
-        gsap.fromTo(root.current!.querySelector('.ov-backdrop'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
-        gsap.fromTo(sheet.current, { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: 'expo.out' });
-      }
-      lastSlug.current = current;
-      return () => {
-        lenis?.start();
-        document.documentElement.style.overflow = '';
-        opener?.focus?.();
-      };
+    if (!open) return;
+    play('open');
+    lenis?.stop();
+    document.documentElement.style.overflow = 'hidden';
+    const opener = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.fromTo(root.current!.querySelector('.ov-backdrop'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+      gsap.fromTo(sheet.current, { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: 'expo.out' });
     }
+    return () => {
+      lenis?.start();
+      document.documentElement.style.overflow = '';
+      opener?.focus?.();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!current || !lastSlug.current) { lastSlug.current = current; return; }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (lastSlug.current !== current) {
       lastSlug.current = current;
       switchedAt.current = performance.now();
@@ -98,7 +98,6 @@ export function ProjectOverlay() {
         gsap.fromTo([...sc.children].filter((el) => el !== hero), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: 0.2, clearProps: 'opacity,visibility' });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
   // After Landberg: the next panel fills the sheet. Once it is mostly in view it glides the rest of the way,

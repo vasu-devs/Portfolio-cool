@@ -2,6 +2,8 @@ import { Heatmap } from '../components/Heatmap';
 import { Mascot } from '../components/Mascot';
 import { Link } from 'react-router-dom';
 import { openSource, person, principles } from '../content';
+import { examples } from '../data/work';
+import { ProjectLink } from '../components/ProjectLink';
 import { roleLink } from '../components/ProjectOverlay';
 import experience from '../data/experience.json';
 
@@ -11,8 +13,11 @@ export function AboutPage() {
       <section className="ab-hero">
         <div>
           <h1>About</h1>
-          <p className="ab-lede">I'm Vasu, an AI and full-stack engineer based in India.</p>
+          <p className="ab-lede">{person.intro}</p>
           <p>{person.about}</p>
+          <p>See how I approach {examples.map(({ label, project }, i) => (
+            <span key={project.slug}>{i === 0 ? '' : i === examples.length - 1 ? ' and ' : ', '}<ProjectLink slug={project.slug}>{label}</ProjectLink></span>
+          ))}.</p>
         </div>
         <Mascot />
       </section>

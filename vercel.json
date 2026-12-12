@@ -9,6 +9,16 @@
       "source": "/new/:path*",
       "destination": "/:path*",
       "permanent": true
+    },
+    {
+      "source": "/work",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/work/:slug",
+      "destination": "/projects/:slug",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -53,12 +63,32 @@
       "destination": "/projects/index.html"
     },
     {
-      "source": "/projects/:slug",
+      "source": "/projects/:slug([a-z0-9-]+)",
       "destination": "/projects/:slug/index.html"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/lab/gate",
+      "destination": "/lab/gate/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/resume.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.siddhvasudev.com/resume.html>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/test/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ]
 }

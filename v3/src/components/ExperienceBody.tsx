@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
 import experience from '../data/experience.json' with { type: 'json' };
 import { work } from '../data/work';
-import { projectLink } from './ProjectOverlay';
+import { ProjectLink } from './ProjectLink';
 
 export type Role = (typeof experience)[number];
 // One accent per role, so each case study reads as its own page.
@@ -24,7 +23,7 @@ export function ExperienceBody({ r }: { r: Role }) {
         {r.highlights.length > 0 && <section className="case-sec"><h3>Highlights</h3><ul className="case-list">{r.highlights.map((h) => <li key={h}>{h}</li>)}</ul></section>}
         {related.length > 0 && (
           <section className="case-sec"><h3>Projects</h3>
-            <ul className="case-related">{related.map((w) => <li key={w.slug}><Link to={projectLink(w.slug)}>{w.title}</Link></li>)}</ul>
+            <ul className="case-related">{related.map((w) => <li key={w.slug}><ProjectLink slug={w.slug}>{w.title}</ProjectLink></li>)}</ul>
           </section>
         )}
         <section className="case-sec"><h3>Stack</h3><ul className="chips">{r.skills.map((s) => <li key={s}>{s}</li>)}</ul></section>

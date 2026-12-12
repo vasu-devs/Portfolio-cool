@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { person } from '../content';
 import { GROUPS, linkLabel, type Work } from '../data/work';
 import { Icon } from './Icon';
 
@@ -11,11 +13,13 @@ export function ProjectBody({ w }: { w: Work }) {
   return (
     <>
       <header className="case-hero" style={{ ['--field' as string]: w.color }}>
-        <p className="mono case-back">{group.label}</p>
-        <h2 className={`case-title${w.title.length > 34 ? ' is-long' : ''}`}>{w.title}</h2>
+        <p className="mono case-back">{group.label} · {person.name}</p>
+        <h1 className={`case-title${w.title.length > 34 ? ' is-long' : ''}`}>{w.title}</h1>
         <p className="case-line">{w.summary}</p>
         <p className="mono case-status">{w.role} · {w.status}</p>
-        {w.link && <div className="case-links"><a className="btn btn--ink" href={w.link} target="_blank" rel="noreferrer"><Icon k={LINK_ICON[linkLabel(w.link)]} />{linkLabel(w.link)}</a></div>}
+        {w.link && <div className="case-links"><a className="btn btn--ink" href={w.link} target="_blank" rel="noreferrer"><Icon k={LINK_ICON[linkLabel(w.link)]} />{linkLabel(w.link)}</a>
+          {w.slug === 'justhireme' && <Link className="btn" to="/lab/gate">Try the job filter</Link>}
+        </div>}
         {w.facts && (
           <dl className="case-facts">
             {w.facts.map((f) => <div key={f.label}><dd>{f.value}</dd><dt>{f.label}</dt></div>)}

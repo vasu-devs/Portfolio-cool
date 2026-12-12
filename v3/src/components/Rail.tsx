@@ -1,12 +1,11 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import type { Work } from '../data/work';
 import { diagrams } from '../data/diagrams';
 import { Pipeline } from './Pipeline';
-import { projectLink } from './ProjectOverlay';
+import { ProjectLink } from './ProjectLink';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,7 +30,7 @@ export function Rail({ items }: { items: Work[] }) {
     <div className="rail" ref={wrap}>
       <div className="rail-track" ref={track}>
         {items.map((w, i) => (
-          <Link key={w.slug} to={projectLink(w.slug)} className="rail-card" style={{ ['--field' as string]: w.color }}>
+          <ProjectLink key={w.slug} slug={w.slug} className="rail-card" style={{ ['--field' as string]: w.color }}>
             <div className="rail-top">
               <span className="mono">{String(i + 1).padStart(2, '0')} / {w.group === 'client' ? 'Client work' : w.role}</span>
             </div>
@@ -43,7 +42,7 @@ export function Rail({ items }: { items: Work[] }) {
                 <div key={f.label}><dd>{f.value}</dd><dt>{f.label}</dt></div>
               ))}
             </dl>
-          </Link>
+          </ProjectLink>
         ))}
       </div>
     </div>

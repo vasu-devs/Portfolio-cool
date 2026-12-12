@@ -1,6 +1,6 @@
 // The site as Markdown, for the copy buttons and for agents (llms.txt, llms-full.txt, projects/<slug>.md at build).
 // It says exactly what the pages show, from the same data, so nothing here can drift from the site.
-import { GROUPS, work, shownWork, linkLabel, type Work } from '../data/work.ts';
+import { GROUPS, work, shownWork, featuredWork, examples, searchSummary, linkLabel, type Work } from '../data/work.ts';
 import { diagrams } from '../data/diagrams.ts';
 import { person, principles, openSource } from '../content.ts';
 import experience from '../data/experience.json' with { type: 'json' };
@@ -16,10 +16,12 @@ export function projectMd(w: Work, root: string) {
   const label = Object.fromEntries(d?.nodes.map((n) => [n.id, n.label]) ?? []);
   return [
     `# ${w.title}`,
-    `${GROUPS.find((g) => g.id === w.group)!.label} · ${w.role} · ${w.status}`,
+    `By [${person.name}](${root}about) · ${GROUPS.find((g) => g.id === w.group)!.label} · ${w.role} · ${w.status}`,
     w.summary,
+    `Topics: ${w.domains.join(', ')}`,
     w.facts && list(w.facts.map((f) => `**${f.value}** ${f.label}`)),
     w.link && `${linkLabel(w.link)}: ${w.link}`,
+    w.slug === 'justhireme' && `[Try the job filter](${root}lab/gate)`,
     d && `## How it works\n\n${d.caption}\n\n${list(d.edges.map(([a, b]) => `${label[a]} to ${label[b]}`))}`,
     w.paragraphs.length && `## The detail\n\n${w.paragraphs.join('\n\n')}`,
     w.did.length && `## What I did\n\n${list(w.did)}`,
@@ -41,29 +43,43 @@ export function roleMd(r: Role) {
 
 const intro = (root: string) => [
   `# ${person.name} (${person.handle}): AI engineer`,
-  `> ${person.intro.slice(0, person.intro.indexOf('. ') + 1)} ${person.about}`, // the intro's first line, then the About text
-  'Open to work: AI engineering roles and freelance builds. Based in India (IST), works your hours.',
-  list([`Site: ${root}`, `Email: ${person.email}`, `Book a call: ${person.call}`, ...person.socials.map((s) => `${s.label}: ${s.url}`)]),
+  `> ${person.intro} ${person.about}`,
+  list([`Site: ${root}`, `[Email](mailto:${person.email}) ${person.email}`, `Book a call: ${person.call}`,
+    `[Résumé](${root}resume.html) ([PDF](${root}resume.pdf))`, ...person.socials.map((s) => `${s.label}: ${s.url}`)]),
 ].join('\n\n');
 
-/** llms.txt: who he is, then a link per project (the shortlist first). `ext` '.md' links the Markdown copies. */
-export function llmsTxt(root: string, ext = '.md') {
+export function homeMd(root: string) {
   return [
     intro(root),
-    `## Pages\n\n${list([`[Home](${root})`, `[Projects](${root}projects)`, `[About](${root}about)`, `[The whole site in one file](${root}llms-full.txt)`])}`,
-    projectListMd(root, ext),
+    `## Experience\n\n${list(experience.map((r) => `**${r.title} at ${r.company}** (${r.display_date}). ${r.summary}`))}`,
+    `## Selected work\n\n${list(featuredWork.map((w) => `[${w.title}](${root}projects/${w.slug}): ${w.summary}`))}`,
+    `[All projects](${root}projects) · [About and open source](${root}about)`,
+  ].join('\n\n');
+}
+
+const examplesMd = (root: string) => `## AI engineering examples\n\n${list(examples.map(({ label, text, project }) =>
+  `[${label}](${root}projects/${project.slug}): ${text}`))}`;
+
+/** Short entry points for retrieval, followed by the complete case-study index. */
+export function llmsTxt(root: string) {
+  return [
+    intro(root),
+    examplesMd(root),
+    `## Pages\n\n${list([`[Home](${root})`, `[Projects](${root}projects)`, `[About](${root}about)`, `[Portfolio as JSON](${root}portfolio.json)`, `[The whole site in one file](${root}llms-full.txt)`])}`,
+    projectListMd(root, '.md'),
   ].join('\n\n') + '\n';
 }
 
 /** Every project as a linked line: the shortlist, then the rest under "Optional" (the llms.txt convention). */
 export function projectListMd(root: string, ext = '') {
-  const line = (w: Work) => `- [${w.title}](${root}projects/${w.slug}${ext}): ${w.summary.split(/(?<=\.)\s/)[0]}`;
-  return `## Projects\n\n${shownWork.map(line).join('\n')}\n\n## Optional\n\n${work.filter((w) => !w.shown).map(line).join('\n')}`;
+  const line = (w: Work) => `- [${w.title}](${root}projects/${w.slug}${ext}): ${searchSummary(w).split(/(?<=\.)\s/)[0]}`;
+  return `## Shortlist\n\n${shownWork.map(line).join('\n')}\n\n## ${ext ? 'Optional' : 'More projects'}\n\n${work.filter((w) => !w.shown).map(line).join('\n')}`;
 }
 
 /** The About page: who he is, his roles, how he works and his open source. */
 export const aboutMd = (root: string) => [
   intro(root),
+  examplesMd(root),
   `## Experience\n\n${experience.map(roleMd).join('\n\n')}`,
   `## How I work\n\n${list(principles.map((p) => `**${p.title}.** ${p.text}`))}`,
   `## Open source\n\n${openSource.headline}\n\n${list(openSource.items.map((o) => `[${o.repo}](${o.url}) (${o.count}): ${o.text}`))}`,

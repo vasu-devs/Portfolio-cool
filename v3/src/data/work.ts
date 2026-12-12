@@ -68,3 +68,13 @@ export const featuredWork: Work[] = FEATURED.map((id) => work.find((w) => w.id =
 export const shownWork: Work[] = INDEX.map((id) => work.find((w) => w.id === id)!);
 export const bySlug = (slug: string) => work.find((w) => w.slug === slug);
 export const linkLabel = (url: string) => (/github\.com/.test(url) ? 'Code' : /youtu/.test(url) ? 'Watch' : 'Open');
+
+// Short descriptions for search results where the case study opens with the problem rather than the solution.
+export const examples = [
+  { id: 13, label: 'voice agent evaluation', text: 'Odeon simulates difficult conversations, scores voice agents and revises prompts when tests fail.' },
+  { id: 11, label: 'offline dictation', text: 'Svara transcribes speech locally on Windows and Linux. See how Vasudev Siddh measured latency and word error rate.' },
+  { id: 7, label: 'document search (RAG)', text: 'Waldo uses OCR, vision models and retrieval-augmented generation to answer questions about PDF tables, charts and figures.' },
+  { id: 65, label: 'browser automation', text: 'The jevbrowse prototype lets AI agents drive a browser with Playwright and verify the result of each action.' },
+].map((example) => ({ ...example, project: work.find((w) => w.id === example.id)! }));
+
+export const searchSummary = (w: Work) => examples.find((item) => item.id === w.id)?.text ?? w.summary;

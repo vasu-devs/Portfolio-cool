@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { evaluateLead, type Lead } from '../lab/jhmGate';
 import fixture from '../lab/jhm-gate-parity.json';
@@ -33,8 +33,13 @@ export function GateLab() {
   // The score counts to its new value instead of jumping.
   const scoreEl = useRef<HTMLSpanElement>(null);
   const shown = useRef({ v: 0 });
-  useEffect(() => {
-    const t = gsap.to(shown.current, { v: verdict.score, duration: 0.6, ease: 'power3.out', onUpdate: () => { scoreEl.current!.textContent = String(Math.round(shown.current.v)); } });
+  useLayoutEffect(() => {
+    // Stop the counter before navigation detaches its element.
+    const score = scoreEl.current!;
+    const t = gsap.to(shown.current, {
+      v: verdict.score, duration: 0.6, ease: 'power3.out',
+      onUpdate: () => { score.textContent = String(Math.round(shown.current.v)); },
+    });
     return () => { t.kill(); };
   }, [verdict.score]);
 

@@ -5,8 +5,9 @@
 export const person = {
   name: 'Vasudev Siddh',
   handle: 'Vasu-Devs',
-  intro: "I'm Vasu, an AI and full-stack engineer based in India. I build voice tools, desktop apps, and software for clients.",
-  about: "I build voice tools, desktop apps, and software for clients. Currently an AI Engineering intern at withlayer.ai. Outside work, I'm building JustHireMe, Svara, and Dreamer, and sharing what I learn through code and videos.",
+  intro: "I'm Vasudev Siddh, an AI and full-stack engineer based in India.",
+  about: "I build voice agents, document search and browser automation. I'm an AI engineering intern at withlayer.ai and open to freelance projects and AI engineering roles.",
+  specialties: ['Voice AI', 'AI agents', 'LLM evaluation', 'Retrieval-augmented generation (RAG)', 'Browser automation', 'Full-stack development'],
   email: 'siddhvasudev1402@gmail.com',
   call: 'https://cal.com/vasu-devs',
   coffee: 'https://buymeacoffee.com/vasu.devs',

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useParams, type Location } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { bySlug } from './data/work';
+import { projectPath } from './lib/metadata';
+import { updatePageHead } from './lib/page-head';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
@@ -22,68 +25,68 @@ const titleFor = (path: string) =>
 
 export default function App() {
   useSmooth();
-  const location = useLocation();
-  const [shown, setShown] = useState<Location>(location);
-  const shownPath = useRef(location.pathname);
+  const { pathname, search, state } = useLocation();
+  const match = useMatch('/projects/:slug');
+  const oldWork = useMatch('/work/:slug');
+  const project = bySlug(match?.params.slug ?? '');
+  const legacy = bySlug(oldWork?.params.slug ?? new URLSearchParams(search).get('p') ?? '');
+  const path = pathname.replace(/\/+$/, '') || '/';
+  // Opening or paging through a case study must not reset the underlying filters or scroll position.
+  const background = project ? (state?.background === '/' || state?.background === '/about' ? state.background : '/projects') : path;
+  const [shown, setShown] = useState<string>(background);
+  const shownPath = useRef<string>(background);
+  useEffect(() => updatePageHead(project ?? path), [project, path]);
   const curtain = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
 
   // Route changes play a curtain that names the destination, swap the page underneath, then lift.
-  // Depends on location only: swapping the page mid-timeline must not cancel the lift.
   useEffect(() => {
-    if (location.pathname === shownPath.current) return;
+    if (background === shownPath.current) return;
     const swap = () => {
       stopSwarm(); // the old page is leaving: its run ends here
       nextTabMood();
-      shownPath.current = location.pathname;
-      setShown(location);
+      shownPath.current = background;
+      setShown(background);
       lenis?.scrollTo(0, { immediate: true });
       window.scrollTo(0, 0);
       // Under the curtain: on a swarm visit the new page is blanked now, and the cursors start as the curtain clears.
-      requestAnimationFrame(() => { ScrollTrigger.refresh(); swarmPage(location.pathname, 750); });
+      requestAnimationFrame(() => { ScrollTrigger.refresh(); swarmPage(background, 750); });
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
-    label.current!.textContent = titleFor(location.pathname);
+    label.current!.textContent = titleFor(background);
     const tl = gsap.timeline();
     tl.set(curtain.current, { yPercent: 100, autoAlpha: 1 })
       .to(curtain.current, { yPercent: 0, duration: 0.55, ease: 'expo.inOut' })
       .add(swap)
       .to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: 0.12 });
     return () => { tl.progress(1); };
-  }, [location]);
+  }, [background]);
 
   useEffect(() => swarmPage(shownPath.current), []); // the router's path (without the base path)
 
-  useEffect(startTabMoods, []); // the tab's title is fixed (index.html); its icon changes mood
+  useEffect(startTabMoods, []);
   useEffect(startSound, []);
   useEffect(startTraffic, []); // visitor counter: one view per load, a check-in every 30 s on any page
 
   return (
     <>
+      {legacy && !match && <Navigate to={projectPath(legacy.slug)} state={{ background }} replace />}
       <Nav />
       <div className="curtain" ref={curtain} aria-hidden="true" data-swarm-skip><span ref={label} /></div>
-      <main>
+      <main inert={!!project}>
         <Routes location={shown}>
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<WorkPage />} />
-          <Route path="/projects/:slug" element={<OldCase />} />
           <Route path="/about" element={<AboutPage />} />
           {/* Old /work links keep working. */}
           <Route path="/work" element={<Navigate to="/projects" replace />} />
-          <Route path="/work/:slug" element={<OldCase />} />
           <Route path="/lab/gate" element={<GateLab />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
-      <ProjectOverlay />
+      <ProjectOverlay project={project} background={background} />
       <ScrollDot />
     </>
   );
-}
-
-function OldCase() {
-  const { slug } = useParams();
-  // Project pages are now an overlay on the projects list.
-  return <Navigate to={{ pathname: '/projects', search: `?p=${slug}` }} replace />;
 }

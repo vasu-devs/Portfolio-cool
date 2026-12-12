@@ -1,5 +1,5 @@
 // The swarm opening: the page blanks and a crowd of named cursors rebuilds it (engine: swarm-engine.ts).
-// It is the site's opening: it plays on every load and refresh; the footer can start it again.
+// It is the site's opening: it opens the homepage; the footer can start it again.
 
 import gsap from 'gsap';
 import { ARROW, COLORS, NAMES, fgFor } from './cursor';
@@ -9,9 +9,11 @@ export const swarmSupported = () => typeof window !== 'undefined'
   && !matchMedia('(prefers-reduced-motion: reduce)').matches
   && 'highlights' in CSS; // untyped text is hidden with a CSS highlight, so layout never shifts
 
-/** Read once at load: every load and refresh is a swarm visit (not inside an iframe, or without browser support).
+/** Direct links must show the requested page without waiting for someone to press Build.
  *  On a swarm visit the hero shows finished, so the swarm rebuilds the real page. */
-export const swarmVisit = swarmSupported() && window.self === window.top;
+export const swarmVisit = swarmSupported() && window.self === window.top
+  && location.pathname === import.meta.env.BASE_URL && !location.hash
+  && !['p', 'x', 'resume'].some((key) => new URLSearchParams(location.search).has(key));
 // Keep the page blank from the first paint until the engine takes over.
 if (swarmVisit) document.documentElement.classList.add('swarming');
 
@@ -39,7 +41,7 @@ export function stopSwarm() {
   stopRun?.();
 }
 
-// The first build of a visit waits for one press: it starts the build and lets the browser play its sound.
+// A press enables sound. Reading the site never requires that interaction.
 let gated = !swarmVisit;
 function gate() {
   if (gated) return;
@@ -53,12 +55,14 @@ function gate() {
     const run = buildGate(g, b);
     const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } };
     const start = () => {
+      clearTimeout(autoStart);
       for (const ev of ['wheel', 'touchmove']) removeEventListener(ev, start);
       removeEventListener('keydown', key);
       run.kill();
       g.remove();
       go();
     };
+    const autoStart = setTimeout(start, 2500);
     b.addEventListener('click', start);
     // Scrolling is never blocked: it starts the build too (without sound, which needs a click or a key).
     for (const ev of ['wheel', 'touchmove']) addEventListener(ev, start, { passive: true });
