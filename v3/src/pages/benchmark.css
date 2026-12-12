@@ -1,0 +1,21 @@
+.bench { max-width: 52rem; margin-inline: auto; padding: 8rem var(--pad) var(--sec); font-size: clamp(1rem, 1.4vw, 1.2rem); }
+.bench a { color: var(--blue); text-underline-offset: 0.16em; }
+.bench h1, .bench h2 { font: 400 clamp(2rem, 5vw, 3rem)/1 var(--display); text-transform: uppercase; }
+.bench h1 { font-size: clamp(3rem, 8vw, 5.9rem); margin-block: 1.3rem 1.8rem; text-wrap: balance; }
+.bench-lead { font: 500 clamp(1.25rem, 2vw, 1.65rem)/1.35 var(--text); }
+.bench header { margin-bottom: 1.5rem; }
+.bench section { margin-top: 2.8rem; }
+.bench section p { margin-top: 1rem; }
+.bench table { width: 100%; border-collapse: collapse; font-size: 0.88em; margin-top: 2rem; line-height: 1.35; }
+.bench caption { text-align: left; padding-bottom: 0.75rem; border-bottom: 2px solid; }
+.bench th, .bench td { padding: 0.85rem 0.4rem; text-align: right; border-bottom: 1px solid var(--line); }
+.bench th:first-child { text-align: left; padding-left: 0; width: 37%; }
+.bench td { font-family: var(--mono); white-space: nowrap; }
+.bench tbody tr:first-child { color: var(--blue); }
+.bench ul { padding-left: 1.2rem; }
+@media (max-width: 520px) {
+  .bench { padding-top: 6.5rem; }
+  .bench table { font-size: 0.8rem; }
+  .bench th, .bench td { padding: 0.65rem 0.14rem; }
+  .bench th:first-child { width: 31%; overflow-wrap: anywhere; }
+}

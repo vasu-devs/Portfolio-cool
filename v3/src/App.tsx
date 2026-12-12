@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bySlug } from './data/work';
 import { topics, topicFor } from './data/expertise';
+import { benchmark } from './data/benchmark';
 import { projectPath } from './lib/metadata';
 import { updatePageHead } from './lib/page-head';
 import { Nav } from './components/Nav';
@@ -13,6 +14,7 @@ import { WorkPage } from './pages/Work';
 import { ProjectOverlay } from './components/ProjectOverlay';
 import { AboutPage } from './pages/About';
 import { ExpertisePage } from './pages/Expertise';
+import { BenchmarkPage } from './pages/Benchmark';
 import { NotFound } from './pages/NotFound';
 import { GateLab } from './pages/GateLab';
 import { lenis, useSmooth } from './lib/smooth';
@@ -24,6 +26,7 @@ import { startTraffic } from './lib/traffic';
 import { ScrollDot } from './components/ScrollDot';
 
 const titleFor = (path: string) =>
+  path === benchmark.path ? 'Svara' :
   path === '/' ? 'Home' : path === '/projects' ? 'Projects' : path === '/about' ? 'About' : topicFor(path)?.heading ?? 'Vasu-Devs';
 
 export default function App() {
@@ -36,7 +39,7 @@ export default function App() {
   const path = pathname.replace(/\/+$/, '') || '/';
   // Opening or paging through a case study must not reset the underlying filters or scroll position.
   const from = state?.background;
-  const background = project ? (from === '/' || from === '/about' || topicFor(from) ? from : '/projects') : path;
+  const background = project ? (from === '/' || from === '/about' || from === benchmark.path || topicFor(from) ? from : '/projects') : path;
   const [shown, setShown] = useState<string>(background);
   const shownPath = useRef<string>(background);
   useEffect(() => updatePageHead(project ?? path), [project, path]);
@@ -96,6 +99,7 @@ export default function App() {
           {/* Old /work links keep working. */}
           <Route path="/work" element={<Navigate to="/projects" replace />} />
           <Route path="/lab/gate" element={<GateLab />} />
+          <Route path={benchmark.path} element={<BenchmarkPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

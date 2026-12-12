@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { esc, mdToHtml } from './md-html.ts';
-import { aboutMd, allWork, homeMd, llmsTxt, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { aboutMd, allWork, benchmarkMd, homeMd, llmsTxt, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { benchmark } from '../src/data/benchmark.ts';
 import { topics } from '../src/data/expertise.ts';
 import { searchSummary } from '../src/data/work.ts';
 import { person } from '../src/content.ts';
@@ -21,12 +22,15 @@ export function seo(): Plugin {
     configResolved(c) { base = c.base; outDir = resolve(c.root, c.build.outDir); },
     closeBundle() {
       const root = origin + base;
+      const note = benchmarkMd(root);
+      const noteUrl = root + benchmark.path.slice(1);
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8');
       const pages: [Page, string][] = [
         ['/', homeMd(root)],
         ['/projects', `# Projects by ${person.name}\n\n${topicListMd(root)}\n\n${projectListMd(root)}`],
         ...topics.map((topic): [Page, string] => [topic.path, topicMd(topic, root)]),
         ['/about', aboutMd(root)],
+        [benchmark.path, note],
         ['/lab/gate', `# JustHireMe job filter\n\nTry the [JustHireMe](${root}projects/justhireme) quality gate by ${person.name}. With JavaScript enabled, paste a job description or choose an example to see the score and the reasons for accepting or filtering it.`],
         ...allWork.map((w): [Page, string] => [w, projectMd(w, root)]),
       ];
@@ -42,6 +46,7 @@ export function seo(): Plugin {
           `<meta name="author" content="${person.name}" />`,
           '<meta name="robots" content="index,follow,max-image-preview:large" />',
           `<link rel="alternate" type="text/markdown" href="${markdown}" />`,
+          `<link rel="alternate" type="application/rss+xml" title="Engineering notes by ${person.name}" href="${root}feed.xml" />`,
           `<link rel="alternate" type="application/json" title="Portfolio and project index" href="${root}portfolio.json" />`,
           `<meta property="og:type" content="${type}" />`,
           `<meta property="og:site_name" content="Vasu-Devs" />`,
@@ -75,6 +80,9 @@ export function seo(): Plugin {
       const { name, handle, intro, about, specialties, email, call, socials } = person;
       const portfolio = {
         name, handle, intro, about, specialties, email, call, socials, url: root, resume: `${root}resume.html`,
+        feed: `${root}feed.xml`,
+        notes: [{ title: benchmark.heading, description: benchmark.description, date: benchmark.date,
+          url: noteUrl, markdown: noteUrl + '.md', sources: benchmark.sources }],
         expertise: topics.map(({ path, heading, description, cases }) => ({
           name: heading, description, url: root + path.slice(1), markdown: root + path.slice(1) + '.md',
           projects: cases.map(({ project }) => `${root}projects/${project.slug}`),
@@ -88,6 +96,22 @@ export function seo(): Plugin {
       writeFileSync(join(outDir, 'portfolio.json'), JSON.stringify(portfolio) + '\n');
       writeFileSync(join(outDir, 'llms.txt'), llmsTxt(root));
       writeFileSync(join(outDir, 'llms-full.txt'), siteMd(root));
+      writeFileSync(join(outDir, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Engineering notes by ${esc(person.name)}</title>
+  <link>${root}</link>
+  <atom:link href="${root}feed.xml" rel="self" type="application/rss+xml" />
+  <description>First-hand notes on building and measuring AI systems.</description>
+  <language>en</language>
+  <item>
+    <title>${esc(benchmark.heading)}</title>
+    <link>${noteUrl}</link>
+    <guid isPermaLink="true">${noteUrl}</guid>
+    <description>${esc(mdToHtml(note))}</description>
+  </item>
+</channel>
+</rss>\n`);
       // The build date says nothing about when an individual case study changed.
       urls.add(`${root}resume.html`);
       writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);

@@ -75,7 +75,7 @@
       "tech": "Python, faster-whisper, Moonshine, CTranslate2, CUDA",
       "bullets": [
         "Built offline voice dictation for Windows and Linux: press a hotkey, speak, and text appears at your cursor.",
-        "First word in 54 ms at 5.56% word error rate on a Linux CPU, down from 290 ms and 8.33% on the previous engine."
+        "Cut median first-window CPU decode time from 290 to 54 ms and mean word error rate from 8.33% to 5.56%."
       ]
     },
     {

@@ -42,7 +42,7 @@ const DIAGRAM: Record<number, string> = { 1: 'justhireme', 11: 'svara', 13: 'ode
 const COLOR: Record<number, string> = { 1: '#ff5a1f', 11: '#c6ff2e', 13: '#2bb8ff', 88: '#7c5cff', 4: '#ffc400' };
 const FACTS: Record<number, Fact[]> = {
   1: [{ value: '2,285', label: 'GitHub stars' }, { value: '380.6K', label: 'launch views' }],
-  11: [{ value: '54 ms', label: 'to first word (Linux, CPU)' }, { value: '5.56%', label: 'word error rate' }],
+  11: [{ value: '54 ms', label: 'first decode, median (Linux CPU)' }, { value: '5.56%', label: 'mean word error rate' }],
   3: [{ value: '~4,500×', label: 'faster attribution' }, { value: '641', label: 'orphaned orders recovered' }],
   88: [{ value: '1.77×', label: 'faster attention decode than SGLang' }, { value: '316 / 822', label: 'competition rank' }],
   4: [{ value: '3.48M', label: 'vectors indexed' }, { value: '~15–21 ms', label: 'retrieval' }],

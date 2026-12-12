@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ProjectLink } from '../components/ProjectLink';
 import { person } from '../content';
 import type { Topic } from '../data/expertise';
+import { benchmark } from '../data/benchmark';
 import './expertise.css';
 
 export function ExpertisePage({ topic }: { topic: Topic }) {
@@ -32,6 +33,7 @@ export function ExpertisePage({ topic }: { topic: Topic }) {
       <section className="ab-sec">
         <h2>{topic.question}</h2>
         <p>{topic.answer}</p>
+        {topic.path === '/expertise/voice-ai' && <p><Link to={benchmark.path}>{benchmark.heading}</Link></p>}
         <Link className="btn" to="/projects">All projects</Link>
       </section>
     </article>

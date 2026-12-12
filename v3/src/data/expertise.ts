@@ -19,7 +19,7 @@ export const expertise = {
     cases: [
       study(16, 'Socratis', 'I pass editor changes to a live voice interviewer so it can ask about the code the candidate actually wrote.'),
       study(13, 'Odeon', 'I simulate difficult callers and score each conversation against several criteria. A prompt revision has to clear every threshold, so a high average can’t hide a failing test.'),
-      study(11, 'Svara', 'In a CPU benchmark of the Linux dictation preview, the first word appeared in 54 ms with a 5.56% word error rate. The previous engine took 290 ms and scored 8.33% on the same machine. These results apply to local dictation only.'),
+      study(11, 'Svara', 'On the same Linux CPU, Moonshine base decoded the first audio window in a median 54 ms, compared with 290 ms for faster-whisper base.en. Across three clips, the mean word error rates were 5.56% and 8.33% respectively.'),
     ],
   },
   '/expertise/rag': {

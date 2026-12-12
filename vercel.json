@@ -1,6 +1,45 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "query", "key": "p", "value": "(?<project>[a-z0-9-]+)" }],
+      "destination": "https://www.siddhvasudev.com/projects/:project",
+      "permanent": true
+    },
+    {
+      "source": "/:section(about|projects)",
+      "has": [{ "type": "query", "key": "p", "value": "(?<project>[a-z0-9-]+)" }],
+      "destination": "https://www.siddhvasudev.com/projects/:project",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "https://www.siddhvasudev.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:section(about|projects)/index.html",
+      "destination": "https://www.siddhvasudev.com/:section",
+      "permanent": true
+    },
+    {
+      "source": "/:section(expertise|projects|lab|notes)/:slug([a-z0-9-]+)/index.html",
+      "destination": "https://www.siddhvasudev.com/:section/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "siddhvasudev.com" }],
+      "destination": "https://www.siddhvasudev.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:section(about|projects|lab|expertise|notes)/:path*",
+      "has": [{ "type": "host", "value": "siddhvasudev.com" }],
+      "destination": "https://www.siddhvasudev.com/:section/:path*",
+      "permanent": true
+    },
+    {
       "source": "/new",
       "destination": "/",
       "permanent": true
@@ -69,6 +108,10 @@
     {
       "source": "/expertise/:slug([a-z0-9-]+)",
       "destination": "/expertise/:slug/index.html"
+    },
+    {
+      "source": "/notes/svara-linux-dictation",
+      "destination": "/notes/svara-linux-dictation/index.html"
     },
     {
       "source": "/lab/gate",
