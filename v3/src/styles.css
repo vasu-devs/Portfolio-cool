@@ -20,8 +20,8 @@
 /* No scrollbars anywhere; a small dot down the right edge stands in for them (components/ScrollDot.tsx). */
 * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
-.scroll-dot { position: fixed; top: 10px; right: 6px; bottom: 10px; z-index: 95; width: 8px; pointer-events: none; mix-blend-mode: difference; }
-.scroll-dot i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0.4; transition: opacity 0.4s var(--ease); will-change: transform; }
+.scroll-dot { position: fixed; top: 10px; right: 6px; bottom: 10px; z-index: 95; width: 8px; pointer-events: none; }
+.scroll-dot i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #0d0d12; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75); opacity: 0.4; /* dark dot, light ring: reads on any section without mix-blend-mode, which cost scroll frames */ transition: opacity 0.4s var(--ease); will-change: transform; }
 .scroll-dot.on i { opacity: 0.95; }
 .ov-sheet .scroll-dot { position: absolute; top: 76px; }
 html { background: var(--paper); color: var(--ink); }

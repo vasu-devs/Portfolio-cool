@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 /** Stands in for the hidden scrollbar: a small dot down the right edge that follows the scroll position.
- *  It inverts against whatever is behind it, so it reads on blue, paper and dark sections alike.
+ *  A dark dot with a light ring, so it reads on blue, paper and dark sections alike.
  *  Without `target` it follows the page; with one it follows that scroller (the project sheet). */
 export function ScrollDot({ target }: { target?: RefObject<HTMLElement | null> }) {
   const track = useRef<HTMLDivElement>(null);
