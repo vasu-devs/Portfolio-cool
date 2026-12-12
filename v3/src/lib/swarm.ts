@@ -1,5 +1,5 @@
 // The swarm opening: the page blanks and a crowd of named cursors rebuilds it (engine: swarm-engine.ts).
-// It is the site's opening: it opens the homepage; the footer can start it again.
+// Opt-in: ?build opens the site with it, and the footer's "Watch this page build" starts it on any page.
 
 import gsap from 'gsap';
 import { ARROW, COLORS, NAMES, fgFor } from './cursor';
@@ -9,11 +9,10 @@ export const swarmSupported = () => typeof window !== 'undefined'
   && !matchMedia('(prefers-reduced-motion: reduce)').matches
   && 'highlights' in CSS; // untyped text is hidden with a CSS highlight, so layout never shifts
 
-/** Direct links must show the requested page without waiting for someone to press Build.
+/** Opt-in only: the site opens finished; ?build (a shareable link) opens with the swarm, and the footer can start it.
  *  On a swarm visit the hero shows finished, so the swarm rebuilds the real page. */
 export const swarmVisit = swarmSupported() && window.self === window.top
-  && location.pathname === import.meta.env.BASE_URL && !location.hash
-  && !['p', 'x', 'resume'].some((key) => new URLSearchParams(location.search).has(key));
+  && new URLSearchParams(location.search).has('build');
 // Keep the page blank from the first paint until the engine takes over.
 if (swarmVisit) document.documentElement.classList.add('swarming');
 

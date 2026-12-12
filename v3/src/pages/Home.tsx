@@ -6,6 +6,7 @@ import { useGSAP } from '@gsap/react';
 import { Rail } from '../components/Rail';
 import { Heatmap } from '../components/Heatmap';
 import { swarmWillBuild } from '../lib/swarm';
+import { openingDelay } from '../lib/opening';
 import { featuredWork } from '../data/work';
 import experience from '../data/experience.json';
 import { resumeLink, roleLink } from '../components/ProjectOverlay';
@@ -36,7 +37,7 @@ export function Home() {
   useGSAP(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const q = gsap.utils.selector(root);
-    const rise = gsap.from(q('.h-stack .h-line > span'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.05, delay: 0.25 });
+    const rise = gsap.from(q('.h-stack .h-line > span'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.05, delay: 0.25 + openingDelay() });
     if (swarmWillBuild('/')) rise.progress(1); // the swarm rebuilds the finished hero
     // The hero holds still and settles back into a card while the next section slides up over it.
     gsap.to(q('.h-hero'), {

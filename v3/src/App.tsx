@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,6 +17,7 @@ import { NotFound } from './pages/NotFound';
 import { GateLab } from './pages/GateLab';
 import { lenis, useSmooth } from './lib/smooth';
 import { stopSwarm, swarmPage } from './lib/swarm';
+import { opening } from './lib/opening';
 import { nextTabMood, startTabMoods } from './lib/tab-mood';
 import { startSound } from './lib/sound';
 import { startTraffic } from './lib/traffic';
@@ -66,6 +67,16 @@ export default function App() {
   }, [background]);
 
   useEffect(() => swarmPage(shownPath.current), []); // the router's path (without the base path)
+
+  // Opening: the curtain starts down with the name on it and lifts off the finished site (before first paint).
+  useLayoutEffect(() => {
+    if (!opening) return;
+    label.current!.textContent = 'Vasu-Devs';
+    const tl = gsap.timeline()
+      .set(curtain.current, { yPercent: 0, autoAlpha: 1 })
+      .to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: 0.55 });
+    return () => { tl.progress(1); };
+  }, []);
 
   useEffect(startTabMoods, []);
   useEffect(startSound, []);
