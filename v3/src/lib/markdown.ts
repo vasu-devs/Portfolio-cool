@@ -2,6 +2,7 @@
 // It says exactly what the pages show, from the same data, so nothing here can drift from the site.
 import { GROUPS, work, shownWork, featuredWork, examples, searchSummary, linkLabel, type Work } from '../data/work.ts';
 import { diagrams } from '../data/diagrams.ts';
+import { topics, type Topic } from '../data/expertise.ts';
 import { person, principles, openSource } from '../content.ts';
 import experience from '../data/experience.json' with { type: 'json' };
 
@@ -9,6 +10,22 @@ type Role = (typeof experience)[number];
 const list = (items: string[]) => items.map((s) => `- ${s}`).join('\n');
 /** Listed projects first, in the site's order, then the rest. */
 export const allWork = shownWork.concat(work.filter((w) => !w.shown));
+
+export const topicListMd = (root: string, ext = '') =>
+  `## Expertise\n\n${list(topics.map((topic) => `[${topic.heading}](${root}${topic.path.slice(1)}${ext})`))}`;
+
+export function topicMd(topic: Topic, root: string) {
+  return [
+    `# ${topic.heading}`,
+    `[${person.name}](${root}about) · AI engineer in India`,
+    topic.lead, topic.approach,
+    '## Case studies',
+    list(topic.cases.map(({ project, name, detail }) =>
+      `[${name}](${root}projects/${project.slug}) (${project.status}). ${detail}`)),
+    `## ${topic.question}`, topic.answer,
+    `[All projects](${root}projects) · [Email ${person.name}](mailto:${person.email}) · [Book a call](${person.call})`,
+  ].join('\n\n');
+}
 
 /** One project's case study. `root` is the site's absolute URL, ending in '/'. */
 export function projectMd(w: Work, root: string) {
@@ -51,6 +68,7 @@ const intro = (root: string) => [
 export function homeMd(root: string) {
   return [
     intro(root),
+    topicListMd(root),
     `## Experience\n\n${list(experience.map((r) => `**${r.title} at ${r.company}** (${r.display_date}). ${r.summary}`))}`,
     `## Selected work\n\n${list(featuredWork.map((w) => `[${w.title}](${root}projects/${w.slug}): ${w.summary}`))}`,
     `[All projects](${root}projects) · [About and open source](${root}about)`,
@@ -64,6 +82,7 @@ const examplesMd = (root: string) => `## AI engineering examples\n\n${list(examp
 export function llmsTxt(root: string) {
   return [
     intro(root),
+    topicListMd(root, '.md'),
     examplesMd(root),
     `## Pages\n\n${list([`[Home](${root})`, `[Projects](${root}projects)`, `[About](${root}about)`, `[Portfolio as JSON](${root}portfolio.json)`, `[The whole site in one file](${root}llms-full.txt)`])}`,
     projectListMd(root, '.md'),
@@ -79,6 +98,7 @@ export function projectListMd(root: string, ext = '') {
 /** The About page: who he is, his roles, how he works and his open source. */
 export const aboutMd = (root: string) => [
   intro(root),
+  topicListMd(root),
   examplesMd(root),
   `## Experience\n\n${experience.map(roleMd).join('\n\n')}`,
   `## How I work\n\n${list(principles.map((p) => `**${p.title}.** ${p.text}`))}`,
@@ -89,6 +109,7 @@ export const aboutMd = (root: string) => [
 export function siteMd(root: string) {
   return [
     aboutMd(root),
+    ...topics.map((topic) => topicMd(topic, root).replace(/^#/gm, '##')),
     `## Projects\n\n${allWork.map((w) => projectMd(w, root).replace(/^#/gm, '###')).join('\n\n---\n\n')}`,
   ].join('\n\n') + '\n';
 }

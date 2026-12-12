@@ -1,0 +1,24 @@
+.expertise > header { padding: 8rem var(--pad) var(--sec); }
+.expertise header .mono { color: var(--blue); }
+.expertise h1 {
+  margin: 1.5rem 0 2.5rem;
+  font: 400 clamp(2rem, 10vw, 11rem)/0.95 var(--display);
+  text-transform: uppercase;
+}
+.expertise-intro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 5vw;
+}
+.expertise-intro p:first-child { font: 500 clamp(1.35rem, 2.3vw, 2.25rem)/1.2 var(--text); max-width: 32ch; }
+.expertise-intro p + p, .expertise .ab-sec p { max-width: 62ch; font-size: 1.1rem; }
+.expertise .ab-sec { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.expertise .ab-oss a:is(:hover, :focus-visible) b, .expertise .ab-oss b span { color: var(--blue); }
+.expertise .ab-oss b span { font: 500 1.25rem var(--text); }
+.expertise .ab-oss em { min-width: 7rem; text-align: right; }
+.expertise .btn { margin-top: 2rem; }
+@media (max-width: 760px) {
+  .expertise > header { padding-top: 6.5rem; }
+  .expertise-intro { grid-template-columns: 1fr; gap: 1rem; }
+  .expertise .ab-oss em { text-align: left; }
+}

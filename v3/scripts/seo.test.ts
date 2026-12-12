@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { seo } from './seo.ts';
 import { work } from '../src/data/work.ts';
+import { topics } from '../src/data/expertise.ts';
 import { person } from '../src/content.ts';
 
 test('a crawler can resolve every canonical, project and alternate from the public index', (t) => {
@@ -18,7 +19,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const read = (path: string) => readFileSync(join(outDir, path), 'utf8');
   const root = 'https://www.siddhvasudev.com/';
   const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const pages = ['', 'projects', 'about', 'lab/gate', ...work.map((w) => 'projects/' + w.slug)];
+  const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation', ...work.map((w) => 'projects/' + w.slug)];
   assert.deepEqual(urls.sort(), [...pages, 'resume.html'].map((path) => root + path).sort());
   assert.ok(readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8').includes(`rel="canonical" href="${root}resume.html"`));
   const titles = new Set<string>();
@@ -39,6 +40,27 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   }
   assert.equal(titles.size, pages.length);
   const feed = JSON.parse(read('portfolio.json'));
+  assert.match(read('index.html'), /<meta name="google-site-verification" content="[^"]+" \/>/);
+  assert.equal(feed.expertise.length, topics.length);
+  for (const topic of topics) {
+    const path = topic.path.slice(1);
+    const html = read(path + '/index.html');
+    const entry = feed.expertise.find((item: { url: string }) => item.url === root + path);
+    assert.equal(entry.markdown, root + path + '.md');
+    for (const index of ['index.html', 'about/index.html', 'projects/index.html']) {
+      assert.ok(read(index).includes(`href="${root + path}"`), index);
+    }
+    assert.ok(read('llms.txt').includes(`(${entry.markdown})`));
+    assert.ok(read('llms-full.txt').includes(topic.answer));
+    assert.ok(html.includes(topic.question));
+    for (const { project, detail } of topic.cases) {
+      const url = root + 'projects/' + project.slug;
+      assert.ok(entry.projects.includes(url));
+      assert.ok(html.includes(`href="${url}"`));
+      assert.ok(html.includes(`"@id":"${url}#project"`));
+      assert.ok(read(path + '.md').includes(detail));
+    }
+  }
   assert.equal(feed.projects.length, work.length);
   for (const w of work) {
     const url = root + 'projects/' + w.slug;

@@ -1,5 +1,6 @@
 // One source for the static HTML and for navigation without a page load.
 import { person } from '../content.ts';
+import { expertise, topicFor } from '../data/expertise.ts';
 import { featuredWork, searchSummary, work, type Work } from '../data/work.ts';
 
 export const origin = 'https://www.siddhvasudev.com';
@@ -7,6 +8,7 @@ export const projectPath = (slug: string) => `/projects/${slug}`;
 const clip = (s: string) => s.length <= 158 ? s : `${s.slice(0, s.lastIndexOf(' ', 157))}…`;
 
 export const mainPages = {
+  ...expertise,
   '/': {
     title: 'Vasudev Siddh (Vasu-Devs) | AI Engineer in India',
     description: 'Vasudev Siddh builds voice AI agents, document search and browser automation. Explore his case studies or get in touch about freelance work and AI engineering roles.',
@@ -29,6 +31,7 @@ export type Page = keyof typeof mainPages | Work;
 export function metadata(page: Page, base: string) {
   const w = typeof page === 'object' ? page : undefined;
   const path = typeof page === 'string' ? page : projectPath(page.slug);
+  const topic = topicFor(path);
   const root = origin + base;
   const url = root + path.slice(1);
   const { title, description } = typeof page === 'string'
@@ -60,6 +63,13 @@ export function metadata(page: Page, base: string) {
       { '@type': 'BreadcrumbList', itemListElement: [['Home', root], ['Projects', `${root}projects`], [w.title, url]]
         .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     );
+  } else if (topic) {
+    graph.push({
+      ...webPage, '@type': 'WebPage', about: { '@type': 'Thing', name: topic.heading },
+      mentions: topic.cases.map(({ project }) => ({
+        '@id': `${root}projects/${project.slug}#project`, name: project.title, url: `${root}projects/${project.slug}`,
+      })),
+    });
   } else if (path === '/lab/gate') {
     graph.push({ ...webPage, '@type': 'WebPage', about: { '@id': `${root}projects/justhireme#project` } });
   } else if (path === '/about') {

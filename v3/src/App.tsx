@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bySlug } from './data/work';
+import { topics, topicFor } from './data/expertise';
 import { projectPath } from './lib/metadata';
 import { updatePageHead } from './lib/page-head';
 import { Nav } from './components/Nav';
@@ -11,6 +12,7 @@ import { Home } from './pages/Home';
 import { WorkPage } from './pages/Work';
 import { ProjectOverlay } from './components/ProjectOverlay';
 import { AboutPage } from './pages/About';
+import { ExpertisePage } from './pages/Expertise';
 import { NotFound } from './pages/NotFound';
 import { GateLab } from './pages/GateLab';
 import { lenis, useSmooth } from './lib/smooth';
@@ -21,7 +23,7 @@ import { startTraffic } from './lib/traffic';
 import { ScrollDot } from './components/ScrollDot';
 
 const titleFor = (path: string) =>
-  path === '/' ? 'Home' : path === '/projects' ? 'Projects' : path === '/about' ? 'About' : 'Vasu-Devs';
+  path === '/' ? 'Home' : path === '/projects' ? 'Projects' : path === '/about' ? 'About' : topicFor(path)?.heading ?? 'Vasu-Devs';
 
 export default function App() {
   useSmooth();
@@ -32,7 +34,8 @@ export default function App() {
   const legacy = bySlug(oldWork?.params.slug ?? new URLSearchParams(search).get('p') ?? '');
   const path = pathname.replace(/\/+$/, '') || '/';
   // Opening or paging through a case study must not reset the underlying filters or scroll position.
-  const background = project ? (state?.background === '/' || state?.background === '/about' ? state.background : '/projects') : path;
+  const from = state?.background;
+  const background = project ? (from === '/' || from === '/about' || topicFor(from) ? from : '/projects') : path;
   const [shown, setShown] = useState<string>(background);
   const shownPath = useRef<string>(background);
   useEffect(() => updatePageHead(project ?? path), [project, path]);
@@ -78,6 +81,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<WorkPage />} />
           <Route path="/about" element={<AboutPage />} />
+          {topics.map((topic) => <Route key={topic.path} path={topic.path} element={<ExpertisePage topic={topic} />} />)}
           {/* Old /work links keep working. */}
           <Route path="/work" element={<Navigate to="/projects" replace />} />
           <Route path="/lab/gate" element={<GateLab />} />

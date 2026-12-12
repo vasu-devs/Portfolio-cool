@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { person } from '../content';
 import { lenis } from '../lib/smooth';
 import { featuredWork } from '../data/work';
+import { topics } from '../data/expertise';
 import { startSwarm, swarmVisit } from '../lib/swarm';
 import { siteMd } from '../lib/markdown';
 import { CopyButton, siteRoot } from './CopyButton';
@@ -48,6 +49,9 @@ export function Footer() {
         <dl className="foot-sheet">
           <div><dt className="mono">Status</dt><dd><i className="h-dot" />Open to work: AI engineering roles and freelance builds</dd></div>
           <div><dt className="mono">Based in</dt><dd>India · <IstClock /> IST, works your hours</dd></div>
+          <div><dt className="mono">Expertise</dt><dd className="foot-links">
+            {topics.map(({ path, heading }) => <Link key={path} to={path}>{heading}</Link>)}
+          </dd></div>
           <div><dt className="mono">Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
           <div><dt className="mono">Elsewhere</dt><dd className="foot-links">
             {person.socials.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer"><Icon k={s.label} />{s.label}</a>)}

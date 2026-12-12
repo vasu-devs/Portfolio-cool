@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { esc, mdToHtml } from './md-html.ts';
-import { aboutMd, allWork, homeMd, llmsTxt, projectListMd, projectMd, siteMd } from '../src/lib/markdown.ts';
+import { aboutMd, allWork, homeMd, llmsTxt, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
+import { topics } from '../src/data/expertise.ts';
 import { searchSummary } from '../src/data/work.ts';
 import { person } from '../src/content.ts';
 import { metadata, origin, type Page } from '../src/lib/metadata.ts';
@@ -23,7 +24,8 @@ export function seo(): Plugin {
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8');
       const pages: [Page, string][] = [
         ['/', homeMd(root)],
-        ['/projects', `# Projects by ${person.name}\n\n${projectListMd(root)}`],
+        ['/projects', `# Projects by ${person.name}\n\n${topicListMd(root)}\n\n${projectListMd(root)}`],
+        ...topics.map((topic): [Page, string] => [topic.path, topicMd(topic, root)]),
         ['/about', aboutMd(root)],
         ['/lab/gate', `# JustHireMe job filter\n\nTry the [JustHireMe](${root}projects/justhireme) quality gate by ${person.name}. With JavaScript enabled, paste a job description or choose an example to see the score and the reasons for accepting or filtering it.`],
         ...allWork.map((w): [Page, string] => [w, projectMd(w, root)]),
@@ -73,6 +75,10 @@ export function seo(): Plugin {
       const { name, handle, intro, about, specialties, email, call, socials } = person;
       const portfolio = {
         name, handle, intro, about, specialties, email, call, socials, url: root, resume: `${root}resume.html`,
+        expertise: topics.map(({ path, heading, description, cases }) => ({
+          name: heading, description, url: root + path.slice(1), markdown: root + path.slice(1) + '.md',
+          projects: cases.map(({ project }) => `${root}projects/${project.slug}`),
+        })),
         projects: allWork.map((w) => ({
           title: w.title, summary: searchSummary(w), role: w.role, status: w.status, domains: w.domains,
           skills: w.skills, facts: w.facts, link: w.link,

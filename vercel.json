@@ -67,6 +67,10 @@
       "destination": "/projects/:slug/index.html"
     },
     {
+      "source": "/expertise/:slug([a-z0-9-]+)",
+      "destination": "/expertise/:slug/index.html"
+    },
+    {
       "source": "/lab/gate",
       "destination": "/lab/gate/index.html"
     }
