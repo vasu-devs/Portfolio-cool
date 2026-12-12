@@ -71,14 +71,19 @@ export default function App() {
 
   useEffect(() => swarmPage(shownPath.current), []); // the router's path (without the base path)
 
-  // Opening: the curtain starts down with the name on it and lifts off the finished site (before first paint).
+  // Opening: the curtain starts down (before first paint), shows the name once Tanker has loaded (it comes from a
+  // CDN, so it can arrive late; never show the name in a fallback font), then lifts off the finished site.
   useLayoutEffect(() => {
     if (!opening) return;
-    label.current!.textContent = 'Vasu-Devs';
-    const tl = gsap.timeline()
-      .set(curtain.current, { yPercent: 0, autoAlpha: 1 })
-      .to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: 0.55 });
-    return () => { tl.progress(1); };
+    gsap.set(curtain.current, { yPercent: 0, autoAlpha: 1 });
+    let lift: gsap.core.Tween | undefined;
+    const show = () => {
+      if (lift) return;
+      label.current!.textContent = 'Vasu-Devs';
+      lift = gsap.to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: 0.55 });
+    };
+    void Promise.race([document.fonts.load('400 1em Tanker'), new Promise((r) => setTimeout(r, 1200))]).then(show);
+    return () => { show(); lift!.progress(1); };
   }, []);
 
   useEffect(startTabMoods, []);

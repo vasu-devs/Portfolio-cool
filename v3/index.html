@@ -9,7 +9,12 @@
     <meta name="theme-color" content="#f7f8fc" />
     <link rel="icon" type="image/png" href="/favicon-64.png" />
     <!-- React replaces the readable HTML only once the app loads. -->
+    <!-- Browsers that run the app see brand blue (the opening card's colour) until it loads, never the plain text,
+         which stays in the HTML for crawlers and readers without JavaScript. -->
+    <script>document.documentElement.classList.add('js')</script>
     <style>
+      html.js body:has(#root > .pre) { background: #2d4bff; }
+      html.js #root > .pre { visibility: hidden; }
       .pre { max-width: 76ch; margin: 2rem auto; padding: 0 1.25rem; overflow-wrap: anywhere; }
       .pre :is(h1,h2,h3,p) { margin-block: 1em; }
       .pre a { color: #2d4bff; }
