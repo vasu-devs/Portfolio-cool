@@ -18,7 +18,7 @@
       window.addEventListener('error', event => {
         if (event.target instanceof HTMLScriptElement && event.target.type === 'module') revealPage()
       }, true)
-      setTimeout(revealPage, 3000)
+      setTimeout(revealPage, 10000) // slow phones take 3-4 s to load the app; this is only for a stalled script
     </script>
     <style>
       html.js:has(#root > .pre) { background: #2d4bff; }

@@ -6,7 +6,7 @@ import { lenis } from '../lib/smooth';
 import { featuredWork } from '../data/work';
 import { topics } from '../data/expertise';
 import { notes } from '../data/notes';
-import { startSwarm, swarmVisit } from '../lib/swarm';
+import { startSwarm } from '../lib/swarm';
 import { siteMd } from '../lib/markdown';
 import { CopyButton, siteRoot } from './CopyButton';
 import { resumeLink } from './ProjectOverlay';
@@ -14,7 +14,7 @@ import { Icon } from './Icon';
 
 const WORD = 'Vasu-Devs';
 
-/** Every page ends with the same ask. The wordmark letters rise in (Wodniack), stretch with scroll speed (Voyce),
+/** Every page ends with the same ask. The wordmark letters stretch with scroll speed (Voyce),
  * and fill with a project's colour under the pointer (Karim Saab). */
 export function Footer() {
   const mark = useRef<HTMLParagraphElement>(null);
@@ -24,18 +24,8 @@ export function Footer() {
     let raf = 0;
     const loop = () => { sy(1 + gsap.utils.clamp(0, 0.35, Math.abs(lenis?.velocity ?? 0) / 90)); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
-    // Letters wait below their line and rise the first time the wordmark comes into view.
-    // On a swarm visit they are built in place instead: nothing animates before it exists.
-    const letters = [...mark.current!.children];
-    if (swarmVisit) return () => cancelAnimationFrame(raf);
-    gsap.set(letters, { yPercent: 100 });
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      gsap.to(letters, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.05 });
-      io.disconnect();
-    }, { threshold: 0.2 });
-    io.observe(mark.current!);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); gsap.set(letters, { yPercent: 0 }); };
+    // The wordmark is there, finished, like the rest of the site: no entrance.
+    return () => cancelAnimationFrame(raf);
   }, []);
   return (
     <footer className="foot" id="contact">
@@ -55,7 +45,6 @@ export function Footer() {
           </dd></div>
           <div><dt className="mono">Notes</dt><dd className="foot-links">
             {notes.map((note) => <Link key={note.path} to={note.path}>{note.label}</Link>)}
-            <a href={import.meta.env.BASE_URL + 'feed.xml'}>RSS</a>
           </dd></div>
           <div><dt className="mono">Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
           <div><dt className="mono">Elsewhere</dt><dd className="foot-links">

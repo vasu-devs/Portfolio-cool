@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -19,7 +19,6 @@ import { NotFound } from './pages/NotFound';
 import { GateLab } from './pages/GateLab';
 import { lenis, useSmooth } from './lib/smooth';
 import { stopSwarm, swarmPage } from './lib/swarm';
-import { opening } from './lib/opening';
 import { nextTabMood, startTabMoods } from './lib/tab-mood';
 import { startSound } from './lib/sound';
 import { startTraffic } from './lib/traffic';
@@ -71,21 +70,6 @@ export default function App() {
 
   useEffect(() => swarmPage(shownPath.current), []); // the router's path (without the base path)
 
-  // Opening: the curtain starts down (before first paint), shows the name once Tanker has loaded (it comes from a
-  // CDN, so it can arrive late; never show the name in a fallback font), then lifts off the finished site.
-  useLayoutEffect(() => {
-    if (!opening) return;
-    gsap.set(curtain.current, { yPercent: 0, autoAlpha: 1 });
-    let lift: gsap.core.Tween | undefined;
-    const show = (hasFont = false) => {
-      if (lift) return;
-      label.current!.textContent = hasFont ? 'Vasu-Devs' : '';
-      lift = gsap.to(curtain.current, { yPercent: -100, duration: 0.7, ease: 'expo.inOut', delay: hasFont ? 0.55 : 0 });
-    };
-    const timeout = window.setTimeout(() => show(), 1200);
-    void document.fonts.load('400 1em Tanker').then((faces) => show(faces.length > 0), () => show());
-    return () => { clearTimeout(timeout); show(); lift!.progress(1); };
-  }, []);
 
   useEffect(startTabMoods, []);
   useEffect(startSound, []);
