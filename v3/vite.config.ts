@@ -16,4 +16,9 @@ const resumeFiles = (): Plugin => ({
 });
 
 // The project copy lives in the main site's scripts/ folder, one level up; let the dev server read it.
-export default defineConfig({ plugins: [react(), resumeFiles(), seo()], server: { fs: { allow: ['..'] } } });
+// dedupe: packages hoisted to the main site's node_modules (React 18) must still get v3's React 19, or the page goes blank.
+export default defineConfig({
+  plugins: [react(), resumeFiles(), seo()],
+  resolve: { dedupe: ['react', 'react-dom'] },
+  server: { fs: { allow: ['..'] } },
+});
