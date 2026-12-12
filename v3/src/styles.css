@@ -325,7 +325,9 @@ h1, h2, h3, p { margin: 0; }
 .gate-ledger li.neg span { color: #ff8a8a; }
 .gate-reason { display: grid; gap: 0.4rem; margin-top: 1.4rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgb(255 255 255 / 0.08); font-size: 0.9rem; }
 .gate-reason .mono { opacity: 0.6; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-.gate-foot { margin-top: 1.5rem; color: var(--muted); }
+.gate-foot { display: grid; gap: 0.9rem; max-width: 46rem; margin-top: 2.5rem; }
+.gate-foot h2 { font: 400 clamp(2rem, 4vw, 3rem)/1 var(--display); text-transform: uppercase; text-wrap: balance; }
+.gate-foot .mono { color: var(--muted); }
 .gate-foot a { color: var(--blue); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @media (max-width: 860px) { .gate-grid { grid-template-columns: 1fr; } .gate-out { position: static; } }

@@ -4,6 +4,7 @@ import { GROUPS, work, shownWork, featuredWork, examples, searchSummary, linkLab
 import { diagrams } from '../data/diagrams.ts';
 import { topics, type Topic } from '../data/expertise.ts';
 import { notes, type Note } from '../data/notes.ts';
+import { gateExample } from '../lab/gateExample.ts';
 import { person, principles, openSource } from '../content.ts';
 import experience from '../data/experience.json' with { type: 'json' };
 
@@ -13,6 +14,15 @@ const list = (items: string[]) => items.map((s) => `- ${s}`).join('\n');
 export const allWork = shownWork.concat(work.filter((w) => !w.shown));
 
 const noteLink = (note: Note, root: string, ext = '') => `[${note.heading}](${root}${note.path.slice(1)}${ext})`;
+
+export const gateMd = (root: string) => [
+  `# ${gateExample.name}`,
+  `[${person.name}](${root}about) · [Interactive job filter](${root}lab/gate)`,
+  gateExample.intro,
+  `## ${gateExample.heading}`, gateExample.steps, gateExample.explanation,
+  gateExample.evidence,
+  `[Python source (v1.7.0)](${gateExample.source}) · [JustHireMe case study](${root}projects/justhireme)`,
+].join('\n\n');
 
 export function noteMd(note: Note, root: string) {
   return [
@@ -106,6 +116,7 @@ export function llmsTxt(root: string) {
     topicListMd(root, '.md'),
     `## Engineering notes\n\n${list(notes.map((n) => noteLink(n, root, '.md')))}\n- [RSS](${root}feed.xml)`,
     examplesMd(root),
+    `## Interactive demo\n\n[${gateExample.name}](${root}lab/gate) · [Worked example](${root}lab/gate.md)`,
     `## Pages\n\n${list([`[Home](${root})`, `[Projects](${root}projects)`, `[About](${root}about)`, `[Portfolio as JSON](${root}portfolio.json)`, `[The whole site in one file](${root}llms-full.txt)`])}`,
     projectListMd(root, '.md'),
   ].join('\n\n') + '\n';
@@ -131,6 +142,7 @@ export const aboutMd = (root: string) => [
 export function siteMd(root: string) {
   return [
     aboutMd(root),
+    gateMd(root).replace(/^#/gm, '##'),
     ...notes.map((n) => noteMd(n, root).replace(/^#/gm, '##')),
     ...topics.map((topic) => topicMd(topic, root).replace(/^#/gm, '##')),
     `## Projects\n\n${allWork.map((w) => projectMd(w, root).replace(/^#/gm, '###')).join('\n\n---\n\n')}`,
