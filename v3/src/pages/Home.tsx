@@ -49,7 +49,7 @@ export function Home() {
   return (
     <div className="home" ref={root}>
       <section className="h-hero">
-        <p className="mono h-meta"><img src={asset('favicon-64.png')} alt="" width={64} height={64} /><span className="h-who">{person.name} · AI engineer</span> <span className="h-status h-pop" onKeyDown={blurOnEscape}>
+        <p className="mono h-meta"><img src={asset('favicon-64.png')} alt="" width={64} height={64} /><span className="h-who">{person.name} ({person.nickname}) · {person.jobTitle}</span> <span className="h-status h-pop" onKeyDown={blurOnEscape}>
           {/* Hover, focus or tap: every way to reach me (the black-and-white site's "Let's talk" panel). */}
           <button type="button" className="h-pop-btn" aria-controls="h-contact"><i className="h-dot" />Open to work</button>
           <span className="h-card h-contact" id="h-contact" role="group" aria-label="Contact" data-swarm-skip>
@@ -58,7 +58,7 @@ export function Home() {
             {CONTACTS.map((c) => <Link key={c.url} to={c.url} {...c.ext} style={{ ['--c' as string]: c.color }}><i><Icon k={c.icon} /></i><span>{c.label}</span><em>{c.handle}</em></Link>)}
           </span>
         </span></p>
-        <h1 className="h-stack" aria-label="Vasu-Devs">
+        <h1 className="h-stack" aria-label={person.handle}>
           <span className="h-line">{'VASU'.split('').map((c, i) => <span key={i}>{c}</span>)}</span>
           <span className="h-line">{'DEVS'.split('').map((c, i) => <span key={i}>{c}</span>)}</span>
         </h1>

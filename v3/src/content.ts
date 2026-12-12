@@ -2,16 +2,21 @@
 // approved experience copy (§3), principles (§15) and only numbers from the Evidence Ledger (§16).
 // No numbers ever sit next to withlayer.ai; clients stay confidential.
 
+const fullName = 'Vasudev Siddh';
+const nickname = 'Vasu';
 export const person = {
-  name: 'Vasudev Siddh',
-  handle: 'Vasu-Devs',
-  intro: "I'm Vasudev Siddh, an AI and full-stack engineer based in India.",
+  name: fullName,
+  nickname,
+  handle: 'VASU-DEVS',
+  jobTitle: 'AI Engineer',
+  intro: `I’m ${fullName}, an AI engineer based in India. I go by ${nickname}.`,
   about: "I build voice agents, document search and browser automation. I'm an AI engineering intern at withlayer.ai and open to freelance projects and AI engineering roles.",
   specialties: ['Voice AI', 'AI agents', 'LLM evaluation', 'Retrieval-augmented generation (RAG)', 'Browser automation', 'Full-stack development'],
   email: 'siddhvasudev1402@gmail.com',
   call: 'https://cal.com/vasu-devs',
   coffee: 'https://buymeacoffee.com/vasu.devs',
   resume: '/resume.html',
+  peerlist: 'https://peerlist.io/vasu_devs',
   socials: [
     { label: 'GitHub', url: 'https://github.com/vasu-devs' },
     { label: 'X', url: 'https://x.com/vasu_devs' },
@@ -20,6 +25,9 @@ export const person = {
     { label: 'Instagram', url: 'https://www.instagram.com/vasu_._devs/' },
   ],
 };
+
+export const aliases = [person.nickname, person.handle];
+export const profiles = [...person.socials.map((s) => s.url), person.peerlist];
 
 export type Link = { label: string; url: string };
 export type Fact = { value: string; label: string };

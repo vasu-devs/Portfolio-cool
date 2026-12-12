@@ -1,5 +1,5 @@
 // One source for the static HTML and for navigation without a page load.
-import { person } from '../content.ts';
+import { aliases, person, profiles } from '../content.ts';
 import { expertise, topicFor } from '../data/expertise.ts';
 import { noteFor, notePages } from '../data/notes.ts';
 import { featuredWork, searchSummary, work, type Work } from '../data/work.ts';
@@ -12,16 +12,16 @@ export const mainPages = {
   ...expertise,
   ...notePages,
   '/': {
-    title: 'Vasudev Siddh (Vasu-Devs) | AI Engineer in India',
-    description: 'Vasudev Siddh builds voice AI agents, document search and browser automation. Explore his case studies or get in touch about freelance work and AI engineering roles.',
+    title: `${person.nickname} (${person.name}) | ${person.jobTitle} in India`,
+    description: 'Vasudev Siddh, known as Vasu, is an AI engineer in India. Explore his work on Svara for offline dictation, Waldo for PDF search and Odeon for voice AI testing.',
   },
   '/lab/gate': {
     title: 'JustHireMe Job Filter Demo | Vasudev Siddh',
     description: 'Try the JustHireMe job filter. See why the same listing scores 91 after seven days and 56 after eight, or paste a job to check its score in your browser.',
   },
   '/about': {
-    title: 'About Vasudev Siddh | AI & Full-Stack Engineer',
-    description: 'Meet Vasudev Siddh, an AI and full-stack engineer based in India. Explore his work on real-time voice agents, LLM evaluation and open-source software.',
+    title: `About ${person.name} (${person.nickname}) | ${person.jobTitle}`,
+    description: 'Meet Vasu, the AI engineer behind VASU-DEVS. Vasudev Siddh builds voice agents, search systems and browser automation and takes on freelance work.',
   },
   '/projects': {
     title: 'AI Engineering Projects & Case Studies | Vasudev Siddh',
@@ -30,6 +30,34 @@ export const mainPages = {
 };
 
 export type Page = keyof typeof mainPages | Work;
+
+// Every document points to the same person, including the standalone HTML résumé.
+function structuredData(root: string, pages: object[]) {
+  const author = { '@id': `${root}#person` };
+  const graph = [
+    {
+      ...author, '@type': 'Person', name: person.name, alternateName: aliases, url: root,
+      mainEntityOfPage: { '@id': `${root}about#page` },
+      jobTitle: person.jobTitle, description: person.intro, email: `mailto:${person.email}`,
+      sameAs: profiles, knowsAbout: person.specialties,
+      address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+    },
+    { '@id': `${root}#site`, '@type': 'WebSite', name: person.handle,
+      alternateName: person.name, url: root, author, publisher: author },
+    ...pages,
+  ];
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+}
+
+export function resumeLd(root: string) {
+  const url = root + 'resume.html';
+  const author = { '@id': root + '#person' };
+  return structuredData(root, [{
+    '@type': 'WebPage', '@id': url + '#page', name: `${person.name} | ${person.jobTitle} | Resume`,
+    url, author, mainEntity: author, isPartOf: { '@id': root + '#site' }, inLanguage: 'en',
+  }]);
+}
+
 export function metadata(page: Page, base: string) {
   const w = typeof page === 'object' ? page : undefined;
   const path = typeof page === 'string' ? page : projectPath(page.slug);
@@ -43,15 +71,7 @@ export function metadata(page: Page, base: string) {
   const markdown = `${url === root ? root + 'index' : url}.md`;
   const author = { '@id': `${root}#person` };
   const site = { '@id': `${root}#site` };
-  const graph: object[] = [
-    {
-      ...author, '@type': 'Person', name: person.name, alternateName: person.handle, url: root,
-      jobTitle: 'AI Engineer', description: person.intro, email: `mailto:${person.email}`,
-      sameAs: person.socials.map((s) => s.url), knowsAbout: person.specialties,
-      address: { '@type': 'PostalAddress', addressCountry: 'IN' },
-    },
-    { ...site, '@type': 'WebSite', name: person.handle, alternateName: person.name, url: root, author },
-  ];
+  const graph: object[] = [];
   const webPage = { '@id': `${url}#page`, name: title, description, url, isPartOf: site, author, inLanguage: 'en' };
   if (w) {
     const source = w.link?.startsWith('https://github.com/');
@@ -102,6 +122,6 @@ export function metadata(page: Page, base: string) {
       mentions: featuredWork.map((item) => ({ '@id': `${root}projects/${item.slug}#project`, name: item.title })),
     });
   }
-  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+  const ld = structuredData(root, graph);
   return { path, title, description, url, markdown, type: w || note ? 'article' : 'website', ld };
 }

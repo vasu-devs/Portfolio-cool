@@ -13,11 +13,11 @@ export function AboutPage() {
     <div className="about">
       <section className="ab-hero">
         <div>
-          <h1>About</h1>
+          <h1>About {person.nickname}</h1>
           <p className="ab-lede">{person.intro}</p>
           <p>{person.about}</p>
-          <p>See how I approach {examples.map(({ label, project }, i) => (
-            <span key={project.slug}>{i === 0 ? '' : i === examples.length - 1 ? ' and ' : ', '}<ProjectLink slug={project.slug}>{label}</ProjectLink></span>
+          <p>I built {examples.map(({ product, label, project }, i) => (
+            <span key={project.slug}>{i === 0 ? '' : i === examples.length - 1 ? ' and ' : ', '}<ProjectLink slug={project.slug}>{product}</ProjectLink> for {label}</span>
           ))}.</p>
         </div>
         <Mascot />

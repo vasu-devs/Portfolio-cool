@@ -45,7 +45,35 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation',
     'notes/svara-linux-dictation', 'notes/waldo-pdf-rag', ...work.map((w) => 'projects/' + w.slug)];
   assert.deepEqual(urls.sort(), [...pages, 'resume.html'].map((path) => root + path).sort());
-  assert.ok(readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8').includes(`rel="canonical" href="${root}resume.html"`));
+  const printable = readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8');
+  assert.equal(read('resume.html').split('<body>')[1], printable.split('<body>')[1]);
+  assert.ok(read('resume.html').includes(`rel="canonical" href="${root}resume.html"`));
+  for (const path of [...pages, 'resume.html']) {
+    const html = read(path === 'resume.html' ? path : join(path, 'index.html'));
+    assert.ok(html.includes(`rel="author" href="${root}about"`), path);
+    const graph = JSON.parse(html.match(/application\/ld\+json">(.+)<\/script>/)![1])['@graph'];
+    const authors = graph.filter((item: Record<string, string>) => item['@type'] === 'Person');
+    assert.equal(authors.length, 1, path);
+    const [author] = authors;
+    assert.equal(author['@id'], root + '#person');
+    assert.equal(author.name, 'Vasudev Siddh');
+    assert.deepEqual(author.alternateName, ['Vasu', 'VASU-DEVS']);
+    assert.equal(author.jobTitle, 'AI Engineer');
+    assert.equal(author.mainEntityOfPage['@id'], root + 'about#page');
+    assert.ok(author.sameAs.includes('https://github.com/vasu-devs') && author.sameAs.includes('https://peerlist.io/vasu_devs'));
+    const document = graph.find((n: Record<string, string>) => n['@id'] === root + path + '#page');
+    assert.equal(document.author['@id'], author['@id']);
+    if (path === 'about') {
+      assert.equal(document['@type'], 'ProfilePage');
+      assert.equal(document.mainEntity['@id'], author['@id']);
+    }
+  }
+  for (const file of ['index.md', 'about.md', 'llms.txt', 'llms-full.txt']) {
+    const introduction = read(file).split('\n')[0];
+    assert.match(introduction, /Vasudev Siddh \(Vasu\) · AI Engineer in India/);
+    assert.ok(read(file).includes(`[VASU-DEVS](${root})`));
+  }
+  assert.match(read('index.html'), /<title>Vasu \(Vasudev Siddh\) \| AI Engineer in India<\/title>/);
   const titles = new Set<string>();
   for (const path of pages) {
     const html = read(join(path, 'index.html'));
@@ -59,12 +87,14 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     assert.equal(html.match(/<h1>/g)?.length, 1, path);
     assert.doesNotMatch(html, /noindex|\?p=/);
     titles.add(html.match(/<title>(.+)<\/title>/)![1]);
-    const graph = JSON.parse(html.match(/application\/ld\+json">(.+)<\/script>/)![1])['@graph'];
-    assert.ok(graph.some((entity: Record<string, string>) => entity['@id'] === root + '#person' && entity.name === person.name));
-    assert.ok(graph.some((entity: Record<string, string>) => entity['@id'] === root + path + '#page'));
   }
   assert.equal(titles.size, pages.length);
   const feed = JSON.parse(read('portfolio.json'));
+  assert.equal(feed.name, person.name);
+  assert.equal(feed.nickname, 'Vasu');
+  assert.equal(feed.jobTitle, 'AI Engineer');
+  assert.deepEqual(feed.aliases, ['Vasu', 'VASU-DEVS']);
+  assert.equal(feed.profile, root + 'about');
   const demo = feed.demos.find((item: { url: string }) => item.url === root + 'lab/gate');
   assert.equal(demo.markdown, root + 'lab/gate.md');
   assert.ok(read('llms.txt').includes(demo.markdown));

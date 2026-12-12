@@ -89,9 +89,9 @@ export function roleMd(r: Role) {
 }
 
 const intro = (root: string) => [
-  `# ${person.name} (${person.handle}): AI engineer`,
+  `# ${person.name} (${person.nickname}) · ${person.jobTitle} in India`,
   `> ${person.intro} ${person.about}`,
-  list([`Site: ${root}`, `[Email](mailto:${person.email}) ${person.email}`, `Book a call: ${person.call}`,
+  list([`[${person.handle}](${root}) · [About ${person.nickname}](${root}about)`, `[Email](mailto:${person.email}) ${person.email}`, `Book a call: ${person.call}`,
     `[Résumé](${root}resume.html) ([PDF](${root}resume.pdf))`, ...person.socials.map((s) => `${s.label}: ${s.url}`)]),
 ].join('\n\n');
 
@@ -102,7 +102,7 @@ export function homeMd(root: string) {
     `## Engineering notes\n\n${list(notes.map((n) => noteLink(n, root)))}`,
     `## Experience\n\n${list(experience.map((r) => `**${r.title} at ${r.company}** (${r.display_date}). ${r.summary}`))}`,
     `## Selected work\n\n${list(featuredWork.map((w) => `[${w.title}](${root}projects/${w.slug}): ${w.summary}`))}`,
-    `[All projects](${root}projects) · [About and open source](${root}about)`,
+    `[All projects](${root}projects)`,
   ].join('\n\n');
 }
 

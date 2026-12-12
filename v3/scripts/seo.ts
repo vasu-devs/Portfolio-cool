@@ -10,20 +10,26 @@ import { notes } from '../src/data/notes.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { topics } from '../src/data/expertise.ts';
 import { searchSummary } from '../src/data/work.ts';
-import { person } from '../src/content.ts';
-import { metadata, origin, type Page } from '../src/lib/metadata.ts';
+import { aliases, person, profiles } from '../src/content.ts';
+import { metadata, origin, resumeLd, type Page } from '../src/lib/metadata.ts';
 // The link-preview card (public/og.png, from scripts/og-card.html): the hero's look at 1200 × 630.
 const IMAGE_ALT = 'Vasu-Devs: Vasudev Siddh, AI engineer. I build AI agents and voice AI that actually ship.';
 
 export function seo(): Plugin {
   let base = '/';
   let outDir = 'dist';
+  let resumeSource: string;
   return {
     name: 'seo',
     apply: 'build',
-    configResolved(c) { base = c.base; outDir = resolve(c.root, c.build.outDir); },
+    configResolved(c) {
+      base = c.base;
+      outDir = resolve(c.root, c.build.outDir);
+      resumeSource = resolve(c.root, '../public/resume.html');
+    },
     closeBundle() {
       const root = origin + base;
+      const byline = `<meta name="author" content="${esc(person.name)}" />\n    <link rel="author" href="${root}about" />`;
       const articles = notes.map((note) => ({
         note, url: root + note.path.slice(1), markdown: noteMd(note, root),
       }));
@@ -46,13 +52,13 @@ export function seo(): Plugin {
           `<title>${esc(title)}</title>`,
           `<meta name="description" content="${esc(description)}" />`,
           `<link rel="canonical" href="${url}" />`,
-          `<meta name="author" content="${person.name}" />`,
+          byline,
           '<meta name="robots" content="index,follow,max-image-preview:large" />',
           `<link rel="alternate" type="text/markdown" href="${markdown}" />`,
           `<link rel="alternate" type="application/rss+xml" title="Engineering notes by ${person.name}" href="${root}feed.xml" />`,
           `<link rel="alternate" type="application/json" title="Portfolio and project index" href="${root}portfolio.json" />`,
           `<meta property="og:type" content="${type}" />`,
-          `<meta property="og:site_name" content="Vasu-Devs" />`,
+          `<meta property="og:site_name" content="${esc(person.handle)}" />`,
           `<meta property="og:title" content="${esc(title)}" />`,
           `<meta property="og:description" content="${esc(description)}" />`,
           `<meta property="og:url" content="${url}" />`,
@@ -80,9 +86,10 @@ export function seo(): Plugin {
         writeFileSync(join(dir, 'index.html'), html);
         writeFileSync(join(outDir, `${path === '/' ? 'index' : path}.md`), `${md}\n`);
       }
-      const { name, handle, intro, about, specialties, email, call, socials } = person;
+      const { name, nickname, handle, jobTitle, intro, about, specialties, email, call, socials } = person;
       const portfolio = {
-        name, handle, intro, about, specialties, email, call, socials, url: root, resume: `${root}resume.html`,
+        name, nickname, handle, aliases, jobTitle, intro, about, specialties, email, call, socials,
+        sameAs: profiles, url: root, profile: `${root}about`, resume: `${root}resume.html`,
         feed: `${root}feed.xml`,
         demos: [{ name: gateExample.name, url: root + 'lab/gate', markdown: root + 'lab/gate.md',
           description: gateExample.intro, source: gateExample.source, project: root + 'projects/justhireme' }],
@@ -119,7 +126,11 @@ ${articles.map(({ note, url, markdown }) => `  <item>
   </item>`).join('\n')}
 </channel>
 </rss>\n`);
-      // The build date says nothing about when an individual case study changed.
+      // Keep the printable résumé and its generator unchanged. Share the site's author graph on the web copy.
+      const resume = readFileSync(resumeSource, 'utf8');
+      if (!resume.includes('</head>') || resume.includes('application/ld+json')) throw new Error('Check résumé metadata before publishing.');
+      writeFileSync(join(outDir, 'resume.html'), resume.replace('</head>', () =>
+        `${byline}\n    <script type="application/ld+json">${resumeLd(root)}</script>\n</head>`));
       urls.add(`${root}resume.html`);
       // Verification only. Notify search engines after the live URLs have been checked.
       if (base === '/' && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_ID) {
