@@ -348,7 +348,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* ---------- Overlay: next project ---------- */
-.ov-next { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.6rem; width: 100%; min-height: 100%; /* fills the sheet, then becomes the next page */ margin-top: 3rem; padding: 2rem var(--pad) 3rem; border: 0; background: var(--field); color: var(--ink); text-align: left; cursor: pointer; }
+.ov-next { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.6rem; width: 100%; min-height: 14rem; /* a clear end card: scrolling never switches pages by itself */ margin-top: 3rem; padding: 2rem var(--pad) 3rem; border: 0; background: var(--field); color: var(--ink); text-align: left; cursor: pointer; }
 .ov-next strong { max-width: 18ch; font: 400 clamp(2.4rem, 6vw, 5.4rem)/0.9 var(--display); text-transform: uppercase; }
 
 .case-related { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
