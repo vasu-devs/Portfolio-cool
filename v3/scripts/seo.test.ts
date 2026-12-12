@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { seo } from './seo.ts';
 import { searchSummary, work } from '../src/data/work.ts';
 import { topics } from '../src/data/expertise.ts';
+import experience from '../src/data/experience.json' with { type: 'json' };
 import { notes } from '../src/data/notes.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { person } from '../src/content.ts';
@@ -95,6 +96,14 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   assert.equal(feed.jobTitle, 'AI Engineer');
   assert.deepEqual(feed.aliases, ['Vasu', 'VASU-DEVS']);
   assert.equal(feed.profile, root + 'about');
+  assert.equal(feed.experience.length, experience.length);
+  const about = read('about.md');
+  for (const [index, role] of experience.entries()) {
+    const item = feed.experience[index];
+    assert.deepEqual(Object.keys(item).sort(), ['company', 'period', 'summary', 'title']);
+    assert.equal(item.title, role.title);
+    assert.ok(about.includes(`### ${item.company}: ${item.title} (${item.period})\n\n${item.summary}\n`));
+  }
   const demo = feed.demos.find((item: { url: string }) => item.url === root + 'lab/gate');
   assert.equal(demo.markdown, root + 'lab/gate.md');
   assert.ok(read('llms.txt').includes(demo.markdown));
@@ -137,15 +146,18 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     const html = read(path + '/index.html');
     const entry = feed.expertise.find((item: { url: string }) => item.url === root + path);
     assert.equal(entry.markdown, root + path + '.md');
+    assert.deepEqual(entry.cases.map((item: { url: string }) => item.url), entry.projects);
+    assert.equal(entry.cases.length, topic.cases.length);
     for (const index of ['index.html', 'about/index.html', 'projects/index.html']) {
       assert.ok(read(index).includes(`href="${root + path}"`), index);
     }
     assert.ok(read('llms.txt').includes(`(${entry.markdown})`));
     assert.ok(read('llms-full.txt').includes(topic.answer));
     assert.ok(html.includes(topic.question));
-    for (const { project, detail } of topic.cases) {
+    for (const { project, name, detail } of topic.cases) {
       const url = root + 'projects/' + project.slug;
       assert.ok(entry.projects.includes(url));
+      assert.deepEqual(entry.cases.find((item: { url: string }) => item.url === url), { name, detail, url });
       assert.ok(html.includes(`href="${url}"`));
       assert.ok(html.includes(`"@id":"${url}#project"`));
       assert.ok(read(path + '.md').includes(detail));

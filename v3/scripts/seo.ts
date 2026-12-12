@@ -9,6 +9,7 @@ import { gateExample } from '../src/lab/gateExample.ts';
 import { notes } from '../src/data/notes.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { topics } from '../src/data/expertise.ts';
+import experience from '../src/data/experience.json' with { type: 'json' };
 import { searchSummary } from '../src/data/work.ts';
 import { aliases, person, profiles } from '../src/content.ts';
 import { metadata, origin, resumeLd, type Page } from '../src/lib/metadata.ts';
@@ -90,6 +91,9 @@ export function seo(): Plugin {
       const portfolio = {
         name, nickname, handle, aliases, jobTitle, intro, about, specialties, email, call, socials,
         sameAs: profiles, url: root, profile: `${root}about`, resume: `${root}resume.html`,
+        experience: experience.map(({ title, company, display_date, summary }) => ({
+          title, company, period: display_date, summary,
+        })),
         feed: `${root}feed.xml`,
         demos: [{ name: gateExample.name, url: root + 'lab/gate', markdown: root + 'lab/gate.md',
           description: gateExample.intro, source: gateExample.source, project: root + 'projects/justhireme' }],
@@ -97,10 +101,16 @@ export function seo(): Plugin {
           title: note.heading, description: note.description, date: note.date, url,
           markdown: url + '.md', sources: note.sources, project: `${root}projects/${note.project.slug}`,
         })),
-        expertise: topics.map(({ path, heading, description, cases }) => ({
-          name: heading, description, url: root + path.slice(1), markdown: root + path.slice(1) + '.md',
-          projects: cases.map(({ project }) => `${root}projects/${project.slug}`),
-        })),
+        expertise: topics.map(({ path, heading, description, cases }) => {
+          const url = root + path.slice(1);
+          const studies = cases.map(({ name, detail, project }) => ({
+            name, detail, url: `${root}projects/${project.slug}`,
+          }));
+          return {
+            name: heading, description, url, markdown: url + '.md',
+            projects: studies.map((study) => study.url), cases: studies,
+          };
+        }),
         projects: allWork.map((w) => ({
           title: w.title, summary: searchSummary(w), role: w.role, status: w.status, domains: w.domains,
           skills: w.skills, facts: w.facts, link: w.link,
