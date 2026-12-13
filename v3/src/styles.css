@@ -104,7 +104,12 @@ h1, h2, h3, p { margin: 0; }
 .h-contact a:active { scale: 0.98; }
 .h-contact a span { font-weight: 500; }
 .h-contact a em { margin-left: auto; overflow: hidden; font: 400 0.72rem/1.9 var(--mono); font-style: normal; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 900px) { .h-contact { left: auto; right: 0; width: min(19rem, calc(100vw - 2 * var(--pad))); } } /* the status sits at the line's end */
+@media (max-width: 900px) {
+  /* The trigger can wrap to the start of a new line. Anchor the menu to the header. */
+  .h-meta { position: relative; }
+  .h-status { position: static; }
+  .h-contact { width: min(19rem, calc(100vw - 2 * var(--pad))); left: max(0px, 100% - 19rem); }
+}
 .h-vis-live { font-size: 0.72rem; }
 .h-vis-card dl { display: grid; margin: 0.45rem 0 0; }
 .h-vis-card dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 0.3rem 0; border-top: 1px solid var(--line); }
