@@ -1,6 +1,6 @@
 import './keyboard.js?v=190';
 import './tiny-scroll.js?v=180';
-import './soul-cursor.js?v=space-181';
+import './soul-cursor.js?v=touch-182';
 
 function showPage() {
   const id = location.hash.slice(1);

@@ -362,7 +362,9 @@ function returnToCorner() {
  const home=corner();tx=home.x;ty=home.y;
  draw();host.classList.add('is-visible');wake();
 }
-document.documentElement.addEventListener('pointerleave',returnToCorner);
+// Only a real mouse leaving the window counts: touch fires pointerleave on every
+// finger lift, which cancelled each tap's attack before its effect appeared.
+document.documentElement.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')returnToCorner();});
 window.addEventListener('blur',returnToCorner);
 window.addEventListener('resize',()=>{
  draw();if(parking)returnToCorner();
