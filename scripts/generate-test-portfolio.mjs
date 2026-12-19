@@ -1,9 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Mail, Linkedin, Youtube, Instagram, CalendarDays, FileText } from 'lucide-react';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { transformSync } from 'esbuild';
+import { transformSync, buildSync } from 'esbuild';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,12 +16,15 @@ const contentJs = transformSync(readFileSync(resolve(root, 'v3/src/content.ts'),
 const { person } = await import(`data:text/javascript;base64,${Buffer.from(contentJs).toString('base64')}`);
 const liveRoles = live('experience');
 const currentRole = liveRoles.find(r => r.current) || liveRoles[0];
-const catalog = read('projects').projects;
-const archive = read('work-archive').items;
 const socials=read('socials'),videos=read('videos');
 const originals=read('main-portfolio-studies');
 const originalFor=name=>originals.find(p=>p.title===name);
-import {projects as content, groups, pageCopy, archiveNames, coverPath, skillShelves, techIcons} from './test-portfolio-content.mjs';
+import {projects as content, pageCopy, coverPath, skillShelves, techIcons, bleachSlugFor} from './test-portfolio-content.mjs';
+// work.ts imports projects.json and another .ts file, so it is bundled (not just type-stripped) before import.
+const workJs = buildSync({entryPoints: [resolve(root, 'v3/src/data/work.ts')], bundle: true, write: false, format: 'esm', platform: 'node'}).outputFiles[0].text;
+const { shownWork, GROUPS } = await import(`data:text/javascript;base64,${Buffer.from(workJs).toString('base64')}`);
+// The Bleach display face has no '&' glyph, so headings spell it out.
+const groups = Object.fromEntries(GROUPS.map(g => [g.id, {title: g.label.replaceAll(' & ', ' and '), lead: g.blurb}]));
 const roles = liveRoles.map(r => ({company: r.company, role: r.title, dateLabel: r.display_date, summary: r.summary,
   sections: r.highlights?.length ? [{title: r.current ? 'What I do' : 'What I did', bullets: r.highlights}] : [],
   tech: (r.skills || []).filter(name => name in techIcons)}));
@@ -30,18 +33,26 @@ import * as sic from 'simple-icons';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const socialIcons={Email:Mail,GitHub:null,LinkedIn:Linkedin,YouTube:Youtube,Instagram:Instagram,'Book a call':CalendarDays,'Résumé':FileText};
 const socialIcon=label=>label==='GitHub'?siSvg('SiGithub',20):label==='X'?'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-7.4L5.3 22H2.1l8.2-9.4L1 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L6.5 4H4.7L17.8 20Z"/></svg>':renderToStaticMarkup(createElement(socialIcons[label],{size:20,strokeWidth:1.6,'aria-hidden':true}));
-const section = item => `<section><h4>${escape(item.title)}</h4>${item.body ? `<p>${escape(item.body)}</p>` : ''}${item.bullets ? `<ul>${item.bullets.map(b => `<li>${escape(b)}</li>`).join('')}</ul>` : ''}</section>`;
+const section = item => `<section><h4>${escape(item.title)}</h4>${item.body ? `<p>${escape(item.body)}</p>` : ''}${item.paragraphs ? item.paragraphs.map(t => `<p>${escape(t)}</p>`).join('') : ''}${item.bullets ? `<ul>${item.bullets.map(b => `<li>${escape(b)}</li>`).join('')}</ul>` : ''}</section>`;
 
-// Every project: voice copy from the content module, facts from src/data.
-const projects = content.map(p => {
-  const archiveEntry = archive.find(a => a.name === archiveNames[p.slug]);
-  const sections = p.sections || archiveEntry?.details || [];
-  const tech = p.tech?.length ? p.tech : (archiveEntry?.tech || []);
-  return {...p, tech, sections, demo: p.demo || archiveEntry?.demo || null, deck: p.deck || p.hook};
+// Every project the live site lists, in its order and groups, with its text verbatim. Links keep the Bleach copy's
+// extra source/demo links where it has them, and the live link is filed by kind (code, video or site).
+const hasCovers = slug => ['seireitei','hueco'].every(realm => existsSync(resolve(root, 'public' + coverPath(slug, realm))));
+const projects = shownWork.map(w => {
+  const slug = bleachSlugFor[w.id] || w.slug, old = content.find(p => p.slug === slug) || {};
+  const link = w.link || null, kind = !link ? null : /github\.com/.test(link) ? 'url' : /youtu/.test(link) ? 'demo' : 'live';
+  const links = {url: old.url || null, demo: old.demo || null, live: old.live || null};
+  if (kind && !links[kind]) links[kind] = link;
+  // One logo per mark: names that share a logo (React and React Native, Git and isomorphic-git) show it once.
+  const tech = w.skills.filter(name => name in techIcons).filter((name, i, all) => all.findIndex(n => JSON.stringify(techIcons[n]) === JSON.stringify(techIcons[name])) === i);
+  return {slug, name: w.title, group: w.group, featured: w.featured && hasCovers(slug), art: hasCovers(slug),
+    kind: w.domains.slice(0, 2).join(' · '), status: `${w.role} · ${w.status}`, hook: w.summary, deck: w.summary,
+    tech: tech.length ? tech : (old.tech || []), ...links,
+    sections: [w.paragraphs.length && {title: 'About the project', paragraphs: w.paragraphs}, w.did.length && {title: 'What I did', bullets: w.did}].filter(Boolean)};
 });
 const bySlug = slug => projects.find(p => p.slug === slug);
 const covers = (p, alt='') => `<span class="realm-covers proj-art" ${alt?`role="img" aria-label="${escape(alt)}"`:'aria-hidden="true"'}>${['seireitei','hueco'].map(realm=>`<img class="project-cover" data-cover-realm="${realm}" src="${coverPath(p.slug,realm)}" alt="" loading="lazy" width="480" height="270">`).join('')}</span>`;
-const studyBody = p => `<div class="study" hidden><div class="study-tech">${techRow(p.tech,12)}</div><p class="case-label">${escape(p.status)}</p><div class="case-sections">${p.sections.map(section).join('')}</div>${p.url ? `<a class="text-link" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">Explore the repository</a>` : '<p class="private-note">Source kept private for now.</p>'}${p.demo ? `<a class="text-link" href="${escape(p.demo)}" target="_blank" rel="noopener noreferrer">Watch the demo</a>` : ''}</div>`;
+const studyBody = p => `<div class="study" hidden><div class="study-tech">${techRow(p.tech,12)}</div><p class="case-label">${escape(p.status)}</p><div class="case-sections">${p.sections.map(section).join('')}</div>${p.url ? `<a class="text-link" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">Explore the repository</a>` : p.live ? '' : '<p class="private-note">Source kept private for now.</p>'}${p.live ? `<a class="text-link" href="${escape(p.live)}" target="_blank" rel="noopener noreferrer">Open the live site</a>` : ''}${p.demo ? `<a class="text-link" href="${escape(p.demo)}" target="_blank" rel="noopener noreferrer">Watch the demo</a>` : ''}</div>`;
 let svgSerial=0;
 const deviconSvg=slug=>{const dir=resolve(root,'node_modules/devicon/icons',slug);const file=['-original.svg','-plain.svg','-original-wordmark.svg','-plain-wordmark.svg','-line.svg'].map(x=>resolve(dir,slug+x)).find(f=>{try{readFileSync(f);return true;}catch{return false;}});if(!file)throw new Error(`No devicon for ${slug}`);// Devicon files reuse gradient ids like "a"; give every inline copy its own so a hidden first copy cannot blank the rest.
 const uniqueIds=svg=>{const n=++svgSerial;return svg.replace(/id="([^"]+)"/g,(m,id)=>`id="${id}-d${n}"`).replace(/url\(#([^)]+)\)/g,(m,id)=>`url(#${id}-d${n})`).replace(/href="#([^"]+)"/g,(m,id)=>`href="#${id}-d${n}"`);};
@@ -60,7 +71,7 @@ const glyph=(Icon,size=18)=>renderToStaticMarkup(createElement(Icon,{size,stroke
 const iconAction=(tag,attrs,kind,label)=>`<${tag} ${attrs} class="icon-action icon-action--${kind}" aria-label="${escape(label)}" data-tip="${escape(label)}">${kind==='github'?siSvg('SiGithub',20):ACTION_ICONS[kind]}<span class="sr">${escape(label)}</span></${tag}>`;
 const actions = p => `<div class="proj-actions">${p.sections.length ? iconAction('button','type="button" data-open aria-haspopup="dialog"','study','Case study') : ''}${p.url ? iconAction('a',`href="${escape(p.url)}" target="_blank" rel="noopener noreferrer"`,'github','Source on GitHub') : ''}${p.demo ? iconAction('a',`href="${escape(p.demo)}" aria-haspopup="dialog"`,'play','Watch walkthrough') : ''}${p.live ? iconAction('a',`href="${escape(p.live)}" target="_blank" rel="noopener noreferrer"`,'live','Open live site') : ''}</div>`;
 const projectCard = p => `<article class="proj proj--card" id="project-${p.slug}" data-group="${p.group}" data-kicker="${escape(p.kind)}" data-status="${escape(p.status)}" data-deck="${escape(p.deck)}" data-tech="${escape(p.tech.join('|'))}"><button type="button" class="proj-open proj-art-button" aria-haspopup="dialog" aria-label="Open ${escape(p.name)} case study">${covers(p)}</button><div class="proj-copy"><p class="proj-kicker">${escape(p.kind)}</p><h3><button type="button" class="proj-open">${escape(p.name)}</button></h3><p class="proj-hook">${escape(p.hook)}</p>${techRow(p.tech,6)}${actions(p)}</div>${studyBody(p)}</article>`;
-const projectRow = p => `<article class="proj proj--row" id="project-${p.slug}" data-group="${p.group}" data-kicker="${escape(p.kind)}" data-status="${escape(p.status)}" data-deck="${escape(p.deck)}" data-tech="${escape(p.tech.join('|'))}"><button type="button" class="proj-open proj-art-button" aria-haspopup="dialog" aria-label="Open ${escape(p.name)} case study">${covers(p)}</button><div class="proj-copy"><h3><button type="button" class="proj-open">${escape(p.name)}</button></h3><p class="proj-hook">${escape(p.hook)}</p><div class="proj-meta">${techRow(p.tech,6)}<span class="proj-kicker">${escape(p.kind)}</span></div>${actions(p)}</div>${studyBody(p)}</article>`;
+const projectRow = p => `<article class="proj proj--row${p.art ? '' : ' proj--text'}" id="project-${p.slug}" data-group="${p.group}" data-kicker="${escape(p.kind)}" data-status="${escape(p.status)}" data-deck="${escape(p.deck)}" data-tech="${escape(p.tech.join('|'))}">${p.art ? `<button type="button" class="proj-open proj-art-button" aria-haspopup="dialog" aria-label="Open ${escape(p.name)} case study">${covers(p)}</button>` : ''}<div class="proj-copy"><h3><button type="button" class="proj-open">${escape(p.name)}</button></h3><p class="proj-hook">${escape(p.hook)}</p><div class="proj-meta">${techRow(p.tech,6)}<span class="proj-kicker">${escape(p.kind)}</span></div>${actions(p)}</div>${studyBody(p)}</article>`;
 const workGroups = Object.entries(groups).map(([key, g]) => {
   const items = projects.filter(p => p.group === key);
   const cards = items.filter(p => p.featured), rows = items.filter(p => !p.featured);

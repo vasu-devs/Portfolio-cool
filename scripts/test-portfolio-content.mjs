@@ -306,6 +306,14 @@ export const projects = [
     url: 'https://github.com/vasu-devs/HoleEmAll', tech: ['Python', 'Pygame'] }
 ];
 
+// The Work page lists the live site's projects (v3/src/data/work.ts, its shownWork list, in its order and groups),
+// with their text taken from there. This maps a live-site project id to the slug its Bleach realm covers and
+// existing #project-<slug> links use; projects without covers render as text rows.
+export const bleachSlugFor = {
+  1: 'justhireme', 11: 'svara', 13: 'odeon', 9: 'vaani', 16: 'socratis', 14: 'branchgpt', 7: 'waldo',
+  34: 'dreamer', 15: 'mapmyrepo', 23: 'forge', 22: 'gitart'
+};
+
 // Names as they appear in src/data/work-archive.json for the small entries.
 export const archiveNames = {
   vaani: 'Vaani', branchgpt: 'BranchGPT', mapmyrepo: 'MapMyRepo', leetbot: 'LeetBot', sss: 'SSS',
