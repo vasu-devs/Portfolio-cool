@@ -3,18 +3,28 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Mail, Linkedin, Youtube, Instagram, CalendarDays, FileText } from 'lucide-react';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { transformSync } from 'esbuild';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = name => JSON.parse(readFileSync(resolve(root, `src/data/${name}.json`), 'utf8'));
 const resume = read('resume');
-const roles = read('experience').roles;
+// Experience, GitHub activity and the hero line come from the live site's data (v3/), so /bleach says what the main site says.
+const live = name => JSON.parse(readFileSync(resolve(root, `v3/src/data/${name}.json`), 'utf8'));
+// content.ts is TypeScript; esbuild (already installed with Vite) strips the types so this works on any Node version Vercel uses.
+const contentJs = transformSync(readFileSync(resolve(root, 'v3/src/content.ts'), 'utf8'), {loader: 'ts', format: 'esm'}).code;
+const { person } = await import(`data:text/javascript;base64,${Buffer.from(contentJs).toString('base64')}`);
+const liveRoles = live('experience');
+const currentRole = liveRoles.find(r => r.current) || liveRoles[0];
 const catalog = read('projects').projects;
 const archive = read('work-archive').items;
 const socials=read('socials'),videos=read('videos');
 const originals=read('main-portfolio-studies');
 const originalFor=name=>originals.find(p=>p.title===name);
 import {projects as content, groups, pageCopy, archiveNames, coverPath, skillShelves, techIcons} from './test-portfolio-content.mjs';
+const roles = liveRoles.map(r => ({company: r.company, role: r.title, dateLabel: r.display_date, summary: r.summary,
+  sections: r.highlights?.length ? [{title: r.current ? 'What I do' : 'What I did', bullets: r.highlights}] : [],
+  tech: (r.skills || []).filter(name => name in techIcons)}));
 import * as si from 'react-icons/si';
 import * as sic from 'simple-icons';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -56,7 +66,7 @@ const workGroups = Object.entries(groups).map(([key, g]) => {
   const cards = items.filter(p => p.featured), rows = items.filter(p => !p.featured);
   return `<section class="work-group" data-group="${key}" aria-labelledby="group-${key}"><header class="work-group-head"><h2 id="group-${key}" class="display">${escape(g.title)}</h2><p>${escape(g.lead)}</p><span class="work-group-count">${items.length} ${items.length===1?'project':'projects'}</span></header>${cards.length ? `<div class="proj-grid">${cards.map(projectCard).join('')}</div>` : ''}${rows.length ? `<div class="proj-rows">${rows.map(projectRow).join('')}</div>` : ''}</section>`;
 }).join('');
-const roleMarkup = roles.map(r => `<details class="role"><summary><h3>${escape(r.company)}</h3><p class="role-name">${escape(r.role)}</p><span class="role-date mono">${escape(r.dateLabel)}</span><p class="role-preview">${escape(r.summary.split('. ').slice(0,2).join('. '))}</p>${r.tech?.length?`<div class="role-tech">${techRow(r.tech,9)}</div>`:''}<span class="role-hint">Read about this role <span aria-hidden="true">+</span></span></summary><div class="role-body"><p>${escape(r.summary)}</p>${r.sections ? r.sections.map(section).join('') : ''}</div></details>`).join('');
+const roleMarkup = roles.map(r => `<details class="role"><summary><h3>${escape(r.company)}</h3><p class="role-name">${escape(r.role)}</p><span class="role-date mono">${escape(r.dateLabel)}</span><p class="role-preview">${escape(r.summary.split('. ').slice(0,2).join('. '))}</p>${r.tech?.length?`<div class="role-tech">${techRow(r.tech,9)}</div>`:''}<span class="role-hint">Read about this role <span aria-hidden="true">+</span></span></summary><div class="role-body">${r.summary.split('. ').length>2?`<p>${escape(r.summary)}</p>`:''}${r.sections ? r.sections.map(section).join('') : ''}</div></details>`).join('');
 const featuredMarkup = ['justhireme','svara','odeon'].map(slug=>{
  const p=bySlug(slug);
  return `<article class="featured-card"><a class="featured-preview" href="#project-${p.slug}" aria-label="Read ${escape(p.name)} case study">${covers(p, `${p.name} product preview`)}</a><div class="featured-copy"><div class="featured-title"><h3><a href="#project-${p.slug}">${escape(p.name)}</a></h3>${p.url?`<a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(p.name)} source on GitHub">${socialIcon('GitHub')}</a>`:''}</div><p>${escape(p.hook)}</p><p class="proj-stack">${p.tech.slice(0,4).map(escape).join(' · ')}</p><a class="card-study" href="#project-${p.slug}">Read case study</a></div></article>`;
@@ -94,19 +104,24 @@ const replacements = {
     const contactLink=label=>{const s=socials.find(s=>s.label===label);if(!s)return '';const [title,note]=labels[label];const address=s.url.startsWith('mailto:')?s.url.slice(7):s.url.startsWith('https://')?s.url.slice(8).replace(/\/$/,''):'View résumé';return `<li><a href="${escape(s.url)}"${s.url.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><span class="directory-icon" aria-hidden="true">${socialIcon(label)}</span><span class="directory-copy"><strong>${escape(title)}</strong><span class="directory-address">${escape(address)}</span><small>${escape(note)}</small></span></a></li>`;};
     return `<section id="contact" data-panel="contact" hidden><p class="contact-eyebrow"><i aria-hidden="true"></i>Open to work</p><h1 class="display">Contact</h1><p class="contact-lead">Email me about a role or project, book a call, or find me on the platforms below.</p>
 <div class="contact-directory"><section aria-labelledby="reach-title"><h2 id="reach-title">Get in touch</h2><ul>${['Book a call','Email','LinkedIn','Résumé'].map(contactLink).join('')}</ul></section><section aria-labelledby="elsewhere-title"><h2 id="elsewhere-title">Elsewhere</h2><ul>${['GitHub','YouTube','X','Instagram'].map(contactLink).join('')}</ul></section></div>
-<div class="contact-details"><dl class="contact-facts"><div><dt>Based in</dt><dd>India · IST (UTC+5:30)</dd></div><div><dt>Looking for</dt><dd>AI engineering and full-stack roles, freelance builds</dd></div><div><dt>Currently</dt><dd>AI Engineering intern at withlayer.ai</dd></div></dl></div></section>`;
+<div class="contact-details"><dl class="contact-facts"><div><dt>Based in</dt><dd>India · IST (UTC+5:30)</dd></div><div><dt>Looking for</dt><dd>AI engineering and full-stack roles, freelance builds</dd></div><div><dt>Currently</dt><dd>${escape(`${currentRole.title} at ${currentRole.company}`)}</dd></div></dl></div></section>`;
   })(),
   WORKGROUPS: workGroups+'@@FILMSINLINE@@',
   WORKINTRO: escape(pageCopy.intro),
   WORKEYEBROW: escape(pageCopy.eyebrow),
   VIDEOSLEAD: escape(pageCopy.videosLead),
   HEATMAP: (()=>{
-    const data=read('github-contributions'),days=data.days,start=Date.parse(days[0].date),weeks=Math.ceil(days.length/7),total=days.reduce((n,d)=>n+d.count,0);
+    const gh=live('github'),nonzero=gh.days.map(([,n])=>n).filter(n=>n>0).sort((a,b)=>a-b),cut=q=>nonzero[Math.floor(q*(nonzero.length-1))]??1;
+    // GitHub-style levels: 0 for no activity, then quartiles of the active days.
+    const level=n=>n===0?0:n<=cut(.25)?1:n<=cut(.5)?2:n<=cut(.75)?3:4;
+    const data={updated:gh.fetched,days:gh.days.map(([date,count])=>({date,count,level:level(count)}))},days=data.days,start=Date.parse(days[0].date),weeks=Math.ceil(days.length/7),total=days.reduce((n,d)=>n+d.count,0);
     const cells=days.map(d=>{const index=Math.round((Date.parse(d.date)-start)/86400000);return `<rect x="${Math.floor(index/7)*13}" y="${index%7*13+20}" width="10" height="10" rx="2" fill="var(--heat-${d.level})"><title>${d.date}: ${d.count} contributions</title></rect>`;}).join('');
     const months=days.filter(d=>d.date.endsWith('-01')).map(d=>`<text x="${Math.floor((Date.parse(d.date)-start)/86400000/7)*13}" y="11">${new Date(d.date+'T12:00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'})}</text>`).join('');
     return `<section class="github-activity" aria-labelledby="github-title"><h2 id="github-title">Building in public</h2><p>${total.toLocaleString('en')} contributions in this GitHub snapshot.</p><svg viewBox="0 0 ${weeks*13} 113" role="img" aria-label="GitHub contribution activity from ${days[0].date} to ${days.at(-1).date}">${months}${cells}</svg><div class="heatmap-footer"><a href="https://github.com/vasu-devs" target="_blank" rel="noopener noreferrer">View GitHub activity</a><span>Updated ${data.updated}</span><span class="heat-legend">Less ${[0,1,2,3,4].map(n=>`<i style="background:var(--heat-${n})"></i>`).join('')} More</span></div></section>`;
   })(),
   ROLES: roleMarkup,
+  JOBTITLE: escape(person.jobTitle),
+  INTRO: escape(`${person.intro} ${person.about.split('. ')[0]}.`),
   SKILLS: resume.skills.map(s => `<dt>${escape(s.label)}</dt><dd>${escape(s.text)}</dd>`).join(''),
   EDUCATION: escape(`${resume.education.institution} · ${resume.education.dates} · ${resume.education.detail}`),
   EMAIL: escape(resume.email)
@@ -121,4 +136,9 @@ page = page.replace('@@FILMSINLINE@@', replacements.FILMS);
 page = page.replaceAll('Book a call', 'Book a free call').replaceAll('book a call', 'book a free call');
 mkdirSync(resolve(root, 'public/test'), {recursive:true});
 writeFileSync(resolve(root, 'public/test/index.html'), page);
-console.log('Generated plain /test portfolio from approved public content.');
+// /bleach is this same page under its own canonical URL. It is rebuilt here on every build, so it never goes stale again.
+const robots = '<meta name="robots" content="noindex,follow">';
+if (!page.includes(robots)) throw new Error('The template lost its robots tag; /bleach needs it to place its canonical link.');
+mkdirSync(resolve(root, 'public/bleach'), {recursive:true});
+writeFileSync(resolve(root, 'public/bleach/index.html'), page.replace(robots, `${robots}<link rel="canonical" href="https://www.siddhvasudev.com/bleach/">`));
+console.log('Generated the Bleach portfolio at /test and /bleach from current public content.');
