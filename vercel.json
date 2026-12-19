@@ -50,6 +50,36 @@
       "permanent": true
     },
     {
+      "source": "/old3",
+      "destination": "/old2",
+      "permanent": true
+    },
+    {
+      "source": "/old3/",
+      "destination": "/old2",
+      "permanent": true
+    },
+    {
+      "source": "/paper",
+      "destination": "/old2",
+      "permanent": true
+    },
+    {
+      "source": "/paper/",
+      "destination": "/old2",
+      "permanent": true
+    },
+    {
+      "source": "/bleach",
+      "destination": "/test",
+      "permanent": true
+    },
+    {
+      "source": "/bleach/",
+      "destination": "/test",
+      "permanent": true
+    },
+    {
       "source": "/work",
       "destination": "/projects",
       "permanent": true
@@ -61,14 +91,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/bleach",
-      "destination": "/bleach/index.html"
-    },
-    {
-      "source": "/bleach/",
-      "destination": "/bleach/index.html"
-    },
     {
       "source": "/old",
       "destination": "/old/index.html"
@@ -84,14 +106,6 @@
     {
       "source": "/old2/",
       "destination": "/old2/index.html"
-    },
-    {
-      "source": "/old3",
-      "destination": "/old3/index.html"
-    },
-    {
-      "source": "/old3/",
-      "destination": "/old3/index.html"
     },
     {
       "source": "/about",

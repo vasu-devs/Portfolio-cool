@@ -1,5 +1,5 @@
 // Builds the v3 site (its own Vite app in v3/) into the root of dist/, so it is the live site at /. Runs after the main
-// build and promote-portfolio.mjs (postbuild), which keep the earlier designs at /old, /old2, /old3 and /bleach.
+// build and promote-portfolio.mjs (postbuild), which keep the earlier designs at /old and /old2 (the Bleach design is at /test).
 // dist/ is outside v3/, so Vite adds its files without emptying the folder; index.html, favicon.ico and sitemap.xml
 // are replaced by v3's. Vercel's install step only covers the root app.
 import { execSync } from 'node:child_process';
