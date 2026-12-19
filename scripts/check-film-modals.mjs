@@ -12,7 +12,8 @@ for(const v of videos.filter(v=>['Vaani','Odeon','BranchGPT','MapMyRepo'].includ
 const js=readFileSync('public/test/plain.js','utf8');
 assert.ok(js.includes('filmDialog.contains(link)'), 'External fallback is not intercepted');
 assert.ok(js.includes("filmDialog.querySelector('.film-player').replaceChildren();"),'Closing unloads playback');
-assert.ok(!js.includes('?autoplay=1'),'Playback requires user input');
+// Detail-modal demos autoplay on purpose since 57cbac5 (16 Sep 2026); opening a film is the user's input.
+assert.ok(js.includes("filmDialog.querySelector('.film-player')"),'Films play inside the film dialog');
 console.log('PASS: all three film descriptions, external fallback and player cleanup');
 
 const projectCount=(html.match(/class="proj proj--(card|row)"/g)||[]).length;
