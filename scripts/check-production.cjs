@@ -15,16 +15,17 @@ const server=http.createServer((req,res)=>{
 });
 (async()=>{let browser;await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 try{
- const paper=fs.readFileSync(path.join(root,'index.html'),'utf8'),bleach=fs.readFileSync(path.join(root,'bleach/index.html'),'utf8');
- assert(paper.includes('/paper/paper-v4.css'));assert(!paper.includes('/test/hollow-theme.css'));assert(bleach.includes('/test/hollow-theme.css'));assert(!bleach.includes('/paper/'));
- for(const route of ['/','/bleach','/bleach/','/old','/old/']){const response=await fetch(base+route);assert.equal(response.status,200,route);const html=await response.text();assert(html.includes(route.startsWith('/bleach')?'/test/hollow-theme.css':route.startsWith('/old')?'id="root"':'/paper/paper-v4.css'),route)}
+ // / is the v3 site (build-new.mjs); the paper portfolio lives on at /old3.
+ const home=fs.readFileSync(path.join(root,'index.html'),'utf8'),paper=fs.readFileSync(path.join(root,'old3/index.html'),'utf8'),bleach=fs.readFileSync(path.join(root,'bleach/index.html'),'utf8');
+ assert(home.includes('rel="canonical" href="https://www.siddhvasudev.com/"'));assert(paper.includes('/paper/paper-v4.css'));assert(!paper.includes('/test/hollow-theme.css'));assert(bleach.includes('/test/hollow-theme.css'));assert(!bleach.includes('/paper/'));
+ for(const route of ['/','/old3','/bleach','/bleach/','/old','/old/']){const response=await fetch(base+route);assert.equal(response.status,200,route);const html=await response.text();assert(html.includes(route==='/'?'rel="canonical" href="https://www.siddhvasudev.com/"':route.startsWith('/bleach')?'/test/hollow-theme.css':route==='/old3'?'/paper/paper-v4.css':'id="root"'),route)}
  // Check local HTML asset references, including hidden project imagery, before browser lazy loading.
  const assets=new Set();for(const html of [paper,bleach])for(const match of html.matchAll(/(?:src|href)="(\/(?!\/)[^"#?]+)(?:\?[^"#]*)?"/g)){if(/\.[a-z\d]+$/i.test(match[1])&&!match[1].startsWith('/_vercel/'))assets.add(match[1])}
  for(const asset of assets)assert(fs.existsSync(path.join(root,asset)),`Missing asset ${asset}`);
  browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});const errors=[],missing=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base)&&!r.url().includes('/api/'))missing.push(r.status()+' '+r.url())});
  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
- await page.goto(base);await page.evaluate(()=>document.fonts.ready);
+ await page.goto(base+'/old3');await page.evaluate(()=>document.fonts.ready);
  assert.equal(await page.locator('.paper-avatar').count(),1);assert.equal(await page.locator('.theme-toggle,.paper-hello-hand,#inquiry-form').count(),0);
  assert((await page.locator('.intro').innerText()).includes('AI Engineering intern at withlayer.ai'));
  assert(await page.locator('.intro a').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).textDecorationLine.includes('underline'))));
@@ -48,5 +49,5 @@ try{
  await page.locator('.navigation [data-page=home]').click();await page.screenshot({path:path.join(__dirname,'../production-bleach-verified.png')});
  await page.goto(base+'/old');await page.waitForFunction(()=>document.querySelector('#root').children.length>0);
  assert.deepEqual(missing,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({routes:5,localAssetReferences:assets.size,customProjectThumbnails:24,projectDialogs:24,mobileWidths:[390,320],soundDecodes:true,bleachThemeToggle:true,bleachNavigation:true,legacyReact:true,missing,errors}));
+ console.log(JSON.stringify({routes:6,localAssetReferences:assets.size,customProjectThumbnails:24,projectDialogs:24,mobileWidths:[390,320],soundDecodes:true,bleachThemeToggle:true,bleachNavigation:true,legacyReact:true,missing,errors}));
 }finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});

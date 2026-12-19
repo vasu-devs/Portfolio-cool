@@ -6,7 +6,7 @@ let handler,update,finish,skips=0;
 const root={dataset:{theme:'light'}},icon={},label={};
 const button={setAttribute(){},querySelector:s=>s==='.sun-icon'?icon:label,addEventListener(t,fn){handler=fn;}};
 const media={matches:false,addEventListener(){}};
-const doc={documentElement:root,querySelector:s=>s==='.theme-toggle'?button:{setAttribute(){}},
+const doc={documentElement:root,getElementById:()=>({}),querySelector:s=>s==='.theme-toggle'?button:{setAttribute(){}},
  startViewTransition(fn){update=fn;return {ready:Promise.resolve(),finished:new Promise(r=>finish=r),skipTransition(){skips++;}};}};
 vm.runInNewContext(source.slice(source.indexOf('const dot ='),source.indexOf('const avatar =')),{document:doc,localStorage:{setItem(){}},matchMedia:()=>media,window:{addEventListener(){}}});
 handler();handler();update();assert.equal(root.dataset.theme,'light','rapid second click wins before snapshot update');finish();await Promise.resolve();
