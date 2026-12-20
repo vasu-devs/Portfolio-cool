@@ -166,7 +166,7 @@ function measure(){
  TW=phone?196:250;TH=phone?120:140;
  tilesEl.style.setProperty('--tw',TW+'px');tilesEl.style.setProperty('--th',TH+'px');layer.style.setProperty('--tw',TW+'px');layer.style.setProperty('--th',TH+'px');
  // Layout boxes, not getBoundingClientRect: the intro's own movement must not move the map.
- const pad=phone?14:40,l=pad,t=(beside?86:intro.offsetTop+intro.offsetHeight)+(phone?26:32),r=beside?w-intro.offsetWidth-pad*2.2:w-pad,b=h-(phone?86:beside?48:92);
+ const pad=phone?14:40,l=pad,t=(beside?86:intro.offsetTop+intro.offsetHeight)+(phone?26:32),r=beside?w-intro.offsetWidth-pad*2.2:w-pad,b=h-(phone?86:92);
  // Whichever arrangement of the constellations shows them larger in this window.
  const size=k=>Math.min((r-l)/shape(k).W,(b-t)/shape(k).H),tall=!beside&&size(true)>size(false);
  if(tall!==upright)build(tall);
@@ -462,7 +462,7 @@ function setAt(i){
 }
 function showDock(){
  const touring=at>=0,home=!stage.classList.contains('gone')&&!touring;
- dock.hidden=beside&&!touring&&!stage.classList.contains('gone');$('.whole').hidden=home;
+ $('.to-list').hidden=$('.lookup').hidden=!home;$('.whole').hidden=home;
  $('.prev').hidden=$('.next').hidden=!touring;
  $('.where').innerHTML=touring?'<small>'+number(at)+'</small><b>'+esc(data[at].name)+'</b><i>→</i>':'Start the tour<i>→</i>';
  $('.where').setAttribute('aria-label',touring?'Open '+data[at].name:'Start the tour');
@@ -673,12 +673,16 @@ function setDive(p){
  document.body.classList.toggle('inside',p>.5);
 }
 function arrive(i,push){
+ if(push)dispatchEvent(new Event('journal:open'));
+ $('.nav').inert=stage.inert=true;
  opened=i;diving=i;chase=null;Object.assign(view,centred(i));paint();setDive(1);
  setAt(i);roving(i);document.title=data[i].name+' · Built in 2026';
  if(push&&location.hash!=='#'+data[i].slug)history.pushState({slug:data[i].slug},'','#'+data[i].slug);
  swallow=true;$('.back').focus({preventScroll:true});
 }
 function depart(i,push){
+ if(push)dispatchEvent(new Event('journal:close'));
+ $('.nav').inert=stage.inert=false;
  opened=-1;setDive(0);document.title=title;
  if(push&&location.hash)history.pushState({},'',location.pathname+location.search);
  swallow=true;nodes[i].focus({preventScroll:true});
@@ -764,14 +768,14 @@ $('.empty button').onclick=()=>{filter='';input.value='';search();input.focus()}
 const isOpen=()=>listing.classList.contains('open');
 function openList(focus=false,push=true){
  setHover(-1);
- if(!isOpen()){listing.scrollTop=0;listing.classList.add('open');document.body.classList.add('listing-open')}
+ if(!isOpen()){listing.scrollTop=0;listing.classList.add('open');document.body.classList.add('listing-open');stage.inert=true}
  $('.to-list').setAttribute('aria-pressed','true');$('.to-map').setAttribute('aria-pressed','false');
  if(push&&location.hash!=='#list')history.pushState({list:1},'','#list');
- if(focus)setTimeout(()=>input.focus({preventScroll:true}),still?0:300);
+ if(focus){listing.scrollTop=$('#projects').offsetTop;input.focus({preventScroll:true})}else $('.to-map').focus({preventScroll:true});
 }
 function closeList(push=true){
  if(!isOpen())return;
- listing.classList.remove('open');document.body.classList.remove('listing-open');input.blur();
+ listing.classList.remove('open');document.body.classList.remove('listing-open');stage.inert=false;input.blur();if(push) $('.to-list').focus({preventScroll:true});
  $('.to-list').setAttribute('aria-pressed','false');$('.to-map').setAttribute('aria-pressed','true');
  if(push)history.pushState({},'',location.pathname+location.search);
 }

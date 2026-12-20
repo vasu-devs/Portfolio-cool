@@ -29,21 +29,6 @@ svg:not(.world){width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-wi
 .btn:active{scale:.96}
 .btn svg{width:1.1em;height:1.1em}
 
-/* ---------- Nav: the portfolio's floating pill ---------- */
-.nav{position:fixed;top:.9rem;left:50%;z-index:50;translate:-50% 0;display:flex;align-items:center;gap:.25rem;padding:.35rem;border-radius:999px;background:#29292d;box-shadow:0 10px 30px rgb(0 0 0 / .2);color:#fff}
-.nav a,.nav button{color:#fff;text-decoration:none;border:0;background:none}
-.nav-mark{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .9rem .3rem .4rem;font:400 1.05rem/1 var(--display);text-transform:uppercase;white-space:nowrap}
-.nav-mark img{width:28px;height:28px;object-fit:contain;transition:transform .4s var(--ease)}
-.nav-mark:hover img{transform:rotate(-10deg) scale(1.1)}
-.nav nav{display:flex}
-.nav nav :is(a,button){padding:.55rem .9rem;border-radius:999px;font:500 .9rem/1 var(--text);white-space:nowrap;transition:background-color .3s var(--ease)}
-.nav nav :is(a,button):hover{background:rgb(255 255 255 / .12)}
-.nav .lookup{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgb(255 255 255 / .1);transition:background-color .3s var(--ease)}
-.nav .lookup:hover{background:rgb(255 255 255 / .2)}
-.nav .lookup svg{width:17px;height:17px}
-.nav .nav-cta{height:38px;display:inline-flex;align-items:center;padding:0 1rem;border-radius:999px;background:var(--blue);font:600 .9rem var(--text);white-space:nowrap;transition:background-color .3s var(--ease)}
-.nav .nav-cta:hover{background:#4a63ff}
-
 /* ---------- The map is the page ---------- */
 html.js,html.js body{height:100%;overflow:hidden}
 html:not(.js) .stage,html:not(.js) .project{display:none}
@@ -321,10 +306,6 @@ input::-webkit-search-cancel-button{display:none}
  .dock .where small{display:none}
  .tag text{font-size:12px;letter-spacing:.1em}
  .name{font-size:12px}
- .nav nav :is(a,button),.nav-mark{padding:.5rem .6rem}
- .nav .nav-cta{padding:0 .8rem;font-size:.82rem}
- .nav .nav-name{display:none}
- .nav-mark{padding:.3rem .3rem .3rem .4rem}
  .project-bar{gap:.6rem;padding:.6rem .75rem}
  .back{height:40px;padding:0 .9rem 0 .75rem;font-size:.86rem}
  .crumb{font-size:.72rem}
@@ -335,11 +316,22 @@ input::-webkit-search-cancel-button{display:none}
 }
 @media(max-width:520px){.crumb span{display:none}}
 @media(max-width:380px){
- .nav nav :is(a,button){padding:.5rem .45rem;font-size:.82rem}
- .nav .nav-cta{padding:0 .6rem}
- .nav .lookup{display:none}
  .crumb{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .feature .pj-fact{max-width:none;margin-top:0;display:flex;align-items:baseline;gap:.5rem;padding-top:.9rem;border-top:2px solid var(--ink);font-size:1rem}
 .feature .pj-fact b{font:400 2rem/1 var(--display)}
+
+.nav-sound.is-off .waves,.nav-sound:not(.is-off) .cross{display:none}
+.nav .nav-cta,.nav .nav-mark{color:white}
+
+.dock .to-list{padding-inline:1rem .75rem}
+.dock .lookup{display:grid;place-items:center;width:44px;margin-right:.25rem;background:#ffffff16}
+.dock .lookup:hover{background:#ffffff30}
+.dock .lookup svg{width:18px;height:18px}
+.dock button:focus-visible,.stage .node:focus-visible{outline-color:var(--lime)}
+.to-map{margin-bottom:1.25rem;background:none;border:0;padding:.35rem 0;font:600 .95rem var(--text)}
+.to-map:hover{color:var(--blue)}
+html:not(.js) :is(.to-map,#exit,.searchbar,.filters){display:none}
+.searchbar label{min-width:0}
+@media(max-width:380px){.dock .to-list{padding-inline:.6rem}.dock .where{padding-inline:.72rem}.searchbar label{padding-inline:.55rem}#exit{padding-inline:.65rem;font-size:.8rem}}

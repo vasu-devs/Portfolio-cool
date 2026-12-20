@@ -43,23 +43,6 @@ h1, h2, h3, p { margin: 0; }
 .sec-head p { color: inherit; opacity: 0.75; }
 .sec-head .link { margin-left: auto; }
 
-/* ---------- Nav ---------- */
-.nav { position: fixed; top: 0.9rem; left: 50%; z-index: 50; translate: -50% 0; display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem; border-radius: 999px; background: #29292d; box-shadow: 0 10px 30px rgb(0 0 0 / 0.2); color: #fff; }
-.nav a, .nav button { color: #fff; text-decoration: none; }
-.nav-mark { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.9rem 0.3rem 0.4rem; font: 400 1.05rem/1 var(--display); text-transform: uppercase; white-space: nowrap; }
-.nav-mark img { width: 28px; height: auto; transition: transform 0.4s var(--ease); }
-.nav-mark:hover img { transform: rotate(-10deg) scale(1.1); }
-.nav nav { display: flex; }
-.nav nav a { padding: 0.55rem 0.9rem; border-radius: 999px; font: 500 0.9rem/1 var(--text); transition: background-color 0.3s var(--ease); }
-.nav nav a:hover { background: rgb(255 255 255 / 0.12); }
-.nav nav a.active { background: rgb(255 255 255 / 0.18); }
-.nav-sound { display: inline-grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.1); cursor: pointer; transition: background-color 0.3s var(--ease), opacity 0.3s; }
-.nav-sound:hover { background: rgb(255 255 255 / 0.2); }
-.nav-sound.is-off { opacity: 0.55; }
-.nav-cta { height: 38px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 999px; background: var(--blue); font: 600 0.9rem var(--text); white-space: nowrap; transition: background-color 0.3s var(--ease); }
-.nav-cta:hover { background: #4a63ff; }
-@media (max-width: 640px) { .nav nav a, .nav-mark { padding: 0.5rem 0.6rem; } .nav-cta { padding: 0 0.8rem; font-size: 0.82rem; } }
-
 /* ---------- Page curtain ---------- */
 .curtain { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--blue); color: #fff; visibility: hidden; pointer-events: none; }
 .curtain span { font: 400 clamp(3rem, 12vw, 11rem)/0.9 var(--display); text-transform: uppercase; text-align: center; padding: 0 1rem; }
@@ -121,7 +104,7 @@ h1, h2, h3, p { margin: 0; }
 .h-cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .h-hero .btn--solid { background: #fff; border-color: #fff; color: var(--ink); }
 @media (max-width: 900px) {
-  .h-hero { height: auto; min-height: 100dvh; grid-template-columns: 1fr; grid-template-rows: none; align-content: start; padding-top: 6rem; row-gap: 2rem; } .h-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0.6rem; } .h-stack { grid-row: auto; margin-top: 3rem; margin-bottom: 0; font-size: 43vw; } .h-facts, .h-side { grid-column: 1; grid-row: auto; margin-top: 0; padding-bottom: 2rem; }
+  .h-hero { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; padding-top: 6rem; row-gap: 2rem; } .h-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0.6rem; } .h-stack { grid-row: auto; margin-top: 3rem; margin-bottom: 0; font-size: 43vw; } .h-facts, .h-side { grid-column: 1; grid-row: auto; margin-top: 0; padding-bottom: 2rem; }
 }
 
 /* Mascot: poke for a fact, drag and it springs back. */
@@ -478,8 +461,6 @@ html.swarming body { visibility: hidden; }
   .exp-sum { display: none; }
 }
 @media (max-width: 430px) {
-  .nav-name { display: none; } /* the mascot alone marks home, so Book a call fits on the right */
-  .nav-mark { padding-right: 0.2rem; } .nav nav a { padding-inline: 0.5rem; } .nav-cta { padding: 0 0.7rem; }
   .h-meta { font-size: 0.75rem; flex-direction: column; align-items: start; gap: 0.35rem; }
   .h-meta img { display: none; } /* the mascot is already in the nav */
   .foot-sheet div { grid-template-columns: 5.2rem 1fr; gap: 0.7rem; }

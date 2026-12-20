@@ -8,6 +8,11 @@ import { lenis } from '../lib/smooth';
 
 export function Nav() {
   const [sound, setSoundState] = useState(soundOn);
+  useEffect(() => {
+    const refresh = () => setSoundState(soundOn());
+    addEventListener('sound:change', refresh);
+    return () => removeEventListener('sound:change', refresh);
+  }, []);
   const { pathname } = useLocation();
   // The mascot by the name changes mood every time the visitor clicks something clickable (never the same twice).
   // startTabMoods() has already loaded all nine small pictures, so every swap is instant.
@@ -26,6 +31,7 @@ export function Nav() {
       <Link to="/" className="nav-mark" aria-label="Vasu-Devs, home" onClick={() => { if (pathname === '/') lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: 'smooth' }); }}><img src={moodIcon(MOODS[mood])} alt="" width={28} height={28} /><span className="nav-name">Vasu-Devs</span></Link>
       <nav aria-label="Pages">
         <NavLink to="/projects">Projects</NavLink>
+        <a href="/2026">2026</a>
         <NavLink to="/about">About</NavLink>
       </nav>
       <button className={`nav-sound${sound ? '' : ' is-off'}`} onClick={() => { setSound(!sound); setSoundState(!sound); }} aria-pressed={sound} aria-label={sound ? 'Mute sounds' : 'Turn sounds on'}>

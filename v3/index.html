@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="rwj-uVpScSur4y8nol_jBowBpW7MVyP4rSZruRYrtYw" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/navigation.css" />
     <title>Vasu-Devs | AI Engineer</title>
     <meta name="description" content="I build voice agents, AI tools and the tests that keep them honest." />
     <meta name="theme-color" content="#f7f8fc" />
@@ -27,12 +28,9 @@
       .pre :is(h1,h2,h3,p) { margin-block: 1em; }
       .pre a { color: #2d4bff; }
     </style>
-    <!-- Fontshare's licence forbids redistributing the files, so they load from its CDN instead of this repo. -->
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-    <!-- One family per request: combined, the service silently drops General Sans. -->
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=tanker@400&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" />
+    <!-- Use the same two already-hosted faces as the annual journal. -->
+    <link rel="preload" href="/2026/assets/Tanker-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/2026/assets/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

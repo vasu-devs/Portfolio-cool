@@ -81,7 +81,7 @@ export function seo(): Plugin {
           `<meta name="twitter:image:alt" content="${esc(IMAGE_ALT)}" />`,
           `<script type="application/ld+json">${ld}</script>`,
         ].join('\n    ');
-        const nav = `<nav><a href="${base}">Home</a> · <a href="${base}projects">Projects</a> · <a href="${base}about">About</a> · <a href="${base}llms.txt">llms.txt</a></nav>`;
+        const nav = `<nav><a href="${base}">Home</a> · <a href="${base}projects">Projects</a> · <a href="${base}2026">2026</a> · <a href="${base}about">About</a> · <a href="${base}llms.txt">llms.txt</a></nav>`;
         const html = shell
           .replace(/<title>.*?<\/title>\s*<meta name="description"[^>]*>/s, () => head)
           .replace('<div id="root"></div>', () => `<div id="root"><div class="pre">${nav}\n<main>${mdToHtml(md)}</main></div></div>`);

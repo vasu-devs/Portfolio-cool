@@ -6,7 +6,7 @@
 // visitor does something (a swarm already running becomes audible on the first click). Muting is remembered per
 // visitor (localStorage); the nav has the toggle.
 
-export type Sound = 'press' | 'release' | 'hover' | 'open' | 'close' | 'arrive' | 'tap' | 'key' | 'draw' | 'drop' | 'leave';
+export type Sound = 'press' | 'release' | 'hover' | 'open' | 'close' | 'arrive' | 'tap' | 'key' | 'draw' | 'drop' | 'leave' | 'year-in' | 'year-out';
 /** pan: -1 (left) to 1 (right), e.g. from a cursor's x; dur: seconds the motion lasts (a flight, a drag, an exit). */
 type Opts = { pan?: number; dur?: number };
 
@@ -24,6 +24,7 @@ export const soundOn = () => !muted;
 
 export function setSound(on: boolean) {
   muted = !on;
+  if (out) out.gain.value = on ? 0.7 : 0;
   try { localStorage.setItem('sound-off', on ? '0' : '1'); } catch { /* private mode: just not remembered */ }
   window.dispatchEvent(new CustomEvent('sound:change', { detail: on }));
   if (on) play('press');
@@ -136,6 +137,14 @@ export function play(name: Sound, { pan = 0, dur = 0.2 }: Opts = {}) {
   }
   const t = ctx.currentTime + 0.005;
   switch (name) {
+    case 'year-in':
+    case 'year-out': {
+      // The portfolio's D–A interval, down an octave with a softer, longer decay.
+      const [a, b] = name === 'year-in' ? [293.66, 440] : [440, 293.66];
+      tone(dest, t, a, a, 0.52, 0.047);
+      tone(dest, t + 0.105, b, b, 0.62, 0.034);
+      break;
+    }
     case 'press': // a mouse button going down: a crisp micro-switch click with a little plastic body
       mouse(dest, t, 1, 1);
       break;
@@ -181,20 +190,34 @@ export function play(name: Sound, { pan = 0, dur = 0.2 }: Opts = {}) {
 
 let started = false;
 /** Clicks and hovers on anything interactive, site-wide (one listener each, no per-component wiring). */
-export function startSound() {
+export function startSound(quiet = false) {
   if (started) return;
   started = true;
+  const refresh = () => {
+    try { muted = localStorage.getItem('sound-off') === '1'; } catch { return; }
+    if (out) out.gain.value = muted ? 0 : 0.7;
+    window.dispatchEvent(new CustomEvent('sound:change', { detail: !muted }));
+  };
+  addEventListener('pageshow', refresh);
+  addEventListener('storage', e => { if (e.key === 'sound-off') refresh(); });
   const interactive = (t: EventTarget | null) => (t as Element | null)?.closest?.('a, button, [role="tab"]');
   // A mouse button: click on the way down, clack on the way up (only if the press was on something interactive).
   let pressed = false;
   addEventListener('pointerdown', (e) => {
     wake();
-    pressed = !!interactive(e.target);
+    pressed = !quiet && !!interactive(e.target);
     if (pressed) play('press');
   }, { passive: true, capture: true });
   addEventListener('pointerup', () => { if (pressed) play('release'); pressed = false; }, { passive: true, capture: true });
   // Taps on phones unlock audio on release, not on press.
   for (const ev of ['keydown', 'pointerup', 'touchend']) addEventListener(ev, wake, { passive: true });
+  if (quiet) {
+    addEventListener('click', e => {
+      const el = interactive(e.target);
+      if (e.isTrusted && el && !el.closest('.nav-sound, .back, .feature, .row, .where')) play('tap');
+    }, true);
+    return;
+  }
   let last: Element | null = null;
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   addEventListener('pointerover', (e) => {
