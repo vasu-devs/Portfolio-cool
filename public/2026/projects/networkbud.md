@@ -1,6 +1,6 @@
 # NetworkBud
 
-Find people and projects based on your skills
+Match your skills to recent hiring posts and project discussions
 
 Work · Source on file · 2026
 

@@ -1,12 +1,12 @@
 # hive
 
-Fork
+A reference fork of a framework for building AI agents
 
 AI · Reference fork · 2026
 
 ## What it is
 
-This is my fork of aden-hive/hive, which describes itself as an “outcome driven agent development framework that evolves”. It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+Hive is a framework for developing agents around the outcome of a task. This copy follows aden-hive/hive. I added no commits to its main branch.
 
 ## Where it stands
 

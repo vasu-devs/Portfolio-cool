@@ -1,6 +1,6 @@
 # F2F
 
-Personal fitness companion
+Build a weekly fitness plan around meals, routines and progress
 
 Tools · Local work · 2026
 

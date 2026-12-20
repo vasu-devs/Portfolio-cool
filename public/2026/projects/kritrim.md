@@ -1,14 +1,17 @@
 # Kritrim
 
-A Telegram voice transcription prototype
+Read a Telegram voice note as text in the same chat
 
 Learning · Prototype · 2026
 
 ## What it is
 
-Kritrim is the start of a Telegram bot, written as a FastAPI service. It receives Telegram updates on a webhook. When someone sends a voice message it downloads the audio, has Sarvam AI's speech-to-text transcribe it and replies “You said:” followed by the transcript. A text message is echoed back the same way.
+Kritrim is a Telegram bot prototype that replies to a voice note with its transcript. A plain text message takes a shorter route through the same service.
 
-That is all it does so far. The repository has no README, and its `agents`, `models`, `utils` and `tests` packages hold only empty `__init__.py` files.
+## What a message triggers
+
+1. For a text message, the service echoes the words back to the chat. This route skips transcription.
+2. For a voice note, it requests the audio from Telegram and sends it to Sarvam AI. The reply begins with “You said” and includes the transcript.
 
 ## Under the hood
 
@@ -31,9 +34,7 @@ Languages in the public source · Python
 
 ## Where it stands
 
-Early and unfinished. There are no releases, no licence file, no README and no tests, and every commit is from the one day.
-
-Nothing in the repository starts the server or registers the webhook with Telegram. `uvicorn` and `ngrok` are listed in `requirements.txt`, but no script uses them, so there are no run instructions to give here.
+The six commits are from 4 March 2026. The repository contains the message handlers but no setup guide for connecting a bot, no automated tests and no recorded end-to-end exchange.
 
 ## Source
 

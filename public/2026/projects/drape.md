@@ -1,6 +1,6 @@
 # Drape
 
-Preview the fit of oversized clothing in 3D
+Adjust the width, length and fabric of a shirt on a 3D dress form
 
 Simulation · Browser prototype · 2026
 

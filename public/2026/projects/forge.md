@@ -1,6 +1,6 @@
 # Forge
 
-Developer tools and code graphs
+Trace code dependencies and plan changes with Claude Code
 
 AI · Public source · 2026
 

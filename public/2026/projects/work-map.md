@@ -1,6 +1,6 @@
 # Work Map
 
-An infinite canvas of ongoing work
+Find a project and check its stage on a private canvas
 
 Tools · Local work · 2026
 

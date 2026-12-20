@@ -232,7 +232,7 @@ The target of 300 ms to the first word is met on a GPU and has never been met on
 
 # Fly District
 
-Habitat and learning extensions for webgpu-fly
+Watch a simulated fruit fly look for food and water in a 3D world
 
 Simulation · GitHub release · 2026
 
@@ -795,7 +795,7 @@ It is an early release. The tests ran on isolated displays with synthetic or rec
 
 # AgentChat
 
-Chat with local coding agents from your phone
+Start a coding task on your computer and follow it from your phone
 
 Tools · Public source · 2026
 
@@ -1150,15 +1150,15 @@ A live Google Meet call, snap accuracy on a real microphone and long runs in a b
 
 # JustHireMe for iOS
 
-Mobile app and service for the job search platform
+A private iPhone and iPad prototype for tracking job applications
 
 Work · Source on file · 2026
 
 ## What it is
 
-This is the iPhone and iPad edition of JustHireMe, my open-source job search tool, together with the backend it needs. The app is a native SwiftUI notebook with five sections: Profile, For You, Applications, Grow and Plan. Signed in, it syncs a profile, shows matched jobs, applies to one with a tap or runs an auto-apply campaign, and tracks each application with the résumé that was generated for it.
+JustHireMe for iOS puts a job match, an application and the résumé used for that application in one SwiftUI notebook. It is a private prototype based on the public desktop project.
 
-It is a private build workspace, not a released app. Everything on record was verified in an iPhone simulator against a backend running on the same machine, with the outside services replaced by controlled fixtures.
+The recorded walkthrough used an iPhone simulator and a local backend. Test responses stood in for outside services, so a successful application in the walkthrough never reached an employer.
 
 ## What it does
 
@@ -1395,7 +1395,7 @@ The source is not public.
 
 # Engram
 
-Local memory across coding sessions
+Bring relevant notes from earlier Claude Code sessions into a new one
 
 AI · Source on file · 2026
 
@@ -1465,7 +1465,7 @@ Work dated 12 December 2026 adds a nightly review that looks for the same correc
 
 # BattleRich
 
-A social competition app and its visual assets
+See how simulated spending changes your rank against fictional rivals
 
 Creative · Source on file · 2026
 
@@ -1650,7 +1650,7 @@ The source is not public.
 
 # Second Brain
 
-Markdown workspace for business processes and agents
+A plan for giving an agent a business manual and a working memory
 
 Tools · Written plan · 2026
 
@@ -1757,7 +1757,7 @@ The source is not public.
 
 # EstimateIO
 
-Estimation game using real-world size references
+Guess an object’s size, then compare it with the correct outline
 
 Learning · Source on file · 2026
 
@@ -1887,7 +1887,7 @@ The source is not public.
 
 # Orchard
 
-App Store opportunity research and revenue timelines
+Compare dated snapshots of the App Store across four countries
 
 Work · Source on file · 2026
 
@@ -2144,7 +2144,7 @@ It has two commits, both titled “first commit” and both made on 12 January 2
 
 # Socratis
 
-AI technical interview practice
+Practise a coding interview out loud while writing a solution
 
 Voice · Public source · 2026
 
@@ -2225,7 +2225,7 @@ It is a local prototype. The front end calls the API at `localhost:4000`, and ev
 
 # Kyoka
 
-Behavioural research workspace
+Turn public information into a meeting brief and rehearse the conversation
 
 AI · Public source · 2026
 
@@ -2361,7 +2361,7 @@ The source is not public.
 
 # JevBrowse
 
-Browser interaction for agents with human handoff
+Let an agent act on a browser page and hand control back to you
 
 AI · Source on file · 2026
 
@@ -2508,7 +2508,7 @@ On the last commit one of the eight browser tests failed in CI, the one that che
 
 # DOOM experiment
 
-Browser game experiment
+Play a browser shooter or press P to watch an agent take over
 
 Simulation · Public source · 2026
 
@@ -2590,7 +2590,7 @@ The campaign is three levels long. The README also records an eight-campaign ben
 
 # NetworkBud
 
-Find people and projects based on your skills
+Match your skills to recent hiring posts and project discussions
 
 Work · Source on file · 2026
 
@@ -2726,7 +2726,7 @@ The source is not public.
 
 # MemOps
 
-Track and clean up resources used by development tools
+Check which Windows processes are still running after a job finishes
 
 Tools · Source on file · 2026
 
@@ -2921,7 +2921,7 @@ C++ tracing covers statements inside `main()` and the variable types listed abov
 
 # Arohan
 
-Compare three IPO scenarios
+Compare first-year trading scenarios for three proposed AI listings
 
 Learning · Public source · 2026
 
@@ -2993,7 +2993,7 @@ The data file is dated 11 June 2026 and nothing in the repository updates it. Th
 
 # Bhire
 
-Portable job search workspace
+Remove closed roles and rank the remaining jobs from the command line
 
 Work · Source on file · 2026
 
@@ -3131,7 +3131,7 @@ The source is not public.
 
 # Forge
 
-Developer tools and code graphs
+Trace code dependencies and plan changes with Claude Code
 
 AI · Public source · 2026
 
@@ -3292,7 +3292,7 @@ The README disagrees with the code in places: it lists 30+ templates and a bitma
 
 # Screenshot Sorting System
 
-Organise screenshots automatically
+Sort screenshots into folders with a vision model on your own GPU
 
 AI · Public source · 2026
 
@@ -3496,7 +3496,7 @@ Unfinished parts are visible in the code. The sorting visualiser runs bubble sor
 
 # Rupee Roast
 
-A playful look at spending habits
+Turn a bank statement into a spending score and a roast
 
 Tools · Public source · 2026
 
@@ -3661,7 +3661,7 @@ The source is not public.
 
 # F2F
 
-Personal fitness companion
+Build a weekly fitness plan around meals, routines and progress
 
 Tools · Local work · 2026
 
@@ -3900,14 +3900,29 @@ Pixel Art Gallery turns a short scene description into a picture. A forest file 
 
 ## How it is used
 
-1. Describe the layers of the picture, starting with the sky. Choose a size and a starting seed.
-2. Render a group of variants. Each version advances the seed by one.
-3. Compare the sheet, then render the chosen seed on its own at the intended size.
+This forest takes five lines. The tree line requests 45 trees. Keep the description fixed and change the seed to compare arrangements.
+
+Forest scene
+
+```
+sky #7fa7d6 #e9eef2
+sun 130 30
+terrain .5 #3f6a24 #7a8a3a scale=.15
+tree 0 6 1.2 n=45 scatter=14
+fog .02 #dfe8ee
+```
+
+1. Render a group of variations. Each picture advances the seed by one.
+2. Compare the sheet and keep the seed for the composition you like. Render that seed again at the intended size.
 
 ## How it works
 
 - Scene: Python turns the description and seed into a function that gives a colour for each point.
 - Output: The renderer samples those points into an image. A separate encoder writes PNG, BMP or PPM files.
+
+## Where it stands
+
+This is a local Python renderer. It understands a small scene language with commands for elements such as sky and fog. A free-form description in ordinary English would need translating into those commands first.
 
 ## Availability
 
@@ -4218,7 +4233,7 @@ The source is not public.
 
 # Infineon A18
 
-Multi-agent C++ bug detection
+Find likely bugs in C++ snippets and explain the flagged lines
 
 Learning · Public source · 2026
 
@@ -4345,15 +4360,18 @@ The source is not public.
 
 # Kritrim
 
-A Telegram voice transcription prototype
+Read a Telegram voice note as text in the same chat
 
 Learning · Prototype · 2026
 
 ## What it is
 
-Kritrim is the start of a Telegram bot, written as a FastAPI service. It receives Telegram updates on a webhook. When someone sends a voice message it downloads the audio, has Sarvam AI's speech-to-text transcribe it and replies “You said:” followed by the transcript. A text message is echoed back the same way.
+Kritrim is a Telegram bot prototype that replies to a voice note with its transcript. A plain text message takes a shorter route through the same service.
 
-That is all it does so far. The repository has no README, and its `agents`, `models`, `utils` and `tests` packages hold only empty `__init__.py` files.
+## What a message triggers
+
+1. For a text message, the service echoes the words back to the chat. This route skips transcription.
+2. For a voice note, it requests the audio from Telegram and sends it to Sarvam AI. The reply begins with “You said” and includes the transcript.
 
 ## Under the hood
 
@@ -4376,9 +4394,7 @@ Languages in the public source · Python
 
 ## Where it stands
 
-Early and unfinished. There are no releases, no licence file, no README and no tests, and every commit is from the one day.
-
-Nothing in the repository starts the server or registers the webhook with Telegram. `uvicorn` and `ngrok` are listed in `requirements.txt`, but no script uses them, so there are no run instructions to give here.
+The six commits are from 4 March 2026. The repository contains the message handlers but no setup guide for connecting a bot, no automated tests and no recorded end-to-end exchange.
 
 ## Source
 
@@ -4511,17 +4527,17 @@ There is no application code to download.
 
 # grok-build
 
-Fork
+A reference fork of a terminal interface for a coding agent
 
 Tools · Reference fork · 2026
 
 ## What it is
 
-This is my fork of xai-org/grok-build, which describes itself as “SpaceXAI's coding agent harness and TUI. Fullscreen, mouse interactive, extensible.” It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+Grok Build gives a coding agent a full-screen terminal interface with mouse controls. This copy follows xai-org/grok-build. I added no commits to its main branch.
 
 ## Where it stands
 
-I made the fork on 6 August 2026 and have pushed nothing to it since; its newest commit is the original's, from 5 August 2026. Everything in it belongs to the original authors, under the Apache 2.0 licence.
+I made the fork on 6 August 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from 5 August 2026. Everything in it belongs to the original authors, under the Apache 2.0 licence.
 
 ## Links
 
@@ -4550,13 +4566,13 @@ There is no application code to download.
 
 # hive
 
-Fork
+A reference fork of a framework for building AI agents
 
 AI · Reference fork · 2026
 
 ## What it is
 
-This is my fork of aden-hive/hive, which describes itself as an “outcome driven agent development framework that evolves”. It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+Hive is a framework for developing agents around the outcome of a task. This copy follows aden-hive/hive. I added no commits to its main branch.
 
 ## Where it stands
 
@@ -4572,17 +4588,17 @@ The fork was last updated on 11 February 2026. Everything in it belongs to the o
 
 # profilebase
 
-Fork
+A reference fork for sharing work through one profile link
 
 Tools · Reference fork · 2026
 
 ## What it is
 
-This is my fork of Codewithswappy/profilebase, which describes itself this way: “ProfileBase is the easiest way to turn your work and details into one clean, shareable profile link. No outdated resumes. No overdesigned portfolios. Just a simple page that shows who you are and what you’ve built.” It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+ProfileBase brings work samples and personal details together on a single page that can be shared with a link. This copy follows Codewithswappy/profilebase. I added no commits to its main branch.
 
 ## Where it stands
 
-I made the fork on 7 February 2026 and have pushed nothing to it since; its newest commit is the original's, from 5 February 2026. Everything in it belongs to the original author, under the MIT licence.
+I made the fork on 7 February 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from 5 February 2026. Everything in it belongs to the original author, under the MIT licence.
 
 ## Links
 
@@ -4632,17 +4648,17 @@ There is no application code to download.
 
 # x-algorithm
 
-Fork
+A reference fork of the code behind X’s For You feed
 
 AI · Reference fork · 2026
 
 ## What it is
 
-This is my fork of xai-org/x-algorithm, which describes itself as the “Algorithm powering the For You feed on X”. It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+The x-algorithm repository contains the recommendation code behind the For You feed on X. This copy follows xai-org/x-algorithm. I added no commits to its main branch.
 
 ## Where it stands
 
-I made the fork on 15 May 2026 and have pushed nothing to it since; its newest commit is the original's, from the same day. Everything in it belongs to the original authors, under the Apache 2.0 licence.
+I made the fork on 15 May 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from the same day. Everything in it belongs to the original authors, under the Apache 2.0 licence.
 
 ## Links
 
@@ -4654,7 +4670,7 @@ I made the fork on 15 May 2026 and have pushed nothing to it since; its newest c
 
 # Agent Sight
 
-Save posts for agents to read and reference
+Save an article from a phone for a local agent to read later
 
 AI · Local work · 2026
 
@@ -5085,36 +5101,37 @@ The source is not public.
 
 # LaptopGuard
 
-Resource management for development jobs
+Keep two large Windows builds from starting at the same time
 
 Tools · Local work · 2026
 
 ## What it is
 
-LaptopGuard is a set of PowerShell scripts that stop heavy development jobs from freezing a Windows laptop. Before a job starts it checks memory and disk headroom, and it lets only one heavy job run at a time.
+LaptopGuard checks free disk space before a Windows development job starts. If a build already holds the lock, a second guarded build has to wait. Low memory produces a warning, so the developer can still run a smaller job.
 
 ## What it does
 
-- **Checks headroom first.** The checker answers with an exit code: 0 for ready, 2 for pressure, 3 when it could not measure. A failed measurement refuses the job.
-- **One heavy job at a time.** A guarded job holds a lock for the Windows session, so two of them can never run together.
-- **Caps Node's memory.** Node processes started through the wrapper inherit a 4096 MiB heap limit.
-- **Caps WSL and Docker.** The shared WSL machine, which Docker runs in, is held to 8 GB of memory and 4 GB of swap.
-- **Stops old stacks coming back.** 33 containers from old temporary stacks were set never to restart on their own, with a script to put the old policies back.
-- **Keeps receipts.** Each clean-up is recorded with measurements before and after. One freed C: to 64.01 GiB after moving 20.05 GiB of hash-verified files to another drive.
+- **Check the disk.** The launcher refuses a new guarded job when the system drive has less than 25 GiB free.
+- **Separate warnings from refusals.** The checker can return a memory warning and still allow a job. Exit code 2 means a blocking condition was found. Code 3 means the check failed.
+- **Keep builds apart.** A lock belongs to the running job for the duration of the command. The launcher releases it even when the command fails.
+- **Set a default for Node.** The wrapper supplies a 4096 MiB limit for the old generation of the JavaScript heap unless the environment already specifies one. An explicit command-line setting can override the default.
 
 ## How it is used
 
-Run Check-Resources.cmd to see the current headroom. Start a heavy command through the wrapper:
+For example, a developer can run the TypeScript checker through the wrapper. The executable and its arguments are passed separately.
 
 ```
 .\Start-GuardedJob.ps1 -FilePath 'node.exe' -JobArguments @('node_modules/typescript/bin/tsc', '--noEmit')
 ```
 
+## Under the hood
+
+- Admission: The checker reports blocking reasons separately from memory warnings. The launcher reads the policy on every run.
+- Scope: A Windows mutex, a lock shared within the session, lets only one guarded command run at a time.
+
 ## Where it stands
 
-Local scripts for one machine, dated September 2026; they are not packaged or published. Since 9 September 2026 the memory check is advisory: low memory warns but no longer blocks a job, while the 25 GiB disk floor and the one-job lock still apply.
-
-It covers only commands started through the wrapper, not detached children, and it does not watch or stop a job that grows after it was admitted.
+These PowerShell scripts were written for one Windows laptop in September 2026. A command started outside the wrapper can still run alongside a guarded build. The wrapper does not monitor memory growth or supervise detached processes.
 
 ## Availability
 
@@ -5125,7 +5142,7 @@ The source is not public.
 
 # Work Map
 
-An infinite canvas of ongoing work
+Find a project and check its stage on a private canvas
 
 Tools · Local work · 2026
 
@@ -5190,7 +5207,7 @@ The source is not public.
 
 # Money Map
 
-A visual breakdown of personal spending
+Trace a spending chart back to the payments on a bank statement
 
 Tools · Local work · 2026
 
@@ -5306,7 +5323,7 @@ The source is not public.
 
 # Bengaluru events
 
-Local events tracker
+Follow Bengaluru events across Luma and individual host calendars
 
 Tools · Local work · 2026
 
@@ -5363,7 +5380,7 @@ The source is not public.
 
 # Room planner
 
-A 3D model of a room and desk layout
+Draw a floor plan to scale and check the furniture layout in 3D
 
 Simulation · Local work · 2026
 
@@ -5480,7 +5497,7 @@ The source is not public.
 
 # Soul Frequencies
 
-Floating desktop music companion
+Play music from Bleach in a floating Windows player
 
 Creative · Local work · 2026
 
@@ -5542,7 +5559,7 @@ The source is not public.
 
 # Reiatsu
 
-Wallpaper engine for Windows
+Animate a still image behind the icons on a Windows desktop
 
 Creative · Local work · 2026
 
@@ -5611,7 +5628,7 @@ The source is not public.
 
 # Deep Researcher
 
-Research engine with parallel searches and source checks
+Check each citation against a passage in the source before a report passes
 
 AI · Local work · 2026
 
@@ -5683,7 +5700,7 @@ The source is not public.
 
 # AI Funding Radar
 
-Track recently funded AI companies
+Find early AI funding rounds and merge repeat coverage
 
 Work · Local work · 2026
 
@@ -5744,15 +5761,15 @@ The source is not public.
 
 # JustHireMe Web
 
-Browser version of the job search workbench
+A local browser edition of the JustHireMe desktop app
 
 Work · Local work · 2026
 
 ## What it is
 
-JustHireMe Web is JustHireMe, my open-source job-search workbench, running as an ordinary web app: the same React frontend and the same FastAPI backend, opened in a browser tab instead of a packaged desktop window. It was extracted from the desktop app so the web version can be developed on its own.
+JustHireMe Web lets one person review job matches and tailor a résumé in a browser tab. It uses the React interface and FastAPI backend from the desktop project.
 
-The product is the parent's: it scores job postings against the evidence in your CV and portfolio, then drafts a tailored résumé and cover letter per role for you to review and send yourself. This folder is the parent's web build cut loose from the desktop shell: the Tauri code and its packaging are gone, the web entry is the only one, and the README lists plainly what is missing before strangers could use it. The launcher, the browser shims, the report screen and the layer tests described below are shared with the parent's own web build.
+This version removes the Tauri desktop shell and packaging. The web launcher, report view and tests for how the software layers fit together are shared with the parent project.
 
 ## What it does
 
@@ -5852,34 +5869,29 @@ The source is not public.
 
 # Fly House
 
-A virtual fly learns to navigate six rooms
+A design for testing how rewards change a virtual fly’s choices
 
-Simulation · Local work · 2026
+Simulation · Documented experiment · 2026
 
 ## What it is
 
-Fly House is a small browser experiment in which a virtual fly called Pip lives in a six-room house and learns which activities to prefer. Only its README, a package file and an eight-line static file server are on file; the built app the server points at and the tests the package file names are not in the folder, so this page reports what the README says and nothing more.
+Fly House asks whether a virtual fly called Pip would keep choosing the same activities after losing some of its learned connections. The surviving README describes the experiment. The simulation and its tests are missing.
 
-It came before Fly District and is a different thing. The README says it does not load the MaleCNS or FlyWire connectome, and that the house, the activities and the fly's needs are all authored so the learning and damage experiments are easy to see and repeat.
+## The proposed comparison
 
-## What it does
-
-- **Chooses by need and habit.** The README describes Pip picking activities from its current needs and its learned preferences.
-- **Learns from reward.** By the README, rewarding or discouraging the latest choice gives a numeric teaching signal that updates a compact reinforcement-learning policy, and learning can be frozen and resumed.
-- **Damage experiment.** The README describes saving a learned brain, disconnecting a deterministic fraction of its weights with a slider, and comparing the intact and damaged policies under matched trials.
-- **Controls.** The controls the README lists: click a room to suggest an activity, and use the speed buttons or pause to watch the day unfold.
+1. Suggest an activity by picking a room. Reward or discourage Pip’s choice, then freeze learning and save the result.
+2. Disconnect a chosen fraction of the saved connections. Run the intact and altered versions under matching conditions.
+3. Compare their choices. Keeping learning frozen stops a new reward from changing the behaviour during the comparison.
 
 ## How it works
 
-The one piece of code on file is `server.mjs`: a Node `http` server with no dependencies that serves a `dist` folder on `127.0.0.1:4173`, refuses paths outside that folder and sends `Cache-Control: no-cache`. The README's run command is `npm start`, which starts it.
+The design gives Pip needs and learned preferences. A reward is a number that changes those preferences. The later Fly District project uses measured fruit fly wiring instead.
 
 Needs and room → Learned policy → Action → Reward update → Saved weights
 
 ## Where it stands
 
-The files are dated 15 September 2026. The simulation source, the built app and the tests are not in the folder, so none of the behaviour above could be checked against code.
-
-The README is plain about scope: this is a small, inspectable artificial model, and its dopamine signal is a number, not a biochemical simulation. Fly District, which runs a measured connectome, is a separate project and does not use this one.
+The September 2026 folder contains a short web server and its package file. The server expects a built application in `dist`. That directory is absent, so the comparison has no verified result.
 
 ## Links
 
@@ -5956,7 +5968,7 @@ The source is not public.
 
 # MovieHelper
 
-Identify cast members when a video pauses
+Pause a video and look up its cast with a keyboard shortcut
 
 Creative · Local work · 2026
 
@@ -6210,7 +6222,7 @@ The source is not public.
 
 # IPO tracker
 
-Interactive IPO research page
+Explore how valuation assumptions change three hypothetical AI listings
 
 Learning · Local work · 2026
 
@@ -6258,7 +6270,7 @@ The source is not public.
 
 # Remotion Demo Studio
 
-Programmatic product demos
+Turn a project folder or GitHub repository into a product demo
 
 Creative · Local work · 2026
 
@@ -6390,7 +6402,7 @@ This is a brief. There is no application to install.
 
 # Digital Daftar
 
-Animated Hindi satire
+A 70-second Hindi comedy set in a digital government office
 
 Creative · Local film · 2026
 
@@ -6518,7 +6530,7 @@ The source is not public.
 
 # BAEEE
 
-Email processing with Gmail and AI
+Turn bank alert emails into a categorised spending table
 
 AI · Local work · 2026
 
@@ -6567,7 +6579,7 @@ The source is not public.
 
 # Drape
 
-Preview the fit of oversized clothing in 3D
+Adjust the width, length and fabric of a shirt on a 3D dress form
 
 Simulation · Browser prototype · 2026
 
@@ -6899,21 +6911,23 @@ The source is not public.
 
 # Watcher
 
-Video AI guide
+A plan for finding a few important seconds in an hour of video
 
 Learning · Written plan · 2026
 
 ## What it is
 
-Watcher is a single document, not a built project. The folder holds one technical guide on how to build a system that understands hour-long video in two ways at once: fine detail about particular objects and regions, and the overall story of what happened. There is no code in it.
+Suppose a bag disappears halfway through an hour of footage. When did someone last pick it up, and which bag was it? Watcher is a design for answering those two questions at different levels of detail.
 
-The guide argues that no one representation of a video is both detailed enough for object masks and compact enough to hold an hour, so it proposes two stacks joined by a timestamped store. The first indexes the whole video once into a transcript, on-screen text, captions, detections and embeddings, and answers most questions by retrieving the relevant slices for a long-context video model. The second runs segmentation and tracking models only on the few seconds a question points to. Around that it covers the token arithmetic of an hour of video, a survey of current approaches, a named tool for each component, buying against self-hosting, a three-phase roadmap, benchmarks to test against and ten open risks.
+## How the design would handle the question
+
+1. Index the recording once. Give each transcript segment, caption, detection and piece of on-screen text a timestamp.
+2. Find the short intervals where the bag appears. Follow their timestamps back to the original frames.
+3. Trace the bag’s outline through those frames. Return the relevant times and images so a viewer can check the answer.
 
 ## Where it stands
 
-Nothing in the folder is built: it contains the guide and nothing else, with no code, data or results. The document never uses the name Watcher.
-
-Among the risks it lists: keeping an object's identity across an hour of footage is the error-prone step that caps the whole pixel side, no public benchmark tests hour-long video, pixel detail and narrative together, and a pipeline stitched from separate models is capped by its weakest stage.
+The hardest case is a bag that leaves the frame and returns alongside a similar one. A tracking error could give a convincing answer about the wrong object. The folder contains a design document, with no implementation or test results.
 
 ## Availability
 
@@ -6940,6 +6954,11 @@ It is one change to JustHireMe, not a project of its own. The change is in the p
 - **Lifts when you scroll.** Once the top of the page leaves the viewport the bar gains a deeper shadow. Both this and the section tracking use `IntersectionObserver`, with no scroll listeners.
 - **Hand-drawn outline.** The bar is edged with the same wobbly pencil line as the cards on the page. A second, flatter path was added for very wide shapes, because the card path stretched apart at the corners.
 - **Condenses on small screens.** Below 1000 px the section links drop out and the brand and the Join the beta button remain; below 420 px the “iPhone beta” tag goes too. Transitions are switched off for visitors who ask for reduced motion.
+
+## What to look for
+
+1. Open the linked iPhone beta page in a wide browser window. Scroll from How it works to FAQ and watch the underline follow the section in view.
+2. Narrow the window to 1000 pixels or less. The links disappear, leaving the brand and the beta button. At 420 pixels the iPhone beta label disappears too.
 
 ## How it works
 

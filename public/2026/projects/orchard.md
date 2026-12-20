@@ -1,6 +1,6 @@
 # Orchard
 
-App Store opportunity research and revenue timelines
+Compare dated snapshots of the App Store across four countries
 
 Work · Source on file · 2026
 

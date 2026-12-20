@@ -1,6 +1,6 @@
 # Remotion Demo Studio
 
-Programmatic product demos
+Turn a project folder or GitHub repository into a product demo
 
 Creative · Local work · 2026
 

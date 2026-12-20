@@ -1,6 +1,6 @@
 # AgentChat
 
-Chat with local coding agents from your phone
+Start a coding task on your computer and follow it from your phone
 
 Tools · Public source · 2026
 

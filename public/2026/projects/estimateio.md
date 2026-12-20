@@ -1,6 +1,6 @@
 # EstimateIO
 
-Estimation game using real-world size references
+Guess an object’s size, then compare it with the correct outline
 
 Learning · Source on file · 2026
 

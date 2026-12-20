@@ -1,6 +1,6 @@
 # Bhire
 
-Portable job search workspace
+Remove closed roles and rank the remaining jobs from the command line
 
 Work · Source on file · 2026
 

@@ -1,35 +1,36 @@
 # LaptopGuard
 
-Resource management for development jobs
+Keep two large Windows builds from starting at the same time
 
 Tools · Local work · 2026
 
 ## What it is
 
-LaptopGuard is a set of PowerShell scripts that stop heavy development jobs from freezing a Windows laptop. Before a job starts it checks memory and disk headroom, and it lets only one heavy job run at a time.
+LaptopGuard checks free disk space before a Windows development job starts. If a build already holds the lock, a second guarded build has to wait. Low memory produces a warning, so the developer can still run a smaller job.
 
 ## What it does
 
-- **Checks headroom first.** The checker answers with an exit code: 0 for ready, 2 for pressure, 3 when it could not measure. A failed measurement refuses the job.
-- **One heavy job at a time.** A guarded job holds a lock for the Windows session, so two of them can never run together.
-- **Caps Node's memory.** Node processes started through the wrapper inherit a 4096 MiB heap limit.
-- **Caps WSL and Docker.** The shared WSL machine, which Docker runs in, is held to 8 GB of memory and 4 GB of swap.
-- **Stops old stacks coming back.** 33 containers from old temporary stacks were set never to restart on their own, with a script to put the old policies back.
-- **Keeps receipts.** Each clean-up is recorded with measurements before and after. One freed C: to 64.01 GiB after moving 20.05 GiB of hash-verified files to another drive.
+- **Check the disk.** The launcher refuses a new guarded job when the system drive has less than 25 GiB free.
+- **Separate warnings from refusals.** The checker can return a memory warning and still allow a job. Exit code 2 means a blocking condition was found. Code 3 means the check failed.
+- **Keep builds apart.** A lock belongs to the running job for the duration of the command. The launcher releases it even when the command fails.
+- **Set a default for Node.** The wrapper supplies a 4096 MiB limit for the old generation of the JavaScript heap unless the environment already specifies one. An explicit command-line setting can override the default.
 
 ## How it is used
 
-Run Check-Resources.cmd to see the current headroom. Start a heavy command through the wrapper:
+For example, a developer can run the TypeScript checker through the wrapper. The executable and its arguments are passed separately.
 
 ```
 .\Start-GuardedJob.ps1 -FilePath 'node.exe' -JobArguments @('node_modules/typescript/bin/tsc', '--noEmit')
 ```
 
+## Under the hood
+
+- Admission: The checker reports blocking reasons separately from memory warnings. The launcher reads the policy on every run.
+- Scope: A Windows mutex, a lock shared within the session, lets only one guarded command run at a time.
+
 ## Where it stands
 
-Local scripts for one machine, dated September 2026; they are not packaged or published. Since 9 September 2026 the memory check is advisory: low memory warns but no longer blocks a job, while the 25 GiB disk floor and the one-job lock still apply.
-
-It covers only commands started through the wrapper, not detached children, and it does not watch or stop a job that grows after it was admitted.
+These PowerShell scripts were written for one Windows laptop in September 2026. A command started outside the wrapper can still run alongside a guarded build. The wrapper does not monitor memory growth or supervise detached processes.
 
 ## Availability
 

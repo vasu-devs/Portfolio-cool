@@ -1,6 +1,6 @@
 # Digital Daftar
 
-Animated Hindi satire
+A 70-second Hindi comedy set in a digital government office
 
 Creative · Local film · 2026
 

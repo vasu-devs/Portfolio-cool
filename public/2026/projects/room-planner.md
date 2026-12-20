@@ -1,6 +1,6 @@
 # Room planner
 
-A 3D model of a room and desk layout
+Draw a floor plan to scale and check the furniture layout in 3D
 
 Simulation · Local work · 2026
 

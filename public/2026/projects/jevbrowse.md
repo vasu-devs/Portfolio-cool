@@ -1,6 +1,6 @@
 # JevBrowse
 
-Browser interaction for agents with human handoff
+Let an agent act on a browser page and hand control back to you
 
 AI · Source on file · 2026
 

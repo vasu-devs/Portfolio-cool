@@ -1,6 +1,6 @@
 # MovieHelper
 
-Identify cast members when a video pauses
+Pause a video and look up its cast with a keyboard shortcut
 
 Creative · Local work · 2026
 

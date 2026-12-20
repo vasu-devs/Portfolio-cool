@@ -1,6 +1,6 @@
 # Agent Sight
 
-Save posts for agents to read and reference
+Save an article from a phone for a local agent to read later
 
 AI · Local work · 2026
 

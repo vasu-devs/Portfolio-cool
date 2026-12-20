@@ -1,6 +1,6 @@
 # Fly District
 
-Habitat and learning extensions for webgpu-fly
+Watch a simulated fruit fly look for food and water in a 3D world
 
 Simulation · GitHub release · 2026
 

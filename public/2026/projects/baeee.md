@@ -1,6 +1,6 @@
 # BAEEE
 
-Email processing with Gmail and AI
+Turn bank alert emails into a categorised spending table
 
 AI · Local work · 2026
 

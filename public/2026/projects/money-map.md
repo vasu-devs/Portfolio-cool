@@ -1,6 +1,6 @@
 # Money Map
 
-A visual breakdown of personal spending
+Trace a spending chart back to the payments on a bank statement
 
 Tools · Local work · 2026
 

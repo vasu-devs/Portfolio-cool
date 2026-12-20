@@ -1,6 +1,6 @@
 # Socratis
 
-AI technical interview practice
+Practise a coding interview out loud while writing a solution
 
 Voice · Public source · 2026
 

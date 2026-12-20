@@ -1,6 +1,6 @@
 # Infineon A18
 
-Multi-agent C++ bug detection
+Find likely bugs in C++ snippets and explain the flagged lines
 
 Learning · Public source · 2026
 

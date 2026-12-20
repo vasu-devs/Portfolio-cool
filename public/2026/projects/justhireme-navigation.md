@@ -17,6 +17,11 @@ It is one change to JustHireMe, not a project of its own. The change is in the p
 - **Hand-drawn outline.** The bar is edged with the same wobbly pencil line as the cards on the page. A second, flatter path was added for very wide shapes, because the card path stretched apart at the corners.
 - **Condenses on small screens.** Below 1000 px the section links drop out and the brand and the Join the beta button remain; below 420 px the “iPhone beta” tag goes too. Transitions are switched off for visitors who ask for reduced motion.
 
+## What to look for
+
+1. Open the linked iPhone beta page in a wide browser window. Scroll from How it works to FAQ and watch the underline follow the section in view.
+2. Narrow the window to 1000 pixels or less. The links disappear, leaving the brand and the beta button. At 420 pixels the iPhone beta label disappears too.
+
 ## How it works
 
 The page is a separate Vite entry of the website, written in React with Phosphor icons. The whole change sits in two files: the page's `main.jsx` gained a `navLinks` list, two observers and a `shape` option on the pencil outline, and its stylesheet replaced the sticky header rules with a sticky wrapper around a three-column grid.

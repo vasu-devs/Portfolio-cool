@@ -1,14 +1,14 @@
 # JustHireMe for iOS
 
-Mobile app and service for the job search platform
+A private iPhone and iPad prototype for tracking job applications
 
 Work · Source on file · 2026
 
 ## What it is
 
-This is the iPhone and iPad edition of JustHireMe, my open-source job search tool, together with the backend it needs. The app is a native SwiftUI notebook with five sections: Profile, For You, Applications, Grow and Plan. Signed in, it syncs a profile, shows matched jobs, applies to one with a tap or runs an auto-apply campaign, and tracks each application with the résumé that was generated for it.
+JustHireMe for iOS puts a job match, an application and the résumé used for that application in one SwiftUI notebook. It is a private prototype based on the public desktop project.
 
-It is a private build workspace, not a released app. Everything on record was verified in an iPhone simulator against a backend running on the same machine, with the outside services replaced by controlled fixtures.
+The recorded walkthrough used an iPhone simulator and a local backend. Test responses stood in for outside services, so a successful application in the walkthrough never reached an employer.
 
 ## What it does
 

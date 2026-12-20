@@ -1,20 +1,22 @@
 # Watcher
 
-Video AI guide
+A plan for finding a few important seconds in an hour of video
 
 Learning · Written plan · 2026
 
 ## What it is
 
-Watcher is a single document, not a built project. The folder holds one technical guide on how to build a system that understands hour-long video in two ways at once: fine detail about particular objects and regions, and the overall story of what happened. There is no code in it.
+Suppose a bag disappears halfway through an hour of footage. When did someone last pick it up, and which bag was it? Watcher is a design for answering those two questions at different levels of detail.
 
-The guide argues that no one representation of a video is both detailed enough for object masks and compact enough to hold an hour, so it proposes two stacks joined by a timestamped store. The first indexes the whole video once into a transcript, on-screen text, captions, detections and embeddings, and answers most questions by retrieving the relevant slices for a long-context video model. The second runs segmentation and tracking models only on the few seconds a question points to. Around that it covers the token arithmetic of an hour of video, a survey of current approaches, a named tool for each component, buying against self-hosting, a three-phase roadmap, benchmarks to test against and ten open risks.
+## How the design would handle the question
+
+1. Index the recording once. Give each transcript segment, caption, detection and piece of on-screen text a timestamp.
+2. Find the short intervals where the bag appears. Follow their timestamps back to the original frames.
+3. Trace the bag’s outline through those frames. Return the relevant times and images so a viewer can check the answer.
 
 ## Where it stands
 
-Nothing in the folder is built: it contains the guide and nothing else, with no code, data or results. The document never uses the name Watcher.
-
-Among the risks it lists: keeping an object's identity across an hour of footage is the error-prone step that caps the whole pixel side, no public benchmark tests hour-long video, pixel detail and narrative together, and a pipeline stitched from separate models is capped by its weakest stage.
+The hardest case is a bag that leaves the frame and returns alongside a similar one. A tracking error could give a convincing answer about the wrong object. The folder contains a design document, with no implementation or test results.
 
 ## Availability
 

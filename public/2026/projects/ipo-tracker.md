@@ -1,6 +1,6 @@
 # IPO tracker
 
-Interactive IPO research page
+Explore how valuation assumptions change three hypothetical AI listings
 
 Learning · Local work · 2026
 

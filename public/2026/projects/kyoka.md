@@ -1,6 +1,6 @@
 # Kyoka
 
-Behavioural research workspace
+Turn public information into a meeting brief and rehearse the conversation
 
 AI · Public source · 2026
 

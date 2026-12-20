@@ -1,6 +1,6 @@
 # Rupee Roast
 
-A playful look at spending habits
+Turn a bank statement into a spending score and a roast
 
 Tools · Public source · 2026
 

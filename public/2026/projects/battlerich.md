@@ -1,6 +1,6 @@
 # BattleRich
 
-A social competition app and its visual assets
+See how simulated spending changes your rank against fictional rivals
 
 Creative · Source on file · 2026
 

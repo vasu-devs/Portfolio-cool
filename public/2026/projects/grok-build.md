@@ -1,16 +1,16 @@
 # grok-build
 
-Fork
+A reference fork of a terminal interface for a coding agent
 
 Tools · Reference fork · 2026
 
 ## What it is
 
-This is my fork of xai-org/grok-build, which describes itself as “SpaceXAI's coding agent harness and TUI. Fullscreen, mouse interactive, extensible.” It contains no work of mine: its main branch has no commits beyond the original, and I opened no pull requests there.
+Grok Build gives a coding agent a full-screen terminal interface with mouse controls. This copy follows xai-org/grok-build. I added no commits to its main branch.
 
 ## Where it stands
 
-I made the fork on 6 August 2026 and have pushed nothing to it since; its newest commit is the original's, from 5 August 2026. Everything in it belongs to the original authors, under the Apache 2.0 licence.
+I made the fork on 6 August 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from 5 August 2026. Everything in it belongs to the original authors, under the Apache 2.0 licence.
 
 ## Links
 

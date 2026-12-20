@@ -1,6 +1,6 @@
 # Deep Researcher
 
-Research engine with parallel searches and source checks
+Check each citation against a passage in the source before a report passes
 
 AI · Local work · 2026
 

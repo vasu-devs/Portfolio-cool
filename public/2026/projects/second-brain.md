@@ -1,6 +1,6 @@
 # Second Brain
 
-Markdown workspace for business processes and agents
+A plan for giving an agent a business manual and a working memory
 
 Tools · Written plan · 2026
 

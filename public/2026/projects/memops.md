@@ -1,6 +1,6 @@
 # MemOps
 
-Track and clean up resources used by development tools
+Check which Windows processes are still running after a job finishes
 
 Tools · Source on file · 2026
 

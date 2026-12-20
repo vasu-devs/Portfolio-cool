@@ -1,14 +1,14 @@
 # JustHireMe Web
 
-Browser version of the job search workbench
+A local browser edition of the JustHireMe desktop app
 
 Work · Local work · 2026
 
 ## What it is
 
-JustHireMe Web is JustHireMe, my open-source job-search workbench, running as an ordinary web app: the same React frontend and the same FastAPI backend, opened in a browser tab instead of a packaged desktop window. It was extracted from the desktop app so the web version can be developed on its own.
+JustHireMe Web lets one person review job matches and tailor a résumé in a browser tab. It uses the React interface and FastAPI backend from the desktop project.
 
-The product is the parent's: it scores job postings against the evidence in your CV and portfolio, then drafts a tailored résumé and cover letter per role for you to review and send yourself. This folder is the parent's web build cut loose from the desktop shell: the Tauri code and its packaging are gone, the web entry is the only one, and the README lists plainly what is missing before strangers could use it. The launcher, the browser shims, the report screen and the layer tests described below are shared with the parent's own web build.
+This version removes the Tauri desktop shell and packaging. The web launcher, report view and tests for how the software layers fit together are shared with the parent project.
 
 ## What it does
 

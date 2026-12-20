@@ -1,6 +1,6 @@
 # DOOM experiment
 
-Browser game experiment
+Play a browser shooter or press P to watch an agent take over
 
 Simulation · Public source · 2026
 

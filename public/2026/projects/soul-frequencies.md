@@ -1,6 +1,6 @@
 # Soul Frequencies
 
-Floating desktop music companion
+Play music from Bleach in a floating Windows player
 
 Creative · Local work · 2026
 

@@ -1,6 +1,6 @@
 # Arohan
 
-Compare three IPO scenarios
+Compare first-year trading scenarios for three proposed AI listings
 
 Learning · Public source · 2026
 

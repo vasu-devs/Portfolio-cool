@@ -1,6 +1,6 @@
 # Screenshot Sorting System
 
-Organise screenshots automatically
+Sort screenshots into folders with a vision model on your own GPU
 
 AI · Public source · 2026
 

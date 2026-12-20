@@ -1,6 +1,6 @@
 # Reiatsu
 
-Wallpaper engine for Windows
+Animate a still image behind the icons on a Windows desktop
 
 Creative · Local work · 2026
 

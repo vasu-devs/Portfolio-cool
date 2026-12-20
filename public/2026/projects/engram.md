@@ -1,6 +1,6 @@
 # Engram
 
-Local memory across coding sessions
+Bring relevant notes from earlier Claude Code sessions into a new one
 
 AI · Source on file · 2026
 

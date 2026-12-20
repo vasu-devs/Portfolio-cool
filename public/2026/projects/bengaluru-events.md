@@ -1,6 +1,6 @@
 # Bengaluru events
 
-Local events tracker
+Follow Bengaluru events across Luma and individual host calendars
 
 Tools · Local work · 2026
 

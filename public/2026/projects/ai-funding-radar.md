@@ -1,6 +1,6 @@
 # AI Funding Radar
 
-Track recently funded AI companies
+Find early AI funding rounds and merge repeat coverage
 
 Work · Local work · 2026
 
