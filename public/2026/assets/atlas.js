@@ -375,8 +375,11 @@ function fly(to,ms=520,after){
   view.s=Math.exp(mix(Math.log(from.s),Math.log(to.s),q)-dip*Math.sin(Math.PI*q));paint();
  },after);
 }
-function goHome(){setAt(-1);setHover(-1);fly(fit,560)}
+// Sound follows the same changes the visitor sees. Offline copies have no listener.
+function cue(kind,n=0,pan=0){dispatchEvent(new CustomEvent('journal:cue',{detail:{kind,n,pan}}))}
+function goHome(){cue('home');setAt(-1);setHover(-1);fly(fit,560)}
 function goZone(k){
+ cue('zone',k);
  const g=groups[k],w=stage.clientWidth,h=stage.clientHeight,s=Math.min(sTile*.6,(w-(phone?40:260))/(g.x1-g.x0+20),(h-(phone?250:300))/(g.y1-g.y0+20));
  setHover(-1);fly({x:g.cx-(w/2-box.cx)/s,y:g.cy-((h+40)/2-box.cy)/s,s},560);
 }
@@ -397,6 +400,7 @@ function zoomBy(k,p){
  const s0=chase?chase.s:view.s,s=clamp(s0*k,fit.s,sMax);
  // Already as far out as it goes, but slid aside: scrolling out again brings the whole map back.
  if(k<1&&!chase&&view.s<=fit.s*1.0005){if(offHome())goHome();return}
+ if(s!==s0)cue('zoom',Math.sign(s-s0));
  chase={s,p,u:view.x+(p[0]-box.cx)/view.s,v:view.y+(p[1]-box.cy)/view.s};
  if(still){zoomNow(s);chase=null;return}
  if(!chasing)chasing=requestAnimationFrame(follow);
@@ -424,6 +428,7 @@ function mark(){
 let zoned=-1;
 function setZone(g){
  if(g===zoned)return;
+ if(g>=0)cue('hover',g);
  zoned=g;stage.classList.toggle('zoning',g>=0);
  const inside=g>=0?new Set(groups[g].items):null;
  nodes.forEach((el,i)=>el.classList.toggle('in',!!inside?.has(i)));
@@ -443,6 +448,7 @@ function setZone(g){
 }
 function setHover(i){
  if(i===hovered)return;
+ if(i>=0&&!opening&&!anim)cue('hover',home[i],2*spots[i].u/W-1);
  tileEls[hovered]?.classList.remove('hot');hovered=i;tileEls[i]?.classList.add('hot');
  mark();place();stage.classList.toggle('pointing',i>=0);
  const show=i>=0&&beside&&fine&&tileT<.3;
@@ -468,7 +474,7 @@ function showDock(){
  $('.where').setAttribute('aria-label',touring?'Open '+data[at].name:'Start the tour');
 }
 // The tour is the list order, one tile at a time; inside a project the arrows continue the same order.
-function step(i){i=(i+data.length)%data.length;setHover(-1);setAt(i);roving(i);fly(centred(i),520)}
+function step(i,withSound=true){i=(i+data.length)%data.length;if(withSound)cue('step',home[i]);setHover(-1);setAt(i);roving(i);fly(centred(i),520)}
 $('.where').onclick=()=>{if(at>=0)enter(at);else step(0)};
 $('.prev').onclick=()=>step(at-1);
 $('.next').onclick=()=>step(at+1);
@@ -557,7 +563,7 @@ stage.addEventListener('wheel',e=>{
  setHover(-1);zoomBy(Math.exp(-delta*(e.ctrlKey?.01:.0019)),p);
 },{passive:false});
 stage.addEventListener('pointerdown',e=>{
- if(opening){finish();return} // a press that lands the opening does nothing else
+ if(opening){finish();cue('home');return} // a press that lands the opening does nothing else
  if(e.button||opened>=0||e.target.closest('button'))return;
  if(!touches.size){moved=false;origin=point(e)}
  touches.set(e.pointerId,point(e));stage.setPointerCapture(e.pointerId);
@@ -570,10 +576,10 @@ stage.addEventListener('pointermove',e=>{
   return;
  }
  if(!moved&&touches.size<2&&Math.hypot(p[0]-origin[0],p[1]-origin[1])<6)return;
- if(!moved){moved=dragging=true;stage.classList.add('dragging');setHover(-1);setZone(-1);ptr=null;swell();finish();chase=null}
+ if(!moved){cue('pan');moved=dragging=true;stage.classList.add('dragging');setHover(-1);setZone(-1);ptr=null;swell();finish();chase=null}
  const a=centre();touches.set(e.pointerId,p);const b=centre();
  view.x-=(b.x-a.x)/view.s;view.y-=(b.y-a.y)/view.s;
- if(a.d&&b.d){const was=view.s,u=view.x+(b.x-box.cx)/was,v=view.y+(b.y-box.cy)/was,s=clamp(was*b.d/a.d,fit.s,sMax);view.x=u-(b.x-box.cx)/s;view.y=v-(b.y-box.cy)/s;view.s=s;if(s<was)homeward(was)}
+ if(a.d&&b.d){if(b.d!==a.d)cue('zoom',Math.sign(b.d-a.d));const was=view.s,u=view.x+(b.x-box.cx)/was,v=view.y+(b.y-box.cy)/was,s=clamp(was*b.d/a.d,fit.s,sMax);view.x=u-(b.x-box.cx)/s;view.y=v-(b.y-box.cy)/s;view.s=s;if(s<was)homeward(was)}
  // The map never leaves the window entirely.
  view.x=clamp(view.x,-W*.1,W*1.1);view.y=clamp(view.y,-H*.1,H*1.1);
  paint();
@@ -691,7 +697,8 @@ function enter(i,push=true){
  finish();
  if(opened===i)return;
  closeList(false);
- if(opened>=0){swap(i,push);return}
+ if(opened>=0){if(push)cue('step',home[i]);swap(i,push);return}
+ if(push)cue('enter',home[i]);
  setHover(-1);chase=null;diving=i;fill(i);
  const from={...view},to=centred(i),zoom=Math.abs(Math.log(to.s/from.s)),far=Math.hypot(to.x-from.x,to.y-from.y)*from.s/stage.clientWidth;
  // From far out the camera closes in first and the star opens on the way; from a tile it opens at once.
@@ -704,6 +711,7 @@ function enter(i,push=true){
 function leave(push=true){
  finish();
  if(opened<0)return;
+ if(push)cue('leave');
  const i=opened;diving=i;
  run(360,t=>setDive(Math.max(.0001,1-inOut(t))),()=>depart(i,push));
 }
@@ -768,6 +776,7 @@ $('.empty button').onclick=()=>{filter='';input.value='';search();input.focus()}
 const isOpen=()=>listing.classList.contains('open');
 function openList(focus=false,push=true){
  setHover(-1);
+ if(push)cue('index',focus?1:0);
  if(!isOpen()){listing.scrollTop=0;listing.classList.add('open');document.body.classList.add('listing-open');stage.inert=true}
  $('.to-list').setAttribute('aria-pressed','true');$('.to-map').setAttribute('aria-pressed','false');
  if(push&&location.hash!=='#list')history.pushState({list:1},'','#list');
@@ -775,6 +784,7 @@ function openList(focus=false,push=true){
 }
 function closeList(push=true){
  if(!isOpen())return;
+ if(push)cue('home');
  listing.classList.remove('open');document.body.classList.remove('listing-open');stage.inert=false;input.blur();if(push) $('.to-list').focus({preventScroll:true});
  $('.to-list').setAttribute('aria-pressed','false');$('.to-map').setAttribute('aria-pressed','true');
  if(push)history.pushState({},'',location.pathname+location.search);
@@ -813,7 +823,7 @@ document.addEventListener('keydown',e=>{
 // #slug opens a project, #map-slug shows where it sits on the map, #list opens the list.
 function route(){
  const key=decodeURIComponent(location.hash.slice(1));
- if(key.startsWith('map-')&&slugs.has(key.slice(4))){closeList(false);if(opened>=0){leave(false);finish()}step(slugs.get(key.slice(4)));return}
+ if(key.startsWith('map-')&&slugs.has(key.slice(4))){closeList(false);if(opened>=0){leave(false);finish()}step(slugs.get(key.slice(4)),false);return}
  if(key==='list'||key==='projects'){if(opened>=0){leave(false);finish()}openList(false,false);return}
  closeList(false);
  if(slugs.has(key))enter(slugs.get(key),false);
@@ -848,7 +858,7 @@ function open(){
  const [line1,line2]=$$('.intro-title span'),count=$('.intro-title sup'),say=$('.intro-sub .say'),when=$('.intro-sub .when'),total=count.textContent;
  const base=links.length?+getComputedStyle(links.find((el,k)=>home[pairs[k].a]===home[pairs[k].b])||links[0]).opacity:1;
  const part=(ms,from,len)=>clamp((ms-from)/len),T=END+510;
- let said='',dk=0;
+ let said='',dk=0,lastLit=0,beat=-1;
  opening=true;
  run(T,t=>{
   const ms=t*T;let lit=0;
@@ -862,6 +872,14 @@ function open(){
    }else el.style.opacity=(base*part(ms,Math.max(born[a],born[b])+60,220)).toFixed(3); // otherwise it has no direction to claim
   });
   tags.forEach((el,g)=>{el.firstChild.style.opacity=part(ms,zoneAt[g],150).toFixed(3)});
+  // Sample new stars in short groups. A skipped opening never plays the missed notes.
+  const nextBeat=Math.floor(Math.max(0,ms-RUN0)/210);
+  if(t<1&&lit>lastLit&&nextBeat!==beat){
+   beat=nextBeat;
+   const i=dated[lit-1]??undated[lit-dated.length-1];
+   cue('birth',beat,2*spots[i].u/W-1);
+  }
+  lastLit=lit;
   count.textContent=String(lit);
   line1.style.clipPath='inset(-20% '+((1-outCubic(part(ms,120,380)))*100).toFixed(2)+'% -20% 0)';
   line2.style.clipPath='inset(-20% '+((1-outCubic(part(ms,260,380)))*100).toFixed(2)+'% -20% 0)';
@@ -902,6 +920,12 @@ const featured=data.map((p,i)=>p.featured?i:-1).filter(i=>i>=0);
 let idle=still||navigator.webdriver||!featured.length?0:5000,demo=false,ending=false,leg=0,napping=0,shownNow=0,lastXY=null,queue=[];
 const atHome=()=>opened<0&&at<0&&!opening&&!isOpen()&&!location.hash&&Math.abs(view.s-fit.s)<fit.s*.005&&Math.hypot(view.x-fit.x,view.y-fit.y)*fit.s<2;
 const quiet=()=>document.visibilityState==='visible'&&!anim&&!chase&&!scrub&&!dragging&&!touches.size&&!document.activeElement?.matches?.('input');
+// Enabling sound on the overview can replay the formation without moving a visitor out of a project.
+addEventListener('journal:replay',()=>{
+ if(still||!stage.classList.contains('ready')||isOpen()||opened>=0||location.hash)return;
+ if(opening)finish();
+ if(atHome()&&quiet()){setHover(-1);setZone(-1);open()}
+});
 function nap(ms){clearTimeout(napping);napping=0;if(idle&&ms>0)napping=setTimeout(wake,ms)}
 function wake(){
  napping=0;

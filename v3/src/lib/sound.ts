@@ -2,17 +2,17 @@
 // presses, a faint tick on hover (mouse only), a two-note chime for sheets opening and closing, and the cursor agents'
 // work, each sound on the frame its motion happens: a quick swish as it sets off, the same mouse click as it lands and
 // presses, a key tick per letter typed, a marker swipe for exactly as long as it drags a frame, a pop as media drops
-// in, and a swish as it leaves. Browsers allow audio only after the first interaction, so nothing plays before the
-// visitor does something (a swarm already running becomes audible on the first click). Muting is remembered per
+// in, and a swish as it leaves. The journal plays its opening when permitted, otherwise
+// the first gesture unlocks sound and the speaker can replay the opening. Muting is remembered per
 // visitor (localStorage); the nav has the toggle.
 
-export type Sound = 'press' | 'release' | 'hover' | 'open' | 'close' | 'arrive' | 'tap' | 'key' | 'draw' | 'drop' | 'leave' | 'year-in' | 'year-out';
+export type Sound = 'press' | 'release' | 'hover' | 'open' | 'close' | 'arrive' | 'tap' | 'key' | 'draw' | 'drop' | 'leave' | 'year-in' | 'year-out' | 'star' | 'spark' | 'drift' | 'touch';
 /** pan: -1 (left) to 1 (right), e.g. from a cursor's x; dur: seconds the motion lasts (a flight, a drag, an exit). */
-type Opts = { pan?: number; dur?: number };
+type Opts = { pan?: number; dur?: number; hz?: number };
 
 // Minimum ms between two of the same sound across all cursors: short, so every visible action is heard, but 60
 // cursors landing on one frame still don't stack into a roar.
-const GAP: Partial<Record<Sound, number>> = { hover: 70, arrive: 45, leave: 45, tap: 20, key: 12, draw: 30, drop: 30 };
+const GAP: Partial<Record<Sound, number>> = { star: 95, spark: 110, drift: 350, touch: 50, hover: 70, arrive: 45, leave: 45, tap: 20, key: 12, draw: 30, drop: 30 };
 
 let ctx: AudioContext | null = null;
 let out: GainNode;
@@ -21,30 +21,43 @@ const lastAt = new Map<Sound, number>();
 let muted = (() => { try { return localStorage.getItem('sound-off') === '1'; } catch { return false; } })();
 
 export const soundOn = () => !muted;
+export const soundReady = () => !muted && ctx?.state === 'running';
+let journal = false;
+const volume = () => muted ? 0 : journal ? 1 : 0.7;
+// A phone may finish resuming a few frames after the tap. Keep only that recent action.
+let pending: { name: Sound; opts: Opts; time: number } | undefined;
 
 export function setSound(on: boolean) {
   muted = !on;
-  if (out) out.gain.value = on ? 0.7 : 0;
+  pending = undefined;
+  if (out) out.gain.value = volume();
   try { localStorage.setItem('sound-off', on ? '0' : '1'); } catch { /* private mode: just not remembered */ }
   window.dispatchEvent(new CustomEvent('sound:change', { detail: on }));
-  if (on) play('press');
+  if (on) { if (journal) wake(); play(journal ? 'touch' : 'press'); }
 }
 
 /** Build the audio graph once; resume it on any interaction (a no-op until the browser allows it). */
-function wake() {
+function wake(resume = true) {
   if (!ctx) {
     try { ctx = new AudioContext(); } catch { return; }
     const limiter = ctx.createDynamicsCompressor(); // many cursors at once never clip
     limiter.threshold.value = -16;
     limiter.ratio.value = 8;
     out = ctx.createGain();
-    out.gain.value = 0.7;
+    out.gain.value = volume();
     out.connect(limiter).connect(ctx.destination);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (journal) ctx.onstatechange = () => {
+      window.dispatchEvent(new Event('sound:ready'));
+      if (!soundReady()) return;
+      const action = pending;
+      pending = undefined;
+      if (action && performance.now() - action.time < 300) play(action.name, action.opts);
+    };
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (resume && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {});
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -118,12 +131,31 @@ function mouse(dest: AudioNode, t: number, k: number, v: number) {
   air(dest, t + 0.0025, 7000 * j, 7000 * j, 0.002, 0.1 * v, 2); // its edge
 }
 
-export function play(name: Sound, { pan = 0, dur = 0.2 }: Opts = {}) {
+// Rounded electric piano attack, with a short upper partial and a gently detuned tail.
+function key(dest: AudioNode, t: number, hz: number, vol: number, dur: number) {
+  for (const [ratio, level, decay] of [[1, 1, 1], [2.003, .29, .46], [3.01, .085, .19]]) {
+    const osc = ctx!.createOscillator(), env = ctx!.createGain();
+    osc.frequency.value = hz * ratio;
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(vol * level, t + .009);
+    env.gain.exponentialRampToValueAtTime(vol * level * .18, t + dur * decay * .42);
+    env.gain.exponentialRampToValueAtTime(.0001, t + dur * decay);
+    osc.connect(env).connect(dest);
+    osc.start(t);
+    osc.stop(t + dur * decay + .01);
+  }
+}
+
+export function play(name: Sound, opts: Opts = {}) {
   if (muted || document.hidden) return;
-  wake();
-  // Not allowed to sound yet: drop it rather than queue a burst for the first click.
-  if (!ctx || ctx.state !== 'running') return;
+  const { pan = 0, dur = 0.2, hz = 440 } = opts;
   const now = performance.now();
+  if (!journal) wake();
+  if (!ctx || ctx.state !== 'running') {
+    if (journal && name !== 'spark' && navigator.userActivation?.isActive)
+      pending = { name, opts, time: now };
+    return;
+  }
   const gap = GAP[name];
   if (gap && now - (lastAt.get(name) ?? -1e9) < gap) return;
   lastAt.set(name, now);
@@ -137,12 +169,26 @@ export function play(name: Sound, { pan = 0, dur = 0.2 }: Opts = {}) {
   }
   const t = ctx.currentTime + 0.005;
   switch (name) {
+    case 'star':
+      key(dest, t, hz, .125, 1.08);
+      break;
+    case 'spark':
+      key(dest, t, hz, .057, .35);
+      break;
+    case 'drift':
+      air(dest, t, hz, hz * 1.8, .22, .075, .7, 'swell');
+      key(dest, t, hz, .042, .38);
+      break;
+    case 'touch':
+      key(dest, t, hz, .083, .21);
+      air(dest, t, 2700, 1600, .026, .075, 1);
+      break;
     case 'year-in':
     case 'year-out': {
       // The portfolio's D–A interval, down an octave with a softer, longer decay.
       const [a, b] = name === 'year-in' ? [293.66, 440] : [440, 293.66];
-      tone(dest, t, a, a, 0.52, 0.047);
-      tone(dest, t + 0.105, b, b, 0.62, 0.034);
+      key(dest, t, a, .136, .78);
+      key(dest, t + .11, b, .103, .92);
       break;
     }
     case 'press': // a mouse button going down: a crisp micro-switch click with a little plastic body
@@ -190,31 +236,38 @@ export function play(name: Sound, { pan = 0, dur = 0.2 }: Opts = {}) {
 
 let started = false;
 /** Clicks and hovers on anything interactive, site-wide (one listener each, no per-component wiring). */
-export function startSound(quiet = false) {
+export function startSound(isJournal = false) {
   if (started) return;
   started = true;
+  journal = isJournal;
+  if (journal && !muted) wake(false);
   const refresh = () => {
     try { muted = localStorage.getItem('sound-off') === '1'; } catch { return; }
-    if (out) out.gain.value = muted ? 0 : 0.7;
+    if (out) out.gain.value = volume();
     window.dispatchEvent(new CustomEvent('sound:change', { detail: !muted }));
   };
   addEventListener('pageshow', refresh);
   addEventListener('storage', e => { if (e.key === 'sound-off') refresh(); });
   const interactive = (t: EventTarget | null) => (t as Element | null)?.closest?.('a, button, [role="tab"]');
+  // The speaker itself unlocks on click, so pointerdown cannot change the toggle before the click arrives.
+  const unlock = (e: Event) => {
+    if (journal && (muted || interactive(e.target)?.closest('.nav-sound'))) return;
+    wake();
+  };
   // A mouse button: click on the way down, clack on the way up (only if the press was on something interactive).
   let pressed = false;
   addEventListener('pointerdown', (e) => {
-    wake();
-    pressed = !quiet && !!interactive(e.target);
+    unlock(e);
+    pressed = !journal && !!interactive(e.target);
     if (pressed) play('press');
   }, { passive: true, capture: true });
   addEventListener('pointerup', () => { if (pressed) play('release'); pressed = false; }, { passive: true, capture: true });
   // Taps on phones unlock audio on release, not on press.
-  for (const ev of ['keydown', 'pointerup', 'touchend']) addEventListener(ev, wake, { passive: true });
-  if (quiet) {
+  for (const ev of ['keydown', 'pointerup', 'touchend']) addEventListener(ev, unlock, { passive: true, capture: true });
+  if (journal) {
     addEventListener('click', e => {
       const el = interactive(e.target);
-      if (e.isTrusted && el && !el.closest('.nav-sound, .back, .feature, .row, .where')) play('tap');
+      if (e.isTrusted && el && !el.closest('.nav-sound, .dock, .back, .feature, .row, .to-map, #exit, #prior, #forward, .neighbours')) play('touch');
     }, true);
     return;
   }
