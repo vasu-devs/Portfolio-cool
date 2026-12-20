@@ -1,5 +1,6 @@
 // Build step: makes every page readable without JavaScript, for search engines and AI agents.
 // Each canonical page has a matching Markdown file. Only public fields enter portfolio.json.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -30,6 +31,9 @@ export function seo(): Plugin {
     },
     closeBundle() {
       const root = origin + base;
+      // Social crawlers cache images by URL. Version the published file and keep /og.png valid for old shares.
+      const image = readFileSync(join(outDir, 'og.png'));
+      const cardUrl = `${root}og.png?v=${createHash('sha256').update(image).digest('hex').slice(0, 12)}`;
       const byline = `<meta name="author" content="${esc(person.name)}" />\n    <link rel="author" href="${root}about" />`;
       const articles = notes.map((note) => ({
         note, url: root + note.path.slice(1), markdown: noteMd(note, root),
@@ -63,7 +67,7 @@ export function seo(): Plugin {
           `<meta property="og:title" content="${esc(title)}" />`,
           `<meta property="og:description" content="${esc(description)}" />`,
           `<meta property="og:url" content="${url}" />`,
-          `<meta property="og:image" content="${root}og.png" />`,
+          `<meta property="og:image" content="${cardUrl}" />`,
           `<meta property="og:image:type" content="image/png" />`,
           `<meta property="og:image:width" content="1200" />`,
           `<meta property="og:image:height" content="630" />`,
@@ -73,7 +77,7 @@ export function seo(): Plugin {
           `<meta name="twitter:creator" content="@vasu_devs" />`,
           `<meta name="twitter:title" content="${esc(title)}" />`,
           `<meta name="twitter:description" content="${esc(description)}" />`,
-          `<meta name="twitter:image" content="${root}og.png" />`,
+          `<meta name="twitter:image" content="${cardUrl}" />`,
           `<meta name="twitter:image:alt" content="${esc(IMAGE_ALT)}" />`,
           `<script type="application/ld+json">${ld}</script>`,
         ].join('\n    ');

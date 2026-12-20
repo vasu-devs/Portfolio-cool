@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +11,14 @@ import experience from '../src/data/experience.json' with { type: 'json' };
 import { notes } from '../src/data/notes.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { person } from '../src/content.ts';
+
+function buildPages(outDir: string) {
+  copyFileSync(new URL('../index.html', import.meta.url), join(outDir, 'index.html'));
+  copyFileSync(new URL('../public/og.png', import.meta.url), join(outDir, 'og.png'));
+  const plugin = seo();
+  plugin.configResolved({ root: process.cwd(), base: '/', build: { outDir } });
+  plugin.closeBundle();
+}
 
 test('only the production host serves its IndexNow verification file', (t) => {
   const project = 'prj_fixture';
@@ -22,10 +31,7 @@ test('only the production host serves its IndexNow verification file', (t) => {
     process.env = { ...saved, VERCEL_PROJECT_ID: project, VERCEL_ENV: env };
     const outDir = mkdtempSync(join(tmpdir(), 'portfolio-proof-'));
     t.after(() => rmSync(outDir, { recursive: true, force: true }));
-    copyFileSync(new URL('../index.html', import.meta.url), join(outDir, 'index.html'));
-    const plugin = seo();
-    plugin.configResolved({ root: process.cwd(), base: '/', build: { outDir } });
-    plugin.closeBundle();
+    buildPages(outDir);
     const file = join(outDir, marker + '.txt');
     if (env === 'production') assert.equal(readFileSync(file, 'utf8'), marker);
     else assert.equal(existsSync(file), false);
@@ -35,13 +41,14 @@ test('only the production host serves its IndexNow verification file', (t) => {
 test('a crawler can resolve every canonical, project and alternate from the public index', (t) => {
   const outDir = mkdtempSync(join(tmpdir(), 'portfolio-crawl-'));
   t.after(() => rmSync(outDir, { recursive: true, force: true }));
-  copyFileSync(new URL('../index.html', import.meta.url), join(outDir, 'index.html'));
-  const plugin = seo();
-  plugin.configResolved({ root: process.cwd(), base: '/', build: { outDir } });
-  plugin.closeBundle();
+  buildPages(outDir);
 
   const read = (path: string) => readFileSync(join(outDir, path), 'utf8');
   const root = 'https://www.siddhvasudev.com/';
+  const image = readFileSync(join(outDir, 'og.png'));
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
+  const cardUrl = root + 'og.png?v=' + createHash('sha256').update(image).digest('hex').slice(0, 12);
   const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation',
     'notes/svara-linux-dictation', 'notes/waldo-pdf-rag', ...work.map((w) => 'projects/' + w.slug)];
@@ -82,6 +89,9 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     assert.equal(html.match(/rel="canonical"/g)?.length, 1);
     assert.ok(html.includes(`rel="canonical" href="${root + path}"`), path);
     assert.ok(html.includes(`property="og:url" content="${root + path}"`), path);
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), path);
+    assert.deepEqual([...html.matchAll(/property="og:image" content="([^"]+)"/g)].map(m => m[1]), [cardUrl], path);
+    assert.deepEqual([...html.matchAll(/name="twitter:image" content="([^"]+)"/g)].map(m => m[1]), [cardUrl], path);
     assert.ok(html.includes(`type="text/markdown" href="${root + md}"`), path);
     assert.ok(html.includes('type="application/rss+xml"') && html.includes(`href="${root}feed.xml"`), path);
     assert.match(read(md), /^# .+/);
