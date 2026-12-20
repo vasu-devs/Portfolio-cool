@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/2026/index.html",
+      "destination": "/2026",
+      "permanent": true
+    },
+    {
+      "source": "/2026/:path*",
+      "has": [{ "type": "host", "value": "siddhvasudev.com" }],
+      "destination": "https://www.siddhvasudev.com/2026/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [{ "type": "query", "key": "p", "value": "(?<project>[a-z0-9-]+)" }],
       "destination": "https://www.siddhvasudev.com/projects/:project",
@@ -61,6 +72,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/2026",
+      "destination": "/2026/index.html"
+    },
+    {
+      "source": "/2026/",
+      "destination": "/2026/index.html"
+    },
     {
       "source": "/bleach",
       "destination": "/bleach/index.html"

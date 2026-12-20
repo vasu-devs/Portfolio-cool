@@ -1,0 +1,345 @@
+/* Built in 2026: the portfolio v3 design system (siddhvasudev.com) with the project graph on top.
+   Tokens, nav, buttons, project tiles, index rows and footer are copied from portfolio-cool/v3/src/styles.css.
+   Type: Tanker (display), General Sans (text), Commit Mono (labels). Radius: 14-20 (cards), 999 (buttons). */
+@font-face{font-family:'Tanker';src:url(Tanker-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'General Sans';src:url(GeneralSans-Variable.woff2) format('woff2');font-weight:200 700;font-display:swap}
+@font-face{font-family:'Commit';src:url(commit-mono-400.otf) format('opentype');font-weight:400;font-display:swap}
+@font-face{font-family:'Commit';src:url(commit-mono-700.otf) format('opentype');font-weight:700;font-display:swap}
+:root{
+ --blue:#2d4bff;--ink:#0d0d12;--paper:#f6f5f1;--muted:#5b5d66;--line:rgb(13 13 18 / .12);--lime:#c6ff2e;
+ --display:'Tanker','Anton',Impact,sans-serif;--text:'General Sans',system-ui,sans-serif;--mono:'Commit',ui-monospace,monospace;
+ --pad:clamp(1.25rem,3vw,3rem);--sec:clamp(4rem,11vh,6.5rem);--ease:cubic-bezier(.16,1,.3,1)
+}
+*,*::before,*::after{box-sizing:border-box}
+*{scrollbar-width:none}::-webkit-scrollbar{display:none}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font:400 1rem/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+svg:not(.world){width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+::selection{background:var(--blue);color:#fff}
+.mono,small{font-family:var(--mono);font-size:.85rem;letter-spacing:.01em}
+.h-dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgb(198 255 46 / .25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;height:48px;padding:0 1.4rem;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font:600 .95rem var(--text);text-decoration:none;white-space:nowrap;transition:scale .25s var(--ease),background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
+.btn:active{scale:.96}
+.btn svg{width:1.1em;height:1.1em}
+
+/* ---------- Nav: the portfolio's floating pill ---------- */
+.nav{position:fixed;top:.9rem;left:50%;z-index:50;translate:-50% 0;display:flex;align-items:center;gap:.25rem;padding:.35rem;border-radius:999px;background:#29292d;box-shadow:0 10px 30px rgb(0 0 0 / .2);color:#fff}
+.nav a,.nav button{color:#fff;text-decoration:none;border:0;background:none}
+.nav-mark{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .9rem .3rem .4rem;font:400 1.05rem/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.nav-mark img{width:28px;height:28px;object-fit:contain;transition:transform .4s var(--ease)}
+.nav-mark:hover img{transform:rotate(-10deg) scale(1.1)}
+.nav nav{display:flex}
+.nav nav :is(a,button){padding:.55rem .9rem;border-radius:999px;font:500 .9rem/1 var(--text);white-space:nowrap;transition:background-color .3s var(--ease)}
+.nav nav :is(a,button):hover{background:rgb(255 255 255 / .12)}
+.nav .lookup{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgb(255 255 255 / .1);transition:background-color .3s var(--ease)}
+.nav .lookup:hover{background:rgb(255 255 255 / .2)}
+.nav .lookup svg{width:17px;height:17px}
+.nav .nav-cta{height:38px;display:inline-flex;align-items:center;padding:0 1rem;border-radius:999px;background:var(--blue);font:600 .9rem var(--text);white-space:nowrap;transition:background-color .3s var(--ease)}
+.nav .nav-cta:hover{background:#4a63ff}
+
+/* ---------- The map is the page ---------- */
+html.js,html.js body{height:100%;overflow:hidden}
+html:not(.js) .stage,html:not(.js) .project{display:none}
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--blue);color:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:not(.ready)>*{opacity:0}
+.stage.pointing{cursor:pointer}
+.stage.dragging{cursor:grabbing}
+.space{position:absolute;inset:0;transform-origin:0 0}
+.world{position:absolute;inset:0;width:100%;height:100%}
+
+/* Constellations: fat white stars, joined where two projects really are connected */
+.link{fill:none;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke;opacity:calc(.2 + .38*var(--fade,1));pointer-events:none}
+.focusing .link{opacity:.16}
+.link.cross{opacity:0}
+.focusing .link.live{opacity:1;stroke:var(--lime);stroke-width:2.6px}
+/* A link to another constellation is a lighter, dashed line: related, but not a neighbour */
+.focusing .link.cross.live{opacity:.8;stroke-width:1.5px;stroke-dasharray:3 7;stroke-linecap:round}
+.zone{cursor:pointer;outline:none}
+.tag{transform:scale(var(--u));opacity:var(--fade,1)}
+.tag text{transform:translateY(calc(-1*var(--off) - 14px));font:400 14px var(--mono);letter-spacing:.16em;fill:#fff;paint-order:stroke;stroke:var(--blue);stroke-width:7px;stroke-linejoin:round;transition:fill-opacity .15s,stroke-opacity .15s}
+.zone.under{pointer-events:none}
+.zone.under text{fill-opacity:0;stroke-opacity:0}
+/* (the outline in the page's own blue keeps a passing line from running through a title's letters) */
+@media(min-width:1500px){.tag text{font-size:17px}}
+.zone:hover text,.zone:focus-visible text{fill:var(--lime)}
+.node{outline:none}
+.mark{transform:scale(calc(var(--k)*var(--pop,1)*var(--near,1)))}
+.lead .mark{transform:scale(calc(var(--k)*1.55*var(--pop,1)*var(--near,1)))}
+.dot{fill:#fff}
+.ring{fill:none;stroke:var(--lime);stroke-width:.3;visibility:hidden}
+.hot .dot,.kin .dot,.at .dot{fill:var(--lime)}
+.hot .dot{transform:scale(1.25)}
+.hot .ring,.at .ring,.node:focus-visible .ring{visibility:visible}
+.focusing .node:not(.hot,.kin,.at){opacity:.45}
+/* Pointing at a constellation's title: the rest of the map steps back */
+.zoning .node:not(.in){opacity:.3}
+.zoning .link:not(.cross){opacity:.1}
+.zoning .link.in:not(.cross){opacity:.95}
+.zoning .zone:not(.on) text{opacity:.4}
+.zone.on text{fill:var(--lime)}
+.label{transform:scale(var(--u));opacity:var(--fade,1);pointer-events:none}
+.name{font:600 13px var(--text);fill:#fff;paint-order:stroke;stroke:var(--blue);stroke-width:4px;stroke-linejoin:round;visibility:hidden;transform:translateX(var(--off))}
+.lead .name{transform:translateX(var(--offl))}
+.named .name{visibility:visible}
+.flip .name{text-anchor:end;transform:translateX(calc(-1*var(--off)))}
+.lead.flip .name{transform:translateX(calc(-1*var(--offl)))}
+.up .name,.down .name{text-anchor:middle}
+.up .name{transform:translateY(calc(-1*var(--off) - 9px))}
+.down .name{transform:translateY(calc(var(--off) + 9px))}
+.lead.up .name{transform:translateY(calc(-1*var(--offl) - 9px))}
+.lead.down .name{transform:translateY(calc(var(--offl) + 9px))}
+/* A ringed star's name starts outside the ring, however far the star has swollen */
+.hot,.at,.node:focus-visible{--off:calc(var(--ring)*var(--near,1) + 6px);--offl:calc(var(--ring)*1.55*var(--near,1) + 6px)}
+.hot .name,.kin .name,.at .name{fill:var(--lime)}
+
+/* Closer in, every star opens into a tile of its project's colour: a small copy of the page's first screen */
+.tiles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tile{position:absolute;left:0;top:0;display:flex;flex-direction:column;width:var(--tw);height:var(--th);padding:13px 15px 14px;border-radius:14px;background:var(--c);color:var(--ink);will-change:transform,opacity}
+.tile small{font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tile b{margin-top:auto;font:400 40px/.92 var(--display);white-space:nowrap;text-transform:uppercase}
+.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font:500 13px/1.25 var(--text)}
+.tile.hot,.tile.at{outline:3px solid var(--ink);outline-offset:-3px}
+/* When the map has gone to a project by itself, the tile says what to do next */
+.tile.cue::after{content:attr(data-cue);position:absolute;right:14px;top:0;translate:0 -50%;padding:6px 10px 7px;border-radius:999px;background:var(--ink);color:var(--c);font:500 11px/1 var(--mono);letter-spacing:.04em;white-space:nowrap;animation:cue .3s .12s both cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cue{from{opacity:0;scale:.7}}
+
+/* Opening words beside the map; pointing at a star swaps them for that project's introduction */
+.intro{position:absolute;z-index:3;left:var(--pad);right:var(--pad);top:5.2rem;pointer-events:none;transition:opacity .2s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+.gone .intro{opacity:0;transform:translateY(-24px)}
+.beside .intro{left:auto;top:var(--top,21vh);width:clamp(300px,24vw,500px)}
+.beside.gone .intro{transform:translateX(56px)}
+.intro-home{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem 2rem}
+.beside .intro-home{display:block}
+.intro-title{font:400 clamp(2.5rem,6vw,3.8rem)/.84 var(--display);text-transform:uppercase}
+.beside .intro-title{font-size:clamp(3.4rem,5.9vw,7.4rem)}
+/* Two lines beside the map, one line above it */
+.intro-title span{display:inline-block}
+.beside .intro-title span{display:block;width:fit-content}
+.intro-title sup{margin-left:.4rem;font:400 1rem var(--mono);vertical-align:top;color:var(--lime)}
+.intro-sub{max-width:30ch;margin-bottom:.3rem;font:500 1rem/1.45 var(--text)}
+.beside .intro-sub{margin:1.3rem 0 0;font-size:1.14rem}
+/* While the map opens, the calendar runs where the sentence will be */
+.intro-sub{position:relative}
+.intro-sub .say{display:block}
+.intro-sub .when{position:absolute;left:0;top:.1em;font-size:1em;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;opacity:0}
+/* Beside the map the way in sits under the words it belongs to; the bar at the bottom appears once you move */
+.dock[hidden]{display:none}
+/* Beside the map the bar is there whenever the opening words are not: it rises as they leave and sinks as they return */
+.beside .dock{transition:opacity .2s ease,translate .3s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.beside .dock[hidden]{display:flex;visibility:hidden;opacity:0;translate:0 22px;pointer-events:none;transition:opacity .2s ease,translate .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
+.peek-meta{display:flex;align-items:center;gap:.6rem;font:400 .86rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.peek-meta i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.peek h2{margin:1rem 0 .8rem;font:400 clamp(2.6rem,4.3vw,5.2rem)/.88 var(--display);overflow-wrap:anywhere}
+.peek-desc{max-width:32ch;font:500 1.14rem/1.45 var(--text)}
+.peek-flow{margin:1.4rem 0 0;padding:0;list-style:none;counter-reset:step;border-top:1px solid rgb(255 255 255 / .4)}
+.peek-flow li{counter-increment:step;display:flex;align-items:baseline;gap:.75rem;padding:.42rem 0;border-bottom:1px solid rgb(255 255 255 / .22);white-space:nowrap;overflow:hidden}
+.peek-flow li::before{content:counter(step,decimal-leading-zero);font:400 .8rem var(--mono);color:var(--lime)}
+.peek-flow b{font-weight:600}
+.peek-flow span{overflow:hidden;text-overflow:ellipsis;font:400 .82rem var(--mono);color:#dfe5ff}
+.peek-go{margin-top:1.1rem;font:400 .82rem var(--mono);color:#dfe5ff}
+
+/* One control: start the tour, step along it, or pull back to the whole map */
+.dock{position:absolute;z-index:4;left:50%;bottom:1.4rem;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:#29292d;transform:translateX(-50%);cursor:default}
+.dock button{height:44px;border:0;border-radius:999px;background:none;color:#fff;font:600 .95rem/1 var(--text);white-space:nowrap}
+.dock button:hover{background:rgb(255 255 255 / .16)}
+.dock .whole{padding:0 1.1rem}
+.dock .prev,.dock .next{width:44px;font-size:1.1rem}
+.dock .where{display:flex;align-items:center;gap:.6rem;max-width:min(70vw,26rem);padding:0 1.3rem;background:var(--lime);color:var(--ink);overflow:hidden}
+.dock .where:hover{background:#fff}
+.dock .where small{font:400 .8rem var(--mono);opacity:.7}
+.dock .where i{font-style:normal}
+.dock .where b{min-width:0;overflow:hidden;font-weight:inherit;text-overflow:ellipsis}
+
+/* ---------- Inside a project: the tile keeps growing until it is the page ---------- */
+.nav{transition:opacity .22s,translate .32s var(--ease)}
+body.inside .nav{opacity:0;translate:-50% -24px;pointer-events:none}
+.project{position:fixed;inset:0;z-index:60;overflow:hidden;background:var(--field);transition:background-color .15s}
+.project-inner{position:absolute;inset:0;display:flex;flex-direction:column;transform-origin:0 0;will-change:transform,opacity}
+/* Further down, each part rises into place as you reach it, and the diagram builds node by node */
+.project .rise{opacity:0;translate:0 28px;transition:opacity .26s ease-out,translate .44s cubic-bezier(.2,.8,.2,1)}
+.project .rise.seen{opacity:1;translate:none}
+.project .rise .pipe-node{opacity:0;scale:.88;transform-box:fill-box;transform-origin:center;transition:opacity .16s ease-out,scale .32s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(120ms + var(--n,0)*70ms)}
+.project .rise.seen .pipe-node{opacity:1;scale:1}
+.project .rise :is(.pipe-wire,.pipe-packet){opacity:0;transition:opacity .3s ease-out .5s}
+.project .rise.seen .pipe-wire{opacity:.55}
+.project .rise.seen .pipe-packet{opacity:1}
+.project .ghost{z-index:2;background:none;transform-origin:0 0;opacity:0;pointer-events:none}
+.project .ghost:not(.lone) b{visibility:hidden}
+.carried{position:absolute;z-index:2;left:0;top:0;font:400 100px/.86 var(--display);white-space:nowrap;text-transform:uppercase;color:var(--ink);transform-origin:0 0;opacity:0;pointer-events:none;will-change:transform,opacity}
+.project-bar{display:flex;align-items:center;gap:1rem;padding:.8rem var(--pad);background:var(--field);color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:.5rem;height:44px;padding:0 1.15rem 0 .95rem;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 .92rem var(--text);white-space:nowrap}
+.back:hover{background:#fff;color:var(--ink)}
+.back svg{width:1.05em;height:1.05em}
+.crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.project-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--paper)}
+.neighbours{width:min(90%,900px);margin:64px auto 0}
+.neighbours h3{padding-bottom:1rem;border-bottom:2px solid var(--ink);font:400 clamp(28px,3vw,50px)/.92 var(--display);text-transform:uppercase}
+.neighbours sup{margin-left:.4rem;font:400 .9rem var(--mono);vertical-align:top;color:var(--blue)}
+.neighbours button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;width:100%;padding:1.1rem .6rem 1.1rem 1.1rem;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.neighbours button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.neighbours button:hover{background:#fff}
+.neighbours small,.neighbours strong,.neighbours span{grid-column:1}
+.neighbours small{color:#4a4c55}
+.neighbours strong{margin:.35rem 0 .3rem;font:400 1.9rem/1 var(--display);text-transform:uppercase}
+.neighbours span{color:#33353d;line-height:1.45}
+.neighbours i{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:1.3rem}
+.project .case-diagram .pipe{max-width:1180px;margin-inline:auto}
+.project .direct{margin-bottom:5rem;font:600 1rem var(--text);text-decoration:none}
+.project .direct:hover{color:var(--blue)}
+
+/* ---------- The list: a sheet you open on purpose ---------- */
+.js .listing{position:fixed;inset:0;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);transform:translateY(100%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}
+.js .listing.open{transform:none;visibility:visible;transition:transform .34s var(--ease)}
+
+/* ---------- Featured: the portfolio's Projects page tiles ---------- */
+.collection{background:var(--paper);color:var(--ink)}
+#showcase{padding:7rem var(--pad) 0}
+.pj-head h2{font:400 clamp(4rem,15vw,14rem)/.8 var(--display);text-transform:uppercase}
+.pj-head sup{margin-left:.4rem;font:400 1rem var(--mono);vertical-align:top;color:var(--blue)}
+.pj-head p{margin-top:1.4rem;max-width:52ch;color:#33353d;font-size:clamp(1.15rem,1.2vw,1.35rem)}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:3rem}
+.feature{--field:var(--tile);position:relative;display:flex;flex-direction:column;gap:1.4rem;min-height:34rem;padding:1.6rem;border-radius:20px;background:var(--tile);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.feature:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgb(13 13 18 / .18)}
+.feature small{padding-right:3.5rem}
+.feature h2{margin-top:.5rem;font:400 clamp(2rem,3.2vw,3.2rem)/.95 var(--display);text-transform:uppercase}
+.feature p{max-width:44ch;margin-top:.8rem;font-size:clamp(1.05rem,1.1vw,1.25rem);line-height:1.5}
+.feature-text{padding-right:3.5rem}
+.feature-diagram{flex:1;display:flex;align-items:center;margin-top:auto}
+.feature-diagram .pipe{width:100%}
+.feature-diagram .pipe svg{width:100%;height:auto;stroke:none;fill:initial}
+.feature-diagram figcaption{margin-top:1rem;font:400 .9rem/1.5 var(--mono)}
+.steps{display:none}
+@media(max-width:640px){.feature-diagram{flex-direction:column;align-items:stretch}.feature-diagram svg{display:none!important}.feature-diagram .pipe{order:2}.steps{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}.steps li{display:grid;padding:.7rem .9rem;border:2px solid var(--ink);border-radius:12px}.steps b{font:700 1rem var(--mono)}.steps span{font-size:.95rem}.feature-diagram figcaption{margin-top:1rem}}
+.feature.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:2rem;align-items:center;min-height:26rem}
+.feature.wide .feature-diagram{margin:0}
+.arrow{position:absolute;top:1.1rem;right:1.1rem;display:grid;place-items:center;width:42px;height:42px;border:1.5px solid var(--ink);border-radius:999px;font:600 1.1rem var(--text);transition:background-color .25s,color .25s}
+.feature:hover .arrow{background:var(--ink);color:#fff}
+
+/* ---------- All projects: the portfolio's index rows ---------- */
+#projects{padding:5rem var(--pad) var(--sec)}
+#projects>h2{padding-top:2rem;font:400 clamp(2.4rem,5vw,4.4rem)/.9 var(--display);text-transform:uppercase}
+#projects>h2 sup{margin-left:.35rem;font:400 .9rem var(--mono);vertical-align:top;color:var(--blue)}
+.searchbar{display:flex;align-items:center;gap:.6rem;margin-top:1.6rem}
+.searchbar label{flex:1;display:flex;align-items:center;gap:.7rem;height:52px;padding:0 1.2rem;border:1.5px solid var(--ink);border-radius:999px;background:#fff;transition:box-shadow .3s var(--ease),border-color .3s var(--ease)}
+.searchbar label:focus-within{box-shadow:0 0 0 4px rgb(45 75 255 / .18);border-color:var(--blue)}
+.searchbar svg{width:18px;height:18px;flex:none}
+input{width:100%;min-width:0;border:0;outline:none!important;background:none;font:500 1rem var(--text)}
+input::placeholder{color:var(--muted)}
+input::-webkit-search-cancel-button{display:none}
+#exit{height:52px;padding:0 1.3rem;border:1.5px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:600 .9rem var(--text);white-space:nowrap;transition:background-color .25s,border-color .25s}
+#exit:hover{background:var(--blue);border-color:var(--blue)}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 1.6rem}
+.filters button{padding:.5rem .9rem;border:1.5px solid var(--ink);border-radius:999px;background:none;font:600 .85rem var(--text);transition:background-color .25s,color .25s}
+.filters button:hover{background:rgb(13 13 18 / .06)}
+.filters [aria-pressed=true],.filters [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+.results{border-top:2px solid var(--ink)}
+.row{position:relative;display:grid;grid-template-columns:3rem minmax(0,1.3fr) minmax(0,2fr) 7.5rem 1.5rem;gap:1.2rem;align-items:baseline;padding:1rem .6rem;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background-color .3s,padding .4s var(--ease)}
+.row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--field,var(--blue));transform:scaleY(0);transition:transform .35s var(--ease)}
+.row:hover{padding-left:1.4rem;background:#fff}
+.row:hover::before{transform:none}
+.row small{color:#4a4c55}
+.row strong{font-weight:600;font-size:1.08rem}
+.row span{color:#33353d;font-size:1rem}
+.row i{font-style:normal;text-align:right}
+.empty{padding:1.5rem 0}
+.empty button{border:0;background:none;padding:0;font:600 1rem var(--text);color:var(--blue);text-decoration:underline}
+
+/* ---------- Footer: the portfolio's ink footer and outlined wordmark ---------- */
+.foot{position:relative;padding:var(--sec) var(--pad) 0;background:var(--ink);color:#fff;overflow:hidden}
+.foot-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4rem;align-items:end}
+.foot-top h2{max-width:12ch;font:400 clamp(3rem,8vw,7.5rem)/.86 var(--display);text-transform:uppercase}
+.foot-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2.2rem}
+.foot .btn--solid{background:var(--blue);border-color:var(--blue);color:#fff}
+.foot .btn--solid:hover{background:#4a63ff;border-color:#4a63ff}
+.foot .btn:not(.btn--solid):hover{background:#fff;color:var(--ink)}
+.foot-sheet{margin:0;border-top:1px solid rgb(255 255 255 / .25)}
+.foot-sheet div{display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:baseline;padding:1.05rem 0;border-bottom:1px solid rgb(255 255 255 / .25)}
+.foot-sheet dt{opacity:.6}
+.foot-sheet dd{margin:0;font-size:1.05rem;min-width:0;overflow-wrap:anywhere}
+.foot-sheet a{color:#fff;text-decoration:none}
+.foot-sheet a:hover{color:var(--lime)}
+.foot-links{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+.foot-copy{margin-top:3rem;opacity:.6}
+.foot-mark{margin:2rem 0 -.08em -.02em;font:400 calc((100vw - 2 * var(--pad)) * .262)/.8 var(--display);text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgb(255 255 255 / .85);overflow:hidden}
+.foot-mark span{display:inline-block;transition:color .35s var(--ease),-webkit-text-stroke-color .35s}
+.foot-mark span:hover{color:var(--c);-webkit-text-stroke-color:var(--c)}
+
+/* ---------- Reader extras (the case study itself lives in case.css) ---------- */
+#text img{width:100%;border-radius:14px}
+#text button{display:block;text-align:left;padding-block:16px;border:0;border-top:1px solid currentColor;background:none}
+#text button.btn{display:inline-flex;padding:0 1.35rem;border:2px solid var(--ink);border-radius:999px;background:none}
+#text button.btn:hover{background:var(--ink);color:var(--field)}
+.project #text p{font:400 1.06rem/1.65 var(--text)}
+#text section{margin:38px 0}
+#text .lab{padding:18px;border-radius:14px;background:var(--ink);color:#fff}
+#text .buttons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#text .buttons button{display:inline-block;padding:7px 12px;border:1.5px solid rgb(255 255 255 / .5);border-radius:999px;font:600 .85rem var(--text)}
+#text .buttons button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#text .trace{margin-top:12px;font:.85rem/1.5 var(--mono);white-space:pre-line}
+#text .milestone{margin-block:10px}
+#text .flow{list-style:none;padding:0}
+#text .flow small{margin-right:12px;color:var(--blue)}
+#text a.anchor{text-decoration:none}
+/* On a wide window each part of the story hangs its heading on the page's left edge, under the project's name, and reads in the column beside it */
+@media(min-width:1100px){
+ .project #text section,.project .neighbours{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:2rem;align-items:start;width:auto;margin:0 var(--pad);padding:3.4rem 0;border-top:1px solid var(--line)}
+ .project #text :is(.case-hero,.case-body)+section{border-top:0}
+ .project .case-sec--diagram{grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:2rem;align-items:start;padding:3.4rem 0}
+ .project .case-sec--diagram h3{font-size:clamp(30px,2.3vw,44px);line-height:.95}
+ .project #text section h2,.project .neighbours h3{grid-column:1;grid-row:1/span 40;margin:0;padding:0 1.5rem 0 0;border:0;font-size:clamp(30px,2.3vw,44px);line-height:.95}
+ .project #text section>:not(h2),.project .neighbours>:not(h3){grid-column:2;max-width:50rem}
+ .project #text section>:nth-child(2){margin-top:0}
+ .project #text p{font-size:1.16rem;line-height:1.6}
+ .project a.direct{width:auto;margin:2.5rem var(--pad) 5rem calc(var(--pad) + (100% - 2*var(--pad) - 2rem)/3 + 2rem)}
+}
+#text a:not(.anchor):hover,#text>button:hover{color:var(--blue)}
+
+/* ---------- Tablets and phones ---------- */
+@media(max-width:900px){
+ .features{grid-template-columns:1fr}
+ .feature{min-height:0}
+ .feature-text{padding-right:3rem}
+ .foot-top{grid-template-columns:1fr;gap:2.5rem}
+ .row{grid-template-columns:2.4rem 1fr 1.2rem}
+ .row>span,.row>small:nth-of-type(2){display:none}
+}
+@media(max-width:640px){
+ .intro{top:4.9rem}
+ .intro-title{font-size:clamp(2.5rem,12.5vw,3.3rem)}
+ .intro-sub{font-size:.95rem}
+ .dock{bottom:.9rem;max-width:calc(100vw - 12px)}
+ .dock button{font-size:.9rem}
+ .dock .whole{padding:0 .8rem}
+ .dock .where{flex:0 1 auto;min-width:0;gap:.45rem;padding:0 1rem}
+ .dock .where small{display:none}
+ .tag text{font-size:12px;letter-spacing:.1em}
+ .name{font-size:12px}
+ .nav nav :is(a,button),.nav-mark{padding:.5rem .6rem}
+ .nav .nav-cta{padding:0 .8rem;font-size:.82rem}
+ .nav .nav-name{display:none}
+ .nav-mark{padding:.3rem .3rem .3rem .4rem}
+ .project-bar{gap:.6rem;padding:.6rem .75rem}
+ .back{height:40px;padding:0 .9rem 0 .75rem;font-size:.86rem}
+ .crumb{font-size:.72rem}
+ .project-scroll{scroll-padding-top:1.25rem}
+ .neighbours strong{font-size:1.6rem}
+ .searchbar label,#exit{height:48px}
+ #exit{padding:0 1rem}
+}
+@media(max-width:520px){.crumb span{display:none}}
+@media(max-width:380px){
+ .nav nav :is(a,button){padding:.5rem .45rem;font-size:.82rem}
+ .nav .nav-cta{padding:0 .6rem}
+ .nav .lookup{display:none}
+ .crumb{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.feature .pj-fact{max-width:none;margin-top:0;display:flex;align-items:baseline;gap:.5rem;padding-top:.9rem;border-top:2px solid var(--ink);font-size:1rem}
+.feature .pj-fact b{font:400 2rem/1 var(--display)}

@@ -52,7 +52,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation',
     'notes/svara-linux-dictation', 'notes/waldo-pdf-rag', ...work.map((w) => 'projects/' + w.slug)];
-  assert.deepEqual(urls.sort(), [...pages, 'resume.html'].map((path) => root + path).sort());
+  assert.deepEqual(urls.sort(), [...pages, 'resume.html', '2026'].map((path) => root + path).sort());
   const printable = readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8');
   assert.equal(read('resume.html').split('<body>')[1], printable.split('<body>')[1]);
   assert.ok(read('resume.html').includes(`rel="canonical" href="${root}resume.html"`));
