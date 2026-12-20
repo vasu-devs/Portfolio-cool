@@ -1,6 +1,8 @@
 /* Design system: brand blue + paper + ink; bright colours belong to projects only.
    Type: Tanker (display), General Sans (text), Commit Mono (technical labels).
    Spacing steps: 8 / 16 / 24 / 40 / 64 / 104 / 168. Radius: 14 (cards), 999 (buttons). */
+/* The wordmark is sized for Tanker. Ship the face with its CSS so a late font request cannot clip the name. */
+@font-face { font-family: 'Tanker'; src: url('../../public/2026/assets/Tanker-Regular.woff2?inline') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Commit'; src: url('/fonts/commit-mono-400.otf') format('opentype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Commit'; src: url('/fonts/commit-mono-700.otf') format('opentype'); font-weight: 700; font-display: swap; }
 :root {
