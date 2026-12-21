@@ -1,7 +1,7 @@
 import { Heatmap } from '../components/Heatmap';
 import { Mascot } from '../components/Mascot';
 import { Link } from 'react-router-dom';
-import { openSource, person, principles } from '../content';
+import { availability, openSource, person, principles } from '../content';
 import { examples } from '../data/work';
 import { ProjectLink } from '../components/ProjectLink';
 import { roleLink } from '../components/ProjectOverlay';
@@ -15,7 +15,7 @@ export function AboutPage() {
         <div>
           <h1>About {person.nickname}</h1>
           <p className="ab-lede">{person.intro}</p>
-          <p>{person.about}</p>
+          <p>I build <Link to="/expertise/voice-ai">voice agents</Link>, <Link to="/expertise/rag">document search</Link> and <Link to="/expertise/browser-automation">browser automation</Link>. {availability}</p>
           <p>I built {examples.map(({ product, label, project }, i) => (
             <span key={project.slug}>{i === 0 ? '' : i === examples.length - 1 ? ' and ' : ', '}<ProjectLink slug={project.slug}>{product}</ProjectLink> for {label}</span>
           ))}.</p>

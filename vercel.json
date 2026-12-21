@@ -147,8 +147,12 @@
       "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/>; rel=\"canonical\"" }]
     },
     {
-      "source": "/:page(about|projects).md",
+      "source": "/:page(about|projects|2026).md",
       "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/:page>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/2026/projects/:slug([a-z0-9-]+).md",
+      "headers": [{ "key": "Link", "value": "<https://www.siddhvasudev.com/2026/projects/:slug.html>; rel=\"canonical\"" }]
     },
     {
       "source": "/:section(notes|expertise|projects|lab)/:slug([a-z0-9-]+).md",

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { person } from '../content';
+import { topicForProject } from '../data/expertise';
 import { notes } from '../data/notes';
 import { GROUPS, linkLabel, type Work } from '../data/work';
 import { Icon } from './Icon';
@@ -10,11 +11,12 @@ import { Pipeline } from './Pipeline';
 
 /** A project's full write-up: Vasu's own title and description verbatim, what he did, and the stack. */
 export function ProjectBody({ w }: { w: Work }) {
+  const topic = topicForProject(w.slug);
   const group = GROUPS.find((g) => g.id === w.group)!;
   return (
     <>
       <header className="case-hero" style={{ ['--field' as string]: w.color }}>
-        <p className="mono case-back">{group.label} · {person.name}</p>
+        <p className="mono case-back">{topic ? <Link to={topic.path}>{topic.heading}</Link> : group.label} · <Link rel="author" to="/about">{person.name} ({person.nickname})</Link></p>
         <h1 className={`case-title${w.title.length > 34 ? ' is-long' : ''}`}>{w.title}</h1>
         <p className="case-line">{w.summary}</p>
         <p className="mono case-status">{w.role} · {w.status}</p>

@@ -2,7 +2,7 @@
 // It says exactly what the pages show, from the same data, so nothing here can drift from the site.
 import { GROUPS, work, shownWork, featuredWork, examples, searchSummary, linkLabel, type Work } from '../data/work.ts';
 import { diagrams } from '../data/diagrams.ts';
-import { topics, type Topic } from '../data/expertise.ts';
+import { topicForProject, topics, type Topic } from '../data/expertise.ts';
 import { notes, type Note } from '../data/notes.ts';
 import { gateExample } from '../lab/gateExample.ts';
 import { person, principles, openSource } from '../content.ts';
@@ -58,11 +58,12 @@ export function topicMd(topic: Topic, root: string) {
 
 /** One project's case study. `root` is the site's absolute URL, ending in '/'. */
 export function projectMd(w: Work, root: string) {
+  const topic = topicForProject(w.slug);
   const d = w.diagram ? diagrams[w.diagram] : undefined;
   const label = Object.fromEntries(d?.nodes.map((n) => [n.id, n.label]) ?? []);
   return [
     `# ${w.title}`,
-    `By [${person.name}](${root}about) · ${GROUPS.find((g) => g.id === w.group)!.label} · ${w.role} · ${w.status}`,
+    `By [${person.name} (${person.nickname})](${root}about) · ${topic ? `[${topic.heading}](${root}${topic.path.slice(1)})` : GROUPS.find((g) => g.id === w.group)!.label} · ${w.role} · ${w.status}`,
     w.summary,
     `Topics: ${w.domains.join(', ')}`,
     w.facts && list(w.facts.map((f) => `**${f.value}** ${f.label}`)),
@@ -92,6 +93,7 @@ const intro = (root: string) => [
   `# ${person.name} (${person.nickname}) · ${person.jobTitle} in India`,
   `> ${person.intro} ${person.about}`,
   list([`[${person.handle}](${root}) · [About ${person.nickname}](${root}about)`, `[Email](mailto:${person.email}) ${person.email}`, `Book a call: ${person.call}`,
+    `[2026 project journal](${root}2026) ([Markdown](${root}2026.md))`,
     `[Résumé](${root}resume.html) ([PDF](${root}resume.pdf))`, ...person.socials.map((s) => `${s.label}: ${s.url}`)]),
 ].join('\n\n');
 

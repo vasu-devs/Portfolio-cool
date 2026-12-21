@@ -49,7 +49,7 @@ export function Home() {
   return (
     <div className="home" ref={root}>
       <section className="h-hero">
-        <p className="mono h-meta"><img src={asset('favicon-64.png')} alt="" width={64} height={64} /><span className="h-who">{person.name} ({person.nickname}) · {person.jobTitle}</span> <span className="h-status h-pop" onKeyDown={blurOnEscape}>
+        <div className="mono h-meta"><img src={asset('favicon-64.png')} alt="" width={64} height={64} /><h1 className="h-who">{person.name} ({person.nickname}) · {person.jobTitle}</h1> <span className="h-status h-pop" onKeyDown={blurOnEscape}>
           {/* Hover, focus or tap: every way to reach me (the black-and-white site's "Let's talk" panel). */}
           <button type="button" className="h-pop-btn" aria-controls="h-contact"><i className="h-dot" />Open to work</button>
           <span className="h-card h-contact" id="h-contact" role="group" aria-label="Contact" data-swarm-skip>
@@ -57,11 +57,11 @@ export function Home() {
             <span className="h-contact-lead">Freelance builds and AI engineering roles.</span>
             {CONTACTS.map((c) => <Link key={c.url} to={c.url} {...c.ext} style={{ ['--c' as string]: c.color }}><i><Icon k={c.icon} /></i><span>{c.label}</span><em>{c.handle}</em></Link>)}
           </span>
-        </span></p>
-        <h1 className="h-stack" aria-label={person.handle}>
+        </span></div>
+        <div className="h-stack" role="img" aria-label={person.handle}>
           <span className="h-line">{'VASU'.split('').map((c, i) => <span key={i}>{c}</span>)}</span>
           <span className="h-line">{'DEVS'.split('').map((c, i) => <span key={i}>{c}</span>)}</span>
-        </h1>
+        </div>
         <dl className="h-facts">
           <div><dt className="mono">Now</dt><dd>AI Engineering Intern at withlayer.ai</dd></div>
           <div><dt className="mono">Contact</dt><dd className="h-icons">
@@ -88,7 +88,7 @@ export function Home() {
           )}
         </dl>
         <div className="h-side">
-          <p className="h-line-copy">I build AI agents and voice AI that <em>actually ship.</em></p>
+          <p className="h-line-copy">I build voice agents, document search and <em>browser automation.</em></p>
           <div className="h-cta">
             <a className="btn btn--solid" href={person.call} target="_blank" rel="noreferrer">Book a call</a>
             <Link className="btn" to="/projects">See the work</Link>

@@ -4,13 +4,14 @@
 
 const fullName = 'Vasudev Siddh';
 const nickname = 'Vasu';
+export const availability = "I'm an AI engineering intern at withlayer.ai and open to freelance projects and AI engineering roles.";
 export const person = {
   name: fullName,
   nickname,
   handle: 'VASU-DEVS',
   jobTitle: 'AI Engineer',
   intro: `I’m ${fullName}, an AI engineer based in India. I go by ${nickname}.`,
-  about: "I build voice agents, document search and browser automation. I'm an AI engineering intern at withlayer.ai and open to freelance projects and AI engineering roles.",
+  about: `I build voice agents, document search and browser automation. ${availability}`,
   specialties: ['Voice AI', 'AI agents', 'LLM evaluation', 'Retrieval-augmented generation (RAG)', 'Browser automation', 'Full-stack development'],
   email: 'siddhvasudev1402@gmail.com',
   call: 'https://cal.com/vasu-devs',

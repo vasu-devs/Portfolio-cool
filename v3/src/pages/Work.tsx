@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { featuredWork, GROUPS, shownWork, work, type Group } from '../data/work';
 import { diagrams } from '../data/diagrams';
 import { allWork } from '../lib/markdown';
@@ -16,7 +17,7 @@ export function WorkPage() {
     <section className="pj">
       <header className="pj-head">
         <h1>Projects<sup className="mono">{work.length}</sup></h1>
-        <p>Most of this is AI tooling and desktop software, built end to end by me. The ones with a source link are public.</p>
+        <p>Explore my work in <Link to="/expertise/voice-ai">voice AI</Link>, <Link to="/expertise/rag">document search (RAG)</Link> and <Link to="/expertise/browser-automation">browser automation</Link>, or browse the full <a href="/2026">2026 journal</a>.</p>
       </header>
 
       <div className="pj-tiles">

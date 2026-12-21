@@ -8,6 +8,7 @@ import { esc, mdToHtml } from './md-html.ts';
 import { aboutMd, allWork, gateMd, homeMd, llmsTxt, noteMd, projectListMd, projectMd, siteMd, topicListMd, topicMd } from '../src/lib/markdown.ts';
 import { gateExample } from '../src/lab/gateExample.ts';
 import { notes } from '../src/data/notes.ts';
+import { publishJournal } from './journal.ts';
 import { indexNowMarker } from './indexnow.ts';
 import { topics } from '../src/data/expertise.ts';
 import experience from '../src/data/experience.json' with { type: 'json' };
@@ -20,14 +21,14 @@ const IMAGE_ALT = 'Vasu-Devs: Vasudev Siddh, AI engineer. I build AI agents and 
 export function seo(): Plugin {
   let base = '/';
   let outDir = 'dist';
-  let resumeSource: string;
+  let publicDir: string;
   return {
     name: 'seo',
     apply: 'build',
     configResolved(c) {
       base = c.base;
       outDir = resolve(c.root, c.build.outDir);
-      resumeSource = resolve(c.root, '../public/resume.html');
+      publicDir = resolve(c.root, '../public');
     },
     closeBundle() {
       const root = origin + base;
@@ -35,6 +36,8 @@ export function seo(): Plugin {
       const image = readFileSync(join(outDir, 'og.png'));
       const cardUrl = `${root}og.png?v=${createHash('sha256').update(image).digest('hex').slice(0, 12)}`;
       const byline = `<meta name="author" content="${esc(person.name)}" />\n    <link rel="author" href="${root}about" />`;
+      const rss = `<link rel="alternate" type="application/rss+xml" title="Engineering notes by ${person.name}" href="${root}feed.xml" />`;
+      const journal = publishJournal(join(publicDir, '2026'), outDir, root, byline, rss);
       const articles = notes.map((note) => ({
         note, url: root + note.path.slice(1), markdown: noteMd(note, root),
       }));
@@ -60,7 +63,7 @@ export function seo(): Plugin {
           byline,
           '<meta name="robots" content="index,follow,max-image-preview:large" />',
           `<link rel="alternate" type="text/markdown" href="${markdown}" />`,
-          `<link rel="alternate" type="application/rss+xml" title="Engineering notes by ${person.name}" href="${root}feed.xml" />`,
+          rss,
           `<link rel="alternate" type="application/json" title="Portfolio and project index" href="${root}portfolio.json" />`,
           `<meta property="og:type" content="${type}" />`,
           `<meta property="og:site_name" content="${esc(person.handle)}" />`,
@@ -98,6 +101,7 @@ export function seo(): Plugin {
         experience: experience.map(({ title, company, display_date, summary }) => ({
           title, company, period: display_date, summary,
         })),
+        journal,
         feed: `${root}feed.xml`,
         demos: [{ name: gateExample.name, url: root + 'lab/gate', markdown: root + 'lab/gate.md',
           description: gateExample.intro, source: gateExample.source, project: root + 'projects/justhireme' }],
@@ -141,19 +145,19 @@ ${articles.map(({ note, url, markdown }) => `  <item>
 </channel>
 </rss>\n`);
       // Keep the printable résumé and its generator unchanged. Share the site's author graph on the web copy.
-      const resume = readFileSync(resumeSource, 'utf8');
+      const resume = readFileSync(join(publicDir, 'resume.html'), 'utf8');
       if (!resume.includes('</head>') || resume.includes('application/ld+json')) throw new Error('Check résumé metadata before publishing.');
       writeFileSync(join(outDir, 'resume.html'), resume.replace('</head>', () =>
         `${byline}\n    <script type="application/ld+json">${resumeLd(root)}</script>\n</head>`));
       urls.add(`${root}resume.html`);
-      urls.add(`${root}2026`);
+      urls.add(journal.url);
       // Verification only. Notify search engines after the live URLs have been checked.
       if (base === '/' && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_ID) {
         const marker = indexNowMarker(process.env.VERCEL_PROJECT_ID, new URL(root).hostname);
         writeFileSync(join(outDir, marker + '.txt'), marker);
       }
       writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
-      console.log(`seo: ${urls.size} sitemap URLs, ${pages.length} Markdown pages and ${allWork.length} projects under ${root}`);
+      console.log(`seo: ${urls.size} sitemap URLs, ${pages.length + 1} Markdown pages and ${allWork.length} projects under ${root}`);
     },
   };
 }

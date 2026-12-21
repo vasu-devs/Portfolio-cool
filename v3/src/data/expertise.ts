@@ -56,4 +56,5 @@ export const topics = Object.entries(expertise).map(([path, topic]) => ({
   ...topic, path: path as keyof typeof expertise,
 }));
 export type Topic = (typeof topics)[number];
+export const topicForProject = (slug: string) => topics.find((topic) => topic.cases.some(({ project }) => project.slug === slug));
 export const topicFor = (path: string) => topics.find((topic) => topic.path === path);

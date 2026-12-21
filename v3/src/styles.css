@@ -54,6 +54,7 @@ h1, h2, h3, p { margin: 0; }
 .h-dot { display: inline-block; width: 8px; height: 8px; margin-right: 0.5rem; border-radius: 50%; background: #c6ff2e; box-shadow: 0 0 0 4px rgb(198 255 46 / 0.25); vertical-align: 1px; }
 /* Desktop: a two-line block (name, then status) beside the avatar, top left. */
 .h-meta { grid-column: 1; justify-self: start; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.2rem 0.9rem; font-size: clamp(0.95rem, 1vw, 1.15rem); }
+.h-who { font: inherit; }
 .h-meta img { grid-row: span 2; width: 44px; height: auto; }
 .h-status { white-space: nowrap; } /* the dot never wraps away from its label */
 .h-stack { grid-row: 2 / 4; align-self: end; display: flex; flex-direction: column; margin: 0 0 calc(var(--hero-gap) - 0.025em) -0.03em; font: 400 min(43vh, 29vw, calc((100vw - 2 * var(--pad) - 28rem) * 0.55), calc((100dvh - 9rem - var(--hero-gap)) / 1.75))/0.8 var(--display); text-transform: uppercase; }

@@ -56,7 +56,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const printable = readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8');
   assert.equal(read('resume.html').split('<body>')[1], printable.split('<body>')[1]);
   assert.ok(read('resume.html').includes(`rel="canonical" href="${root}resume.html"`));
-  for (const path of [...pages, 'resume.html']) {
+  for (const path of [...pages, 'resume.html', '2026']) {
     const html = read(path === 'resume.html' ? path : join(path, 'index.html'));
     assert.ok(html.includes(`rel="author" href="${root}about"`), path);
     const graph = JSON.parse(html.match(/application\/ld\+json">(.+)<\/script>/)![1])['@graph'];
@@ -167,6 +167,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     for (const { project, name, detail } of topic.cases) {
       const url = root + 'projects/' + project.slug;
       assert.ok(entry.projects.includes(url));
+      assert.ok(read('projects/' + project.slug + '/index.html').includes(`href="${root + path}"`));
       assert.deepEqual(entry.cases.find((item: { url: string }) => item.url === url), { name, detail, url });
       assert.ok(html.includes(`href="${url}"`));
       assert.ok(html.includes(`"@id":"${url}#project"`));
@@ -179,6 +180,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   assert.equal(work.find(w => w.id === 42)?.status, 'complete');
   assert.equal(work.find(w => w.id === 33)?.link, root + 'bleach/');
   for (const w of work) {
+    assert.ok(read('projects/' + w.slug + '.md').includes(`By [Vasudev Siddh (Vasu)](${root}about)`));
     const description = read('projects/' + w.slug + '/index.html').match(/<meta name="description" content="([^"]+)"/)?.[1];
     assert.ok(description && !/…|\.\.\./.test(description), w.slug);
     const url = root + 'projects/' + w.slug;
@@ -186,5 +188,60 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     assert.ok(read('llms.txt').includes(`(${url}.md)`));
     assert.ok(read('llms-full.txt').includes(`Case study: ${url}`));
     assert.ok(feed.projects.some((p: Record<string, string>) => p.url === url && p.markdown === url + '.md' && p.status === w.status));
+  }
+});
+
+test('the map and each journal entry link to the author and a matching Markdown document', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'portfolio-journal-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  buildPages(out);
+  const read = (path: string) => readFileSync(join(out, path), 'utf8');
+  const root = 'https://www.siddhvasudev.com/';
+  const url = root + '2026';
+  const source = new URL('../../public/2026/', import.meta.url);
+  const entries = JSON.parse(readFileSync(new URL('projects.json', source), 'utf8'));
+  const { journal } = JSON.parse(read('portfolio.json'));
+  assert.equal(journal.entryCount, entries.length);
+  assert.equal(journal.url, url);
+  assert.equal(journal.markdown, url + '.md');
+  for (const file of ['llms.txt', 'llms-full.txt', 'index.md', 'about.md']) {
+    assert.ok(read(file).includes(`(${journal.markdown})`), file);
+  }
+  const inspect = (file: string, page: string, md: string) => {
+    const html = read('2026/' + file);
+    const head = html.split('</head>')[0];
+    for (const tag of ['<title>', 'name="description"', 'rel="canonical"', 'type="text/markdown"', 'type="application/ld+json"']) {
+      assert.equal(head.split(tag).length, 2, file + ' ' + tag);
+    }
+    assert.ok(head.includes(`rel="canonical" href="${page}"`));
+    assert.ok(head.includes(`type="text/markdown" href="${md}"`));
+    assert.ok(head.includes(`rel="author" href="${root}about"`));
+    assert.ok(head.includes(`href="${root}feed.xml"`));
+    assert.ok(head.includes('2026/assets/map.png?v='));
+    assert.ok(html.includes('href="/about" rel="author"'));
+    const graph = JSON.parse(head.match(/application\/ld\+json">(.+)<\/script>/)![1])['@graph'];
+    const node = graph.find((n: Record<string, string>) => n['@id'] === page + '#page');
+    assert.equal(node.author['@id'], root + '#person');
+    return node;
+  };
+  const map = inspect('index.html', url, journal.markdown);
+  assert.equal(map['@type'], 'CollectionPage');
+  assert.equal(map.mainEntity.numberOfItems, entries.length);
+  const stories = JSON.parse(read('2026/index.html').match(/id="data">([\s\S]*?)<\/script>/)![1]);
+  assert.equal(stories.length, entries.length);
+  for (const story of stories) assert.ok(story.content.includes('href="/about" rel="author"'));
+  const md = read('2026.md');
+  assert.match(md, /^# Built in 2026/);
+  assert.ok(md.includes('Vasudev Siddh (Vasu)') && md.includes('AI Engineer'));
+  assert.deepEqual(map.mainEntity.itemListElement.map((item: { url: string }) => item.url),
+    entries.map((entry: { html: string }) => url + '/' + entry.html));
+  for (const entry of entries) {
+    const page = url + '/' + entry.html;
+    const alt = url + '/' + entry.markdown;
+    const node = inspect(entry.html, page, alt);
+    assert.equal(node.isPartOf['@id'], url + '#page');
+    assert.ok(md.includes(`(${page})`) && md.includes(`(${alt})`) && md.includes(entry.status));
+    assert.ok(read('2026/' + entry.markdown).includes(`(${root}about)`));
+    assert.equal(entry.content.trim(), readFileSync(new URL(entry.markdown, source), 'utf8').trim());
   }
 });

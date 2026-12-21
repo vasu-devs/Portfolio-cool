@@ -32,7 +32,7 @@ export const mainPages = {
 export type Page = keyof typeof mainPages | Work;
 
 // Every document points to the same person, including the standalone HTML résumé.
-function structuredData(root: string, pages: object[]) {
+export function structuredData(root: string, pages: object[]) {
   const author = { '@id': `${root}#person` };
   const graph = [
     {
