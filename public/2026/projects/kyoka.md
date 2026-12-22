@@ -1,31 +1,28 @@
 # Kyoka
 
-Turn public information into a meeting brief and rehearse the conversation
+Rehearse a meeting with a chatbot playing a persona inferred from public searches
 
 AI · Public source · 2026
 
 ## What it is
 
-Kyoka takes a person's name and a note about a meeting you have coming up, searches the public web for that person, and has language models write a personality profile and a brief for the meeting. It then lets you rehearse the conversation against a chatbot playing that person.
-
-The README aims it at recruiters, investors and founders. Every score and label in a profile is a language model's estimate from at most twelve search results; the repository holds no validation of them.
+Kyoka turns a name and a meeting note into a brief you can rehearse with a chatbot. Gemini plays the person described by a model’s estimate of their personality, using the meeting note as context.
 
 ## What it does
 
-- **Web research.** Three Tavily searches for the name alongside LinkedIn, GitHub and Twitter, three results each. If the meeting note mentions a technical role and no GitHub page turned up, a fourth search looks for a personal site.
-- **Personality profile.** A model returns a summary, four DISC scores from 0 to 100, an archetype label, a list of triggers, do and don't lists, and any social links it found.
-- **Battle card.** A second model call writes a short brief for the meeting: the overall approach, three dos, three don'ts and a suggested opening line.
-- **Live progress.** While the searches and model calls run, the page shows status lines streamed from the server.
-- **Results page.** A radar chart of the four DISC scores, the triggers, the brief, the links and sources used, and the model's own reasoning.
-- **Rehearsal chat.** A chat panel where Gemini answers in the persona the profile describes, with your meeting note as context.
+- **Search the web.** Tavily looks for LinkedIn, GitHub and Twitter results. If the note mentions a technical role and GitHub turns up empty, a fourth search looks for a personal site.
+- **Sketch a profile.** A model suggests an archetype, triggers, social links and four DISC scores from 0 to 100.
+- **Prepare an opening.** A second call suggests an approach, three things to do, three to avoid and an opening line.
+- **Follow progress.** The server streams status updates during searches and model calls.
+- **Review the evidence.** Compare a radar chart of the scores with the sources, links, model reasoning and meeting brief.
 
 ## Run it
 
-You need Python 3.10 or newer, Node.js 20.19 or newer, and API keys for Tavily and Google Gemini.
+Use Python 3.10 or newer, Node.js 20.19 or newer and keys for Tavily and Google Gemini.
 
-1. Create a `.env` file in the repository root with `TAVILY_API_KEY` and `GOOGLE_API_KEY`. `DEEPSEEK_API_KEY` is optional: without it the profile step falls back to Gemini.
-2. Run `python run.py`. It installs the Python requirements, runs `npm install` in `frontend` if that has not been done, and starts the API on port 8000 and the page on port 5173.
-3. Open http://localhost:5173, enter a name and the meeting context, and start the analysis.
+1. After cloning, set `TAVILY_API_KEY` and `GOOGLE_API_KEY` in the root `.env`. Without `DEEPSEEK_API_KEY`, Gemini handles profiling.
+2. Run `python run.py` to install Python requirements and missing frontend dependencies and start the API on port 8000.
+3. Open http://localhost:5173, enter the name and context and start the analysis.
 
 Start it
 
@@ -37,14 +34,13 @@ python run.py
 
 ## Under the hood
 
-A FastAPI back end runs three steps in order and a React page shows the result. The three steps are plain Python classes that each make their own API calls.
+FastAPI runs three Python classes in sequence. A React page and a Streamlit page in `app.py` use the same classes.
 
-- Researcher: `backend/agents/researcher.py`: Tavily advanced search with raw page content, each source cut to 10,000 characters
-- Profiler: `backend/agents/profiler.py`: DeepSeek `deepseek-chat` through the OpenAI SDK at temperature 0, falling back to Gemini `gemini-flash-latest`; the JSON is pulled out of the reply by brace counting
-- Strategist: `backend/agents/strategist.py`: Gemini, with up to three attempts
-- API: `backend/main.py`: `GET /analyze/stream` over server-sent events, `POST /analyze` and `POST /chat`
-- Front end: React 19, Vite, Tailwind CSS 4, Framer Motion and Recharts; Vite proxies `/api` to port 8000
-- Second front end: `app.py`, a Streamlit page over the same three classes
+- Research: `backend/agents/researcher.py` requests raw Tavily content and limits each source to 10,000 characters.
+- Profile: `backend/agents/profiler.py` uses `deepseek-chat` through the OpenAI SDK at temperature 0 with `gemini-flash-latest` as fallback. Brace counting extracts JSON.
+- Strategy: `backend/agents/strategist.py` gives Gemini up to three attempts.
+- API: `backend/main.py` offers `GET /analyze/stream` over server-sent events, `POST /analyze` and `POST /chat`.
+- Interface: React 19, Vite, Tailwind CSS 4, Framer Motion and Recharts. Vite proxies `/api` to port 8000.
 
 Tools and techniques · Python, LangChain, AI Agent Development, React, FastAPI, Tavily
 
@@ -56,9 +52,9 @@ Tools and techniques · Python, LangChain, AI Agent Development, React, FastAPI,
 
 ## Where it stands
 
-15 commits between 3 and 5 January 2026. No releases and no licence file.
+15 commits from 3 to 5 January 2026. No releases or licence file. Voice mode, a LinkedIn extension and CRM sync remain unbuilt.
 
-A profile rests on at most four searches of three results each. When the searches return almost nothing, it is inferred from the meeting context alone, so it describes a typical person in that role and not the individual. The README's roadmap (a voice mode, a LinkedIn extension, CRM sync) is not built.
+No scores or labels have been validated. At most four searches return three results each. With almost no evidence the model infers a typical person in the role from the meeting note alone. That tells you little about the individual.
 
 ## Source
 

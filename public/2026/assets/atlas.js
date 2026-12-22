@@ -766,10 +766,10 @@ $('.neighbours').onclick=e=>{const b=e.target.closest('[data-to]');if(b)enter(+b
 let filter='';
 function search(){
  const terms=input.value.toLowerCase().trim().split(/\s+/);let found=0;
- $$('.row').forEach((row,i)=>{row.hidden=!!(filter&&data[i].field!==filter)||!terms.every(t=>row.textContent.toLowerCase().includes(t));if(!row.hidden)found++});
+ $$('.row').forEach((row,i)=>{row.hidden=!!(filter==='try'?!data[i].open:filter&&data[i].field!==filter)||!terms.every(t=>row.textContent.toLowerCase().includes(t));if(!row.hidden)found++});
  $('.empty').hidden=!!found;$$('.filters button').forEach(b=>b.setAttribute('aria-pressed',b.value===filter));
 }
-$('.filters').innerHTML='<button value="">All</button>'+groups.map(g=>'<button value="'+g.name+'">'+g.name+'</button>').join('');
+$('.filters').innerHTML='<button value="">All</button><button value="try">Try now <sup>'+data.filter(p=>p.open).length+'</sup></button>'+groups.map(g=>'<button value="'+g.name+'">'+g.name+'</button>').join('');
 $$('.filters button').forEach(b=>b.onclick=()=>{filter=b.value;search()});
 input.oninput=search;input.onkeydown=e=>{if(e.key==='Enter')$('.row:not([hidden])')?.click()};
 $('.empty button').onclick=()=>{filter='';input.value='';search();input.focus()};

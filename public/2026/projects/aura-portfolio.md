@@ -1,16 +1,16 @@
 # Aura Portfolio
 
-A repository containing only a title
+Two commits and a project title written twice
 
 Creative · Workspace only · 2026
 
 ## What it is
 
-Aura-Portfolio is a repository with no code in it. It holds one file, a README that contains nothing but the project's name.
+Aura-Portfolio consists of the same heading twice. Both commits share the title “first commit”.
 
 ## Where it stands
 
-It has two commits, both titled “first commit” and both made on 12 January 2026. There are no releases, no licence and nothing to run.
+Both date to 12 January 2026. There’s no code, release or licence.
 
 ## Source
 

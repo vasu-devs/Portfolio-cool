@@ -1,52 +1,46 @@
 # Bengaluru events
 
-Follow Bengaluru events across Luma and individual host calendars
+Catch Bengaluru events on host calendars before Luma’s city page features them
 
 Tools · Local work · 2026
 
 ## What it is
 
-Bengaluru events is one Python script that keeps a list of upcoming events in Bengaluru from Luma. It reads Luma's city feed and the calendar of every host it has seen there, writes a single Markdown table, and sends a desktop notification for each event it has not seen before.
-
-It is for someone who wants one list of what is coming up in the city and a prompt when something new is added.
+Bengaluru events can spot a Luma event on an organiser’s calendar before the city page features it. The Python script remembers every non-personal calendar it finds in the city feed and checks it on every run, starting with the first.
 
 ## What it does
 
-- **Reads the city feed and the hosts behind it.** Each organiser calendar that appears in the city feed, personal ones aside, is remembered and read directly on that run and every later one, because a host's calendar lists an event before the city page features it. Events from those calendars are kept only when the name or address says Bengaluru or Bangalore.
-- **Writes one table.** Each run rewrites a Markdown file with the start time in IST, the event, the host, a notes column and the link, sorted by date.
-- **Shows how full an event is.** The notes column carries what Luma reports: how many are going, whether approval is needed, nearly full, sold out or waitlist.
-- **Stars the likely tech events.** An event gets a star when its name contains a word from a short list such as AI, agents, hack, build, founders, research or mixer.
-- **Hides by a deny list, not an allow list.** Only names matching a few words (dance, open mic, art walk, poker and similar) are dropped. Everything else stays, so an event with no obvious keyword in its name is not lost.
-- **Notifies on new events only.** An event seen for the first time is marked NEW and raises a desktop notification with its time, host and link. At most five are sent per run, then one summary for the rest.
-- **Fails where you can see it.** An empty city feed or any error raises an urgent notification. A single host calendar that fails is listed under the table and does not stop the others.
+- **Stay local.** Events from host calendars need Bengaluru or Bangalore in the name or address.
+- **Scan upcoming dates.** A Markdown table lists upcoming events in date order with start times in IST, hosts and links.
+- **Check availability.** Notes show attendance, approval requirements and whether places are nearly full, sold out or on a waitlist.
+- **Spot tech events.** Words such as AI, agents, hack, build, founders, research and mixer earn a star.
+- **Keep unfamiliar names.** Only a short list of matches such as dance, open mic, art walk and poker hides events. Unstarred events can still appear.
+- **Get alerts.** New entries carry a NEW mark. Up to five desktop notifications show time, host and link, with one summary for the rest.
+- **Catch failures.** A failed run or empty city feed triggers an urgent alert. A failed host appears below the table while other calendars continue.
 
 ## How it is used
 
-It needs Python 3 and nothing from pip. Notifications go through `notify-send`, so it expects a Linux desktop. On my machine a systemd user timer runs it every three hours.
+Use Python 3 on a Linux desktop with `notify-send`. No pip packages are needed.
 
 ```
-python3 events.py              # fetch, rewrite events.md, notify about new events
-python3 events.py --selftest   # check the filters and the time conversion without the network
+python3 events.py              # refresh and notify
+python3 events.py --selftest   # check filters offline
 ```
 
-Read `events.md` for the full table. The first run sends one notification with the number of events it is tracking.
+The first notification gives the total tracked. Open `events.md` for the full table.
 
 ## Under the hood
 
-About 160 lines using only the standard library.
+About 160 lines of standard-library Python rewrite `events.md` on each run.
 
-- Source: Luma's web API, which is unofficial and needs no key; pages of 50 are followed by cursor until the feed ends
-- State: `state.json` holds every event id with the date it was first seen, and the host calendars found so far
-- Output: `events.md`, rewritten on every run
-- Notifications: `notify-send`, normal urgency for new events and critical for a failed run
-- Schedule: a systemd user timer every three hours, set to catch up after a missed run
-- Self-test: assertions on the deny list, the star list, the UTC to IST conversion and the city match
+- Feed: Luma’s unofficial web API needs no key. A cursor fetches pages of 50 until the feed ends.
+- History: `state.json` pairs each event ID with its first sighting and keeps the host calendars.
+- Schedule: A systemd user timer runs every three hours and catches up after a missed run.
+- Self-test: Checks cover exclusions, stars, city matching and UTC to IST conversion.
 
 ## Where it stands
 
-A personal script for one city, dated December 2026. The city is fixed in the code, and it is not packaged or published.
-
-It depends on an endpoint Luma does not document, so a change on their side stops it; the script is written to stop with a notification when that happens. The star is a word match on the event's name and nothing more.
+Personal script from December 2026, unpublished and unpackaged. The city is hard-coded. Stars depend entirely on title keywords. A change to Luma’s undocumented endpoint could stop the script, which is designed to alert you on failure.
 
 ## Availability
 

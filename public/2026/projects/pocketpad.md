@@ -1,29 +1,28 @@
 # PocketPad
 
-Use a phone as a laptop trackpad
+Turn a phone into a laptop trackpad over Wi-Fi, a hotspot or Android USB
 
 Tools · GitHub release · 2026
 
 ## What it is
 
-PocketPad turns a phone into a trackpad for a Windows, macOS or Linux laptop. Nothing is installed on the phone: a small host program runs on the laptop, the phone opens a web page, and the gestures you know from a Windows touchpad work, using the settings the PC already has.
+PocketPad turns a phone browser into a trackpad for a Windows, macOS or Linux laptop. Scan a QR code and the phone picks up your Windows touchpad settings, right down to scroll direction. Only the laptop needs software installed.
 
 ## What it does
 
-- **One to four fingers.** Move, tap, double tap and drag with one finger; scroll and pinch to zoom with two; swipe with three or four for Task view, the app switcher and virtual desktops.
-- **Follows your PC.** On connect the host reads your Windows Precision Touchpad preferences (speed, scroll direction, taps, swipes) and the phone mirrors them.
-- **Three ways to connect.** Over Wi-Fi, over the laptop's own hotspot, or over a USB cable with an Android phone.
-- **A keyboard too.** A button in the dock lets you type on the PC from the phone.
-- **Smooth over patchy Wi-Fi.** The host spreads each touch sample evenly until the next one arrives, so bursts on the network do not become cursor stutter.
-- **Paired and checked.** The address carries a six-digit pairing key that changes on every start. A wrong key is refused before anything reaches the mouse, every message is size-limited and type-checked, and a dropped connection releases every held button.
-- **Yours to style.** Six themes, a free accent colour, four pad surfaces and three touch effects, all stored on the phone.
+- **Use familiar gestures.** Move, tap, double tap and drag with one finger. Scroll and pinch with two. Swipe with three or four for Task view, app switching and virtual desktops.
+- **Match Windows.** On connection the host reads Precision Touchpad preferences for speed, scrolling, taps and swipes.
+- **Type from the phone.** Open the keyboard from the dock to enter text on the laptop.
+- **Smooth uneven Wi-Fi.** The host spreads movement evenly between touch samples to smooth out bursts of network traffic.
+- **Pair each session.** A fresh six-digit key travels in the address. The host rejects incorrect keys, checks message size and type and releases held buttons on disconnect.
+- **Style the pad.** The phone stores your choice of six themes, four surfaces, three touch effects and an accent colour.
 
 ## Run it
 
-Download the single file for your system (Windows, macOS or Linux) from the latest release.
+Download the single host program for your operating system from the latest release.
 
-1. Run the host. It prints an address and a QR code.
-2. On the phone, on the same Wi-Fi, scan the QR code.
+1. Run the host to display the address and QR code.
+2. Connect the phone to the same Wi-Fi and scan the code.
 3. Tap once for full screen.
 
 Or install it with Python 3.10 or newer
@@ -33,17 +32,17 @@ pipx install git+https://github.com/vasu-devs/PocketPad
 pocketpad
 ```
 
-`pocketpad --hotspot` uses the laptop's own hotspot and `pocketpad --usb` uses a cable to an Android phone.
+Use `pocketpad --hotspot` for the laptop’s hotspot or `pocketpad --usb` for an Android cable connection.
 
 ## Under the hood
 
-The phone owns the look and the gestures and sends what they mean; the host only checks each message and injects the input. Motion travels as a 9-byte binary frame per touch sample.
+The phone interprets gestures. The host validates each message and sends the input to the operating system.
 
-- Phone app: a web page: gestures.js, settings.js, app.js
-- Channel: a WebSocket on an aiohttp server; JSON for events, 9-byte frames for motion
-- Smoother: a high-rate thread that spreads each sample and carries sub-pixel remainders
-- Injection: SendInput through ctypes on Windows: mouse, wheel, keys and Unicode text
-- Build: PyInstaller, one file per system
+- Phone: A web page with `gestures.js`, `settings.js` and `app.js`
+- Channel: An aiohttp WebSocket carries JSON events and 9-byte binary motion samples.
+- Motion: A high-rate thread spreads samples and carries sub-pixel remainders.
+- Windows: SendInput through ctypes handles mouse, wheel, keys and Unicode text.
+- Packaging: PyInstaller builds one executable per system.
 
 Tools and techniques · Python, aiohttp, WebSockets, JavaScript, Desktop Application, PyInstaller
 
@@ -53,7 +52,7 @@ Tools and techniques · Python, aiohttp, WebSockets, JavaScript, Desktop Applica
 - 2–8 ms: over the laptop's hotspot
 - <1 ms: over USB with an Android phone
 
-Typical figures given in the project's README, not a benchmark.
+The project gives these as typical latency estimates without a supporting benchmark.
 
 ## What changed
 
@@ -103,9 +102,9 @@ These are synthetic touches sent through the actual gesture code. No cursor was 
 
 ## Where it stands
 
-Two releases, v0.2.0 and v0.3.0, both on 26 September 2026. MIT licensed.
+Releases v0.2.0 and v0.3.0 both shipped on 26 September 2026 under the MIT licence.
 
-Traffic is plain HTTP on your own network, so anyone on it who has the key can move the mouse: do not run the host on public Wi-Fi. On Linux, X11 sessions get full control and Wayland reaches XWayland apps only. The Windows file is unsigned, so SmartScreen asks once.
+Traffic uses plain HTTP. Anyone on the network with the key can move the mouse. Avoid public Wi-Fi. Linux supports full control under X11. Wayland reaches only XWayland apps. The unsigned Windows executable prompts SmartScreen once.
 
 ## Links
 

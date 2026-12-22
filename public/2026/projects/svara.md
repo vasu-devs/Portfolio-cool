@@ -1,54 +1,53 @@
 # Svara
 
-Private voice dictation with local speech recognition
+Dictate into a desktop app and raise your voice to capitalise a word
 
 Voice · GitHub release · 2026
 
 ## What it is
 
-Svara is a dictation app for the whole desktop. Hold or double-tap Right Alt, speak, and your words are typed at the cursor in whatever app is in front: Slack, VS Code, a browser, a terminal.
+Svara types speech into the active desktop app as you talk. Say a word louder than the rest and it lands in capitals. Speaking loudly throughout changes nothing because Svara compares each word with the median volume of the whole utterance.
 
-Every stage runs on your own machine with faster-whisper, so the audio is never uploaded. There is no account, no subscription and no telemetry, and it works offline once the speech model has downloaded. It runs on Windows 10 and 11, with a preview for Linux on Hyprland.
+After the first model download, dictation works offline without an account, subscription or telemetry. Audio stays on the device.
 
 ## What it does
 
-- **Types while you talk.** Words appear at the cursor about a second behind your voice, not only after you stop.
-- **Safe in terminals and editors.** Terminals and coding agents get line-safe insertion, so a dictated paragraph can never press Enter for you. Cursor and VS Code get Shift+Insert. If the target runs as administrator, Svara tells you Windows will drop the keystrokes and leaves the text on the clipboard.
-- **90+ languages, or straight to English.** Dictate in any language Whisper understands, let it detect the language each time, or speak any language and have English written.
-- **Cleans up as it goes.** Automatic punctuation, filler removal and spoken self-corrections such as “scratch that”. A local LLM can polish the text through Ollama or any OpenAI-compatible server, still offline.
-- **Shout to capitalise.** A word spoken louder than the rest lands in capitals. Loudness is measured against the median of the whole utterance, so speaking loudly throughout changes nothing.
-- **Your own dictionary.** Hotwords for names and jargon, exact replacements, and spoken snippets: say “my email” and the address is typed.
-- **Never loses a dictation.** Unfinished audio is recovered after a crash, every dictation is kept in a searchable local history, and Win+Alt+Z pastes the last one again.
-- **Meeting notes from both sides.** Meeting mode records your microphone and the system's audio as two separate speakers, transcribes them locally and summarises with your local LLM when the meeting ends.
+- **Watch words appear.** Text follows your voice by about a second as you speak.
+- **Dictate in a terminal.** Line-safe insertion avoids pressing Enter in terminals and coding agents. Cursor and VS Code use Shift+Insert. For administrator windows Svara warns you and leaves text on the clipboard.
+- **Translate.** Dictate in 90+ languages, detect the language each time or write directly in English.
+- **Correct yourself.** Say “scratch that” to retract words. Svara removes fillers and adds punctuation. Optional local polishing uses Ollama or an OpenAI-compatible server.
+- **Teach names.** Add hotwords, replacements and snippets. Say “my email” to type the address.
+- **Recover text.** Search local history or press Win+Alt+Z to paste the last dictation again. Svara recovers unfinished audio after a crash.
+- **Take meeting notes.** Microphone and system audio become separate speakers. Local transcription feeds a local model for the closing summary.
 
 ## Run it
 
-Windows 10 or 11. An NVIDIA GPU gives the fast path; without one it falls back to the CPU and is slower.
+Windows 10 or 11 can use an NVIDIA GPU or a slower CPU.
 
-1. Download Svara.exe from the releases page.
-2. Double-click it. It installs itself once, starts with Windows and sits in the tray.
-3. Double-tap Right Alt and speak. Hold the key instead for push-to-talk; a quick tap cancels.
+1. Download Svara.exe from Releases.
+2. Double-click to install. Svara starts with Windows in the tray.
+3. Double-tap Right Alt to speak or hold for push-to-talk. Tap briefly to cancel.
 
 From source
 
 ```
-setup.bat            :: Python 3.11 venv and dependencies
-run.bat --doctor     :: checks the microphone, the runtime and the cached model
-MyWhisper.bat        :: start it; look for the mic icon in the tray
+setup.bat            :: Python 3.11 and dependencies
+run.bat --doctor     :: check mic, runtime and model
+MyWhisper.bat        :: start in the tray
 ```
 
-The first launch downloads the speech model once. On Linux it is a CPU-only source build started with ./run.sh.
+First launch downloads the model. Start the Linux build with `./run.sh`.
 
 ## Under the hood
 
-Audio goes through a fixed chain, all on the device. The model is warmed up at launch with one dummy transcription, so the first real dictation does not wait for the GPU kernels to compile.
+A dummy transcription at launch gives GPU kernels time to compile. During speech, successive passes must agree on a word before Svara types it.
 
 - Audio capture: sounddevice at 16 kHz mono, with a pre-roll buffer so the first syllable is not cut off
 - Voice activity: Silero VAD trims silence
 - Speech to text: faster-whisper on CTranslate2
-- Streaming: rolling re-transcription; a word is committed once successive passes agree on it
+- Streaming: Rolling re-transcription with agreement across successive passes
 - Clean-up: an ordered chain: fillers, retractions, lists, optional LLM, typography, per-app rules, your dictionary
-- Hotkey: polled with GetAsyncKeyState; no system-wide keyboard hook
+- Hotkey: polled with GetAsyncKeyState. No system-wide keyboard hook
 - Typing: chosen per target app: SendInput, clipboard, Shift+Insert or line-safe terminal insertion
 - Packaging: PyInstaller
 
@@ -56,12 +55,12 @@ Tools and techniques · Python, Speech Recognition, Machine Learning, Desktop Ap
 
 ## Measured
 
-- 36 ms: to the first word, base.en on the GPU
-- 487 ms: the same model on the CPU
-- 242 ms: to the first word with distil-large-v3.5, which transcribed all three clips exactly
-- 8.33%: word error rate for base.en on those clips
+- 36 ms: first word with base.en on GPU
+- 487 ms: first word with base.en on CPU
+- 242 ms: first word with distil-large-v3.5, exact on all three clips
+- 8.33%: word error rate with base.en
 
-Measured with the app's own benchmark (`run.bat --bench`) on one laptop with an RTX 4060, over three clips and 59 seconds of synthetic speech. Three clips is a small test.
+`run.bat --bench` on one RTX 4060 laptop. The sample was small, just three synthetic clips totalling 59 seconds.
 
 ## What changed
 
@@ -118,9 +117,9 @@ I’d ask several people to move a meeting by half an hour without giving them a
 
 ## Where it stands
 
-Three public releases: v0.1.0 on 2 July 2026, v0.7.0 on 5 September and a Linux preview, v0.8.0-linux, on 14 October. Licensed AGPL-3.0.
+Three AGPL-3.0 releases in 2026. Windows v0.1.0 arrived on 2 July and v0.7.0 on 5 September. The 14 October preview, v0.8.0-linux, requires Hyprland and a CPU-only source build.
 
-The target of 300 ms to the first word is met on a GPU and has never been met on a CPU. The Linux version is a preview: CPU only, built from source, Hyprland only.
+The GPU met the 300 ms first-word target. The CPU has never met it.
 
 ## Links
 

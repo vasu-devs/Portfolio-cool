@@ -1,49 +1,44 @@
 # Wealth Atlas
 
-Trace how large fortunes were made across history
+Search fortunes from antiquity to today by industry, country or idea
 
 Learning · Local work · 2026
 
 ## What it is
 
-Wealth Atlas is a static web page for browsing profiles of the world's large fortunes, from antiquity to the present. Each profile says who the person was, how they made the money and what they believed.
-
-It is a searchable, filterable grid of cards over one bundled data file. Two further tabs hold short write-ups of lesser-known industries and of research areas.
+Wealth Atlas lets you look up how people made their fortunes even if you don’t know their names. Search for an industry, country or idea and every word has to appear somewhere in the profile.
 
 ## What it does
 
-- **One pool of people.** Four lists in the data file, 637 records in all, are merged into one pool and de-duplicated by a normalised name, so a person who appears in two lists shows once.
-- **Search across everything.** The search box matches every word against the whole record, not only the name, so a country, an industry or an idea finds people too. `/` focuses the search.
-- **Four filters built from the data.** Region, era, sector and origin are derived from each record's country, dates, industry text and self-made flag. Each filter lists its values with counts, and active filters show as removable chips.
-- **Six ways to sort.** Biggest fortunes today, all-time wealth high to low or low to high, most recent era, oldest first, or by name. Wealth is parsed from the text figure, anchored to a dollar amount so other currencies in the same sentence do not disturb the order.
-- **A profile for each card.** Clicking a card opens a panel with how the fortune was built, the full history, how the operation works, beliefs, family, companies, how the money flows and lesser-known facts, where the record has them.
-- **Surprise me.** One button opens a random profile from the current results.
-- **Two more tabs.** Hidden Industries has 14 entries on how each trade works, how people make money in it and how to enter. Research Frontiers has 9 entries with key papers and links.
+- **Combine lists.** Four lists supply 637 records before matching normalised names to remove duplicates.
+- **Narrow the grid.** Region, era, sector and origin come from country, dates, industry text and the self-made flag. Each option shows a count. Remove filters individually.
+- **Sort six ways.** Order by current fortunes, all-time wealth in either direction, era in either direction or name. Sorting uses the dollar figure so another currency in the same sentence won’t change the order.
+- **Read a profile.** Open a card for the history, companies, beliefs, family and flow of money wherever those details exist.
+- **Surprise me.** Open a random match. With no matches, the picker draws from the full collection.
+- **Explore industries.** Hidden Industries covers 14 trades, how people earn money in them and how to enter.
+- **Follow the research.** Research Frontiers links to key papers across 9 areas.
 
 ## How it is used
 
-Open index.html in a browser. There is nothing to install or build. The page's fonts load from Fontshare and Google Fonts; everything else is in the folder.
+Open index.html directly. There’s no installation or build. Only the fonts load externally, from Fontshare and Google Fonts.
 
-1. Type in the search box, or press `/` first.
-2. Narrow the grid with the Region, Era, Sector and Origin filters and pick a sort order.
-3. Click a card to read the profile. `Esc` closes it.
-4. Switch tabs for Hidden Industries and Research Frontiers.
+1. Press `/` to focus search.
+2. Set Region, Era, Sector and Origin and choose a sort order.
+3. Open a card and press `Esc` to close it.
+4. Switch tabs for Hidden Industries or Research Frontiers.
 
 ## Under the hood
 
-Four files and no framework: one HTML page, one stylesheet, one script and a data file of about 2 MB that sets a single global object. The script derives the filter values and sort keys once when the page loads and stores them on each record.
+A plain HTML page, stylesheet and script share about 2 MB of bundled data. On load the script calculates filter values, sort keys, totals and the span of years.
 
-- data.js: six lists: living billionaires, historical figures, quiet fortunes, self-made playbooks, hidden industries and research frontiers
-- app.js: merges and de-duplicates the people, derives region, era, sector and origin, then filters, sorts and renders 24 cards at a time with a Show more button
-- Search: each record is flattened to one lower-case string when the page loads; typing is debounced by 120 ms
-- Header figures: the counts and the span of years at the top are computed from the data when the page loads
-- Output: text from the data passes through an escaping function before it is written into the page
+- data.js: Six lists cover living billionaires, historical figures, quiet fortunes, self-made playbooks, industries and research.
+- app.js: Merges profiles and displays 24 cards at a time with Show more.
+- Search: Each record becomes a lowercase string. Filtering starts 120 ms after you stop typing.
+- Output: Text is escaped before insertion into the page.
 
 ## Where it stands
 
-The files were last changed on 13 June 2026. It is a local folder and is not published.
-
-The folder has no record of how the data file was compiled or checked. The page's own footer says the figures are estimates compiled from public sources, inflation-adjusted approximations for historical people, and that they move constantly. Treat the numbers in it as unverified.
+Unpublished local page last changed on 13 June 2026. There’s no record of how the data was gathered or checked. Treat all figures as unverified public-source estimates. Historical amounts approximate inflation adjustments and current fortunes change.
 
 ## Availability
 

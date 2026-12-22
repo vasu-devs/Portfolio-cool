@@ -1,69 +1,66 @@
 # TradeBot
 
-Paper trading simulator for Indian ETFs
+Simulate monthly ETF purchases and compare momentum with holding the Nifty 50
 
 Learning · Local work · 2026
 
 ## What it is
 
-TradeBot is a paper-trading simulator for a monthly investment plan in Indian exchange-traded funds. A fixed deposit goes in each month; the program moves it between four NSE ETFs by momentum, holds cash when nothing is trending, and writes HTML reports on how the simulated portfolio did.
-
-It is for someone who wants to test a rule-based plan with pretend money before using real money. There is no broker connection in the code: every trade is simulated, with Indian transaction costs applied.
+TradeBot tests whether switching between four Indian exchange-traded funds would have beaten putting the same monthly deposits into a Nifty 50 ETF. Cash competes with the funds. If none beats its assumed return, the simulated portfolio stays entirely in cash.
 
 ## What it does
 
-- **Dual-momentum rotation.** Each month it ranks the ETFs (Nifty 50, Nifty Next 50, gold and Nasdaq-100) by their average return over 3, 6 and 12 months and holds the top two, at most 60% in one fund.
-- **Steps aside to cash.** A fund is held only if its score beats what cash would have earned over the same windows. If none does, the whole portfolio stays in cash, which accrues an assumed yield.
-- **Drawdown kill-switch.** If the portfolio falls 20% from its peak it sells everything and sits out one monthly cycle. It also refuses to trade when the newest price is more than 7 days old.
-- **Indian costs on every trade.** Securities transaction tax, exchange and SEBI charges, stamp duty, GST, a flat depository charge on each sell and 0.1% slippage. Adjustments worth less than ₹2,000 are skipped because the flat charge makes small sells expensive; a full exit always goes through.
-- **One code path for backtest and paper.** The backtest and the daily paper step call the same strategy, cost and risk functions, with whole units only. The benchmark is the same monthly deposit put into the Nifty 50 ETF and held, with the same costs.
-- **Everything is inspectable.** The paper portfolio lives in plain files: a JSON state file, a CSV of every fill with its costs and reason, and a daily equity CSV that the reports are built from.
-- **An options sleeve, also on paper.** A tenth of each deposit can go to two weekly Nifty option books: a hedged put spread that trades only when the cash covers its margin, and a bought out-of-the-money call with a weekly budget. Premiums are modelled with Black-Scholes from India VIX, and each book locks itself after losing 30% of what was put in.
+- **Rank funds.** Average returns over 3, 6 and 12 months for Nifty 50, Nifty Next 50, gold and Nasdaq-100. Select up to two above the cash hurdle with a 60% cap per fund.
+- **Pause trading.** A 20% fall from peak triggers a full exit and a monthly pause. Prices older than 7 days block trades.
+- **Charge costs.** Costs include transaction tax, exchange and SEBI charges, stamp duty, GST, a flat depository fee per sale and 0.1% slippage. Skip adjustments under ₹2,000 except full exits.
+- **Compare like for like.** Historical and daily paper runs share strategy, cost and risk functions. The benchmark uses identical deposits and costs. Orders use whole units.
+- **Inspect trades.** JSON holds portfolio state. CSV logs record fills, reasons, costs and daily equity.
+- **Simulate options.** A tenth of each deposit can fund weekly Nifty trades in a hedged put spread with a cash margin check and an out-of-the-money call with a weekly budget. Each book locks after losing 30% of contributions.
 
 ## How it is used
 
-A Python package run from the command line, needing pandas, NumPy, yfinance, PyYAML and matplotlib. Amounts, the fund list, the risk limits and the cost rates are set in `config.yaml`.
+Python needs pandas, NumPy, yfinance, PyYAML and matplotlib. Set funds, amounts, costs and risk limits in `config.yaml`.
 
 ```
-python -m tradebot backtest          # historical simulation against the plain monthly ETF purchase
-python -m tradebot run               # one paper-trading step; meant to be run once a day
-python -m tradebot status            # current holdings and profit or loss
-python -m tradebot report            # writes reports/paper.html
-python -m tradebot deposit 5000      # an extra one-off paper deposit
-python -m tradebot options-run       # one paper step for the options sleeve
-python -m tradebot options-backtest --pretend   # the sleeve, seeded with enough capital for a spread
+python -m tradebot backtest      # compare monthly plans
+python -m tradebot run           # daily paper step
+python -m tradebot status        # holdings and profit
+python -m tradebot report        # reports/paper.html
+python -m tradebot deposit 5000  # extra paper deposit
+python -m tradebot options-run   # options step
+python -m tradebot options-backtest --pretend
 ```
 
-`run` credits the monthly deposit on its first run of a new month and rebalances then. `--no-refresh` on either backtest uses the cached prices only.
+The first `run` each month credits the deposit and rebalances. Use `--no-refresh` for cached backtests. `--pretend` supplies enough starting capital for a spread.
 
 ## Under the hood
 
-Prices are daily adjusted closes from Yahoo Finance, cached as CSV and topped up on each run. A repair step rescales any day whose price jumps by a near-whole factor of two or more, which is how a mis-scaled ETF unit split shows up in that feed.
+Yahoo Finance adjusted closes feed a CSV cache. A repair pass rescales jumps near whole multiples of two or more to handle mis-scaled ETF splits.
 
-- strategy.py: the momentum score, the cash hurdle and the target weights
-- risk.py: the drawdown kill-switch, measured on a time-weighted return index, and its halt counter
-- costs.py: the cash-segment cost model and the slippage on each fill
-- portfolio.py: cash, holdings and order generation: sells first, a 5-point drift band, whole units
-- backtest.py: the day-by-day historical loop, for the strategy and for the benchmark
-- engine.py: the daily paper step and the state files
-- report.py: money-weighted return (XIRR by bisection), time-weighted growth, worst drawdown and Sharpe ratio against cash, with a matplotlib equity chart embedded in one HTML file
-- options/: Black-Scholes pricing, a margin and cost model for index options, and the weekly two-book simulator
+- strategy.py: Momentum, cash hurdle and weights.
+- risk.py: Time-weighted drawdown and pause counter.
+- costs.py: Trading costs and slippage per fill.
+- portfolio.py: Sell first and allow a 5-point drift band.
+- backtest.py: Daily strategy and benchmark comparison.
+- engine.py: Daily paper trades and saved state.
+- report.py: HTML equity chart, XIRR by bisection, time-weighted growth, worst drawdown and Sharpe ratio against cash.
+- options/: Black-Scholes premiums from India VIX, margins and weekly trades.
 
 ## Simulated backtest
 
 - 15.62%: money-weighted annual return (XIRR), momentum strategy
 - 11.74%: XIRR for the same deposits held in the Nifty 50 ETF
-- -25.2%: worst drawdown; the benchmark's was -35.9%
-- 194: simulated trades; the benchmark made 44
+- -25.2%: worst drawdown compared with -35.9% for the benchmark
+- 194: simulated trades compared with 44 for the benchmark
 - 2: kill-switch sell-offs, in November 2018 and May 2022
 
-One recorded run, saved as an HTML report on 3 July 2026: 175 monthly deposits of ₹10,000 from January 2012, Yahoo Finance daily prices, net of the modelled costs and slippage, before capital-gains tax, with idle cash credited an assumed 6% a year. It is a simulation of the past, not a forecast, and the report says it is not investment advice. The data loader and the config file carry later timestamps than the report.
+One simulation saved on 3 July 2026 covers 175 monthly deposits of ₹10,000 after modelled costs and slippage. Current settings start in January 2012 and credit cash at 6% annually. Both the settings and price loader postdate the report.
 
 ## Where it stands
 
-A local project from July 2026. It trades on paper only: connecting a broker is described in the README as a later step and is not written. The paper log on file covers its first two days, so there is no paper track record, and no options backtest output is saved.
+Local project from July 2026. Broker integration is planned only. Two days of paper logs don’t establish a track record. No options backtest output is on record. Simulated returns are historical, with no forecast or investment advice intended.
 
-Capital-gains tax is not modelled. Option premiums are modelled, not taken from real option-chain history, and the README says to treat any modelled options profit as optimistic. The README also warns that monthly momentum does poorly in choppy, trendless markets, and that the cost rates in the config should be re-checked before any real use.
+Capital-gains tax is excluded. Option premiums use a model in place of historical option chains, so simulated profits may be optimistic. Monthly momentum can struggle without a clear trend. Cost rates need checking before real use.
 
 ## Availability
 

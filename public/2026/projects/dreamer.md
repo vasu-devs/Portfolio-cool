@@ -1,57 +1,57 @@
 # Dreamer
 
-Turn rough ideas into research and build plans
+Turn a rough idea into a plan and review each change an AI agent proposes
 
 AI · Source on file · 2026
 
 ## What it is
 
-Dreamer is an idea vault where AI agents develop what you put in. You type or dictate a rough thought; agents research it, look for prior art, draft a plan, criticise the plan and revise it, and the result is a seven-section document you review section by section. Nothing an agent writes is applied on its own: every change arrives as a proposal you accept, edit or reject.
+Dreamer turns a typed or dictated idea into a seven-section plan you review one section at a time. Even at the database level, agents can only propose changes. Reject a suggestion with a reason and the next round sees that feedback.
 
-A second part, Discovery, takes no input at all. When switched on it generates new software startup ideas once a day, puts them through a staged evaluation designed to kill weak ones, and writes a set of documents for the ideas that survive. Both parts share one backend, with a web app and a mobile app in front of it.
+An optional daily search called Discovery starts without a prompt. It looks for software startup ideas, tries to find evidence against them and writes up survivors. A field can finish the day without a winner.
 
 ## What it does
 
-- **Captures before anything can fail.** The raw text is saved on the device before any network or model call, in IndexedDB on the web and SQLite on mobile, with visible queued, syncing and synced states. A fixed idempotency key per capture means a retry creates exactly one idea, and if the AI step fails the raw thought is saved as it is.
-- **Runs a fixed agent cycle.** Research and prior-art agents work in parallel with web search. The plan agent starts only when both have succeeded, then critique, then refine. The chain stops there and waits for you, so agents cannot keep running on their own.
-- **Agents propose, you decide.** The living document has seven sections: problem, solution, market, prior art, risks, plan and open questions. Database triggers allow an agent to insert only a proposed version. You accept, edit and accept, or reject with a reason, and your recent rejections are given to the next cycle.
-- **Survives crashes and retries.** A state change and its follow-up work are written in one transaction through an outbox table. Each run holds a ten-minute lease renewed by a heartbeat, and failed calls back off and stop after three attempts. Archiving an idea cancels its run mid-flight.
-- **Evaluates ideas adversarially.** Discovery convenes 11 independent fields by default. Each one scouts candidates from dated evidence, screens them, runs a falsification pass whose job is to find the incumbent or the dead precedent, and sends survivors to 16 committees scoring 53 criteria. A candidate scoring below 40% of the maximum on a failure tribunal that holds a veto is eliminated, and a field may end with no winner.
-- **Counts every model call.** Each provider call first reserves its worst-case cost in an append-only ledger and then settles the real usage. A rolling 24-hour limit on calls and on spend pauses the worker when it is reached. Web research is capped at 6 searches and 5 page fetches per run.
-- **Refuses to publish a bad day.** Before a Discovery day is marked done, a guard checks that every field is present once and reached a decision with the documents it owes. A day that fails is quarantined: kept for audit, hidden from the product.
-- **Works with two model backends.** Agents call one provider interface. The Anthropic API is the production backend; a signed-in Codex command line can stand in for local runs and is rejected at production start-up.
+- **Save the thought first.** The web app writes to IndexedDB and mobile uses SQLite before any network or model call. A fixed key prevents duplicates on retry. The raw text survives a failed AI call.
+- **Wait for both searches.** Research and prior art searches run in parallel. Both must succeed before planning begins. Critique and revision follow, then the agents stop for review.
+- **Review a proposal.** Accept, edit and accept, or reject changes to the problem, solution, market, prior art, risks, plan and open questions. Database triggers enforce proposal status.
+- **Recover interrupted work.** Each change and its follow-up share an outbox transaction. A heartbeat renews a ten-minute lease. Failed calls stop after three attempts. Archiving cancels an active run.
+- **Look for a reason to stop.** Discovery looks for established competitors and failed precedents in 11 fields by default. Then 16 committees score survivors on 53 criteria. A score below 40% from a panel with veto power eliminates a candidate.
+- **Limit model use.** An append-only ledger reserves the maximum cost before each call and settles actual usage afterwards. Rolling 24-hour call and spend limits pause the worker. Each research run gets 6 searches and 5 page fetches.
+- **Check the edition.** Each field must appear exactly once with a decision and all required documents. Incomplete editions stay available for audit and hidden from readers.
+- **Choose a provider.** Production requires the Anthropic API. A signed-in Codex command line works locally and is rejected at production start-up.
 
 ## How it is used
 
-Locally it runs as a Docker Compose stack that builds Postgres, applies the migrations and starts the API, the worker and the web app. It needs a model credential: an Anthropic API key, or a signed-in Codex command line. Discovery is off by default and is switched on with `DISCOVERY_ENABLED=true`. The README marks the Compose file as a development convenience, never a production manifest.
+For development only, Docker Compose starts Postgres, runs migrations and launches the API, worker and web app. Supply an Anthropic API key or sign in to Codex. Discovery stays off unless you set `DISCOVERY_ENABLED=true`.
 
 ```
-docker compose --profile agents up --build   # Postgres, migrations, API, worker, web
+docker compose --profile agents up --build
 
 # or by hand, from server/
 npm ci && npm run migrate
-npm run dev            # the API
-npm run dev:worker     # the agent worker, a separate process
+npm run dev            # API
+npm run dev:worker     # separate worker process
 
 # from web/
 npm ci && npm run dev
 ```
 
-In the web app: capture a thought on the Vault page, open the idea to read the living document and work through the review queue, and open Discovery for the daily editions, each field's candidates and scores, and the documents written for the winners.
+Capture a thought in Vault. Open the idea to review proposals. Discovery lists daily editions, candidates, scores and documents for the winners.
 
 ## Under the hood
 
-The backend is two processes over one PostgreSQL database: an HTTP API that must answer in seconds, and an agent worker whose runs hold a model conversation open for minutes. Everything autonomous goes through one durable queue table. What runs next is decided by pure functions, called reactors, that take a finished run and its siblings and return the next kinds to enqueue.
+An HTTP request needs an answer in seconds. A model conversation can last minutes. Separate API and worker processes share PostgreSQL. Functions called reactors compare a completed run with its siblings to decide what enters the queue next.
 
-- API: Node and TypeScript on Express, `zod` validation on every request, raw parameterised SQL through `pg` with hand-written migrations and no ORM
-- Worker: claims runs with `FOR UPDATE SKIP LOCKED` behind a per-user lock and running cap, so one person's backlog cannot starve the rest
-- Agents: one class per kind (research, prior art, plan, critique, refine) with an injected model provider; each makes an open reasoning call, then a structuring call with forced tool use so the output always validates
-- Discovery: scout, shortlist, falsify, board, deep research, document and finalise agents; agents return validated output and one module derives every database write in the settling transaction
-- Model providers: `@anthropic-ai/sdk` and the Codex command line behind one interface, wrapped by an accounting layer and a dated price table
-- Web: React 18 and Vite, TanStack Query, a server-sent event stream that invalidates exact query keys, and `marked` with DOMPurify and Mermaid for documents
-- Mobile: Expo and React Native, an SQLite capture outbox, sessions in the OS keystore, and on-device speech recognition with no cloud fallback
-- Sessions: bcrypt password hashes, short-lived access tokens, and rotating refresh tokens where reusing an old one revokes the whole family
-- Operations: readiness and Prometheus metrics endpoints, an operator role with audit rows, and guarded backup, restore and maintenance commands
+- API: Node, TypeScript and Express with `zod` validation, parameterised SQL through `pg` and hand-written migrations
+- Queue: The worker claims jobs with `FOR UPDATE SKIP LOCKED`. Per-user locks and caps keep a backlog from monopolising the worker.
+- Agents: Each agent makes a reasoning call, then a forced tool call for structured output.
+- Discovery: Agents return validated results. A single module translates them into database writes in the same transaction.
+- Accounting: A shared interface wraps `@anthropic-ai/sdk` and Codex with a dated price table.
+- Web: React 18 and Vite with TanStack Query. Server-sent events flag specific queries for refresh. Documents use `marked`, DOMPurify and Mermaid.
+- Mobile: Expo and React Native with an SQLite queue, OS keystore sessions and on-device speech recognition without cloud fallback
+- Sessions: bcrypt password hashes and short-lived access tokens. Reusing an old refresh token revokes its whole family.
+- Operations: Prometheus metrics, readiness checks, audited operator actions and guarded backup, restore and maintenance commands
 
 Tools and techniques · TypeScript, Node.js, PostgreSQL, React, React Native, Docker
 
@@ -61,9 +61,9 @@ Start with “a notebook for my research”. An agent might turn that into “a 
 
 ## Where it stands
 
-The commit history runs from 10 to 19 July 2026, and the project's own records show work continuing into September; this page describes that later state. The repository is private. The README calls it a release candidate for a controlled closed beta, not a publicly verified deployment.
+Private release candidate for a controlled closed beta. Commits span 10 to 19 July 2026. The later local Docker update on 8 September 2026 followed 393 backend unit tests, 62 database integration tests and 31 web tests passing, plus a database restore drill. Discovery has completed full editions.
 
-Its own records say the local Docker app was last updated on 8 September 2026 after 393 backend unit tests, 62 database integration tests and 31 web tests passed, with a database restore drill, and that the Discovery engine has run complete editions. Two gates remain open by its own account: a real staging deployment with managed Postgres, and a signed Android build accepted on physical devices. Open registration, mobile encryption at rest and load testing are also listed as not done.
+No publicly verified deployment. Staging with managed Postgres and acceptance of a signed Android build on physical devices remain open. Open registration, mobile encryption at rest and load testing are unfinished.
 
 ## Availability
 

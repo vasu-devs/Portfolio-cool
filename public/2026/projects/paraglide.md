@@ -1,29 +1,28 @@
 # Paraglide
 
-Voice commands, screen annotations and app control on Linux
+Draft across Linux apps by voice and approve the exact change on screen
 
 Voice · GitHub release · 2026
 
 ## What it is
 
-ParaGlide is an experimental assistant for the Linux desktop: you give it a goal by voice, by typing or by silently mouthing the words, and it works in your apps while you watch. It can look up a detail in one app, draft a reply in another and change course when you interrupt.
+ParaGlide is an experimental Linux assistant that can turn launch notes in Mousepad into a reminder in GNOME Text Editor. You can revise the draft aloud, but saying “yes” won’t approve it. Click Allow once to apply the step on screen.
 
-It is a GTK app inspired by the Skydive demo and is an independent implementation. Direct commands go through Linux accessibility, voice uses offline Whisper, and open-ended requests can use a local Ollama model. No account or API key is needed, and a change the model proposes for another app waits for an approval on screen.
+This independent GTK implementation takes inspiration from the Skydive demo. It accepts typed, spoken and silently mouthed requests without an account or API key.
 
 ## What it does
 
-- **Goals across apps.** With a local model it reads from one accessible window and drafts into another, for example turning launch notes in Mousepad into a one-sentence reminder in GNOME Text Editor. You can revise the draft by voice during review, and after approval it reads the field back and reports what it verified.
-- **Approval on screen.** A proposed change is applied only when you click Allow once, and only the step shown. A transcript that says “yes” cannot approve it. The one exception is an explicit request for a new note, which is saved as a private text file after a brief preview.
-- **Voice with a wake phrase.** Say “Hey Glide” and an instruction, or “Hey Glide, stay with me” for a conversation that ends after 30 seconds of silence. Speech is transcribed on the machine, and `--phrase` replaces the wake name with your own.
-- **Silent input.** An experimental English lip reader turns one short mouthed phrase, from a camera or a local clip of up to 16 seconds, into a draft that you check and edit before it is used. It works without a microphone.
-- **Works inside apps.** Ask it to show a window's controls, circle one, click it, or set and read a field. A separate WebKit window handles one website you trust, and apps with unlabelled controls can run on a private X11 display where each click, paste, drag and shortcut is reviewed.
-- **Draws and maps on screen.** It replies and annotates on a transparent overlay, draws an editable clock that exports as SVG, and turns a spoken discussion into a diagram that exports as an editable Excalidraw file.
-- **Edits a video by voice.** Step through scenes, cut, zoom, change saturation and export a new MP4 without replacing an existing file. After an optional setup step it can find a shot from a description such as “a man wearing sunglasses on stage”.
-- **Keeps score.** It referees rock, paper, scissors from a recording or a camera you approve, and after a separate approval can save one photo of a winning throw.
+- **Review changes.** A local model drafts across accessible windows. ParaGlide reads edited fields back. An explicit request for a new private note saves it after a brief preview without a click.
+- **Wake by voice.** Say “Hey Glide” or set `--phrase`. “Hey Glide, stay with me” keeps the conversation open until 30 seconds of silence.
+- **Mouth a phrase.** An experimental English lip reader drafts text from a camera or a local clip up to 16 seconds long. Check the words before use.
+- **Control apps.** List, circle or click controls and edit fields. Use WebKit for a trusted site or review each click, paste, drag and shortcut on a private X11 display.
+- **Draw.** Annotate a transparent overlay, export a clock as SVG or map a discussion into editable Excalidraw diagrams.
+- **Edit footage.** Cut, zoom and adjust saturation by voice. Export a fresh MP4 without overwriting earlier work. Optional search finds shots by description.
+- **Keep score.** Referee rock, paper, scissors from a recording or approved camera. Saving a photo of a winning throw needs separate approval.
 
 ## Run it
 
-Linux with a graphical session and a session bus, Python 3.10 or later and the system GTK bindings. The package line below is for Arch or CachyOS; the README lists the Ubuntu and Debian packages.
+Use a graphical Linux session with a session bus, Python 3.10 or later and GTK bindings. The package command suits Arch or CachyOS.
 
 From a checkout
 
@@ -35,41 +34,39 @@ cd paraglide
 ./bin/paraglide
 ```
 
-1. Click the field, type Draw a clock and press Enter.
-2. Click the status pill and type Show ideas for a Swiss railway clock, then Apply those.
-3. Export SVG saves the current frame to a ParaGlide folder in your Documents.
+1. Type “Draw a clock” and press Enter.
+2. Click the status pill. Try “Show ideas for a Swiss railway clock”, then “Apply those”.
+3. Choose Export SVG to save the frame.
 
-For open-ended goals, install Ollama and curl, run `./bin/setup-model --agent` and start `./bin/paraglide agent`. For voice, install uv and either `pw-record` or `arecord`, run `./bin/setup-wake` and start `./bin/paraglide wake`. `./bin/install-desktop` adds it to the application menu; it leaves your keybindings alone and starts nothing by default.
+For goals, install Ollama and curl, then run `./bin/setup-model --agent` and `./bin/paraglide agent`. For voice, install uv and `pw-record` or `arecord`, then run `./bin/setup-wake` and `./bin/paraglide wake`. `./bin/install-desktop` adds a menu entry without changing shortcuts or starting services.
 
 ## Under the hood
 
-The app is Python on GTK 3, run straight from the checkout by a small shell launcher. It draws on its own transparent surface and does no global keyboard or mouse injection: changes reach other apps through accessibility actions, a script inside its own WebKit window, or a private X server it started itself.
+Python controls apps via accessibility, its own WebKit window or a private X server without global input injection. Setup checks pinned SHA-256 hashes for the local model, wake word, lip reading, gestures and scene search.
 
-The optional features are set up by separate scripts. The local model, wake-word, lip-reading, gesture and scene-search downloads are checked against pinned SHA-256 hashes before use.
-
-- Overlay: GTK 3 with gtk-layer-shell on Wayland compositors and composited X11; a compact window on other desktops
-- App control: AT-SPI for labelled controls and fields; editable fields are read back after a change
-- Speech: faster-whisper fed by `pw-record` or `arecord` at 16 kHz mono; `base.en` on the CPU by default, CUDA optional
+- Overlay: GTK 3 with gtk-layer-shell on Wayland, a transparent surface on composited X11 and a compact window elsewhere
+- App control: AT-SPI for labelled controls and fields. Editable fields are read back after a change
+- Speech: faster-whisper fed by `pw-record` or `arecord` at 16 kHz mono and `base.en` on the CPU by default, CUDA optional
 - Wake word: a sherpa-onnx keyword spotter, with Whisper confirming the words
 - Local model: Ollama, started with the session and stopped when it ends: Qwen3 4B Instruct for goals, Qwen3-VL 2B Instruct for vision
 - Lip reading: an Auto-AVSR model on ONNX Runtime with MediaPipe face landmarks
-- Private desktop: Xvfb and Openbox with their own session bus and clipboard; optional Tesseract to find text painted on a surface
+- Private desktop: Xvfb and Openbox with their own session bus and clipboard. Optional Tesseract to find text painted on a surface
 - Web window: WebKit2GTK with a temporary profile
-- Video: FFmpeg and ffprobe; CLIP encoders on ONNX Runtime for scene search
+- Video: FFmpeg, ffprobe and CLIP encoders on ONNX Runtime for scene search
 - Checks: unittest plus headless Sway, Xvfb and WebKit runs in a GitHub Actions workflow on Ubuntu 24.04
 
 Languages in the public source · Python, JavaScript, C
 
 ## Measured
 
-- 20 / 20: expected actions from three replayed excerpts of the reference demo with `base.en`, on both CPU and GPU, with no dropped utterances; the v0.3.0 notes record a later CPU replay that missed one instruction
-- 37 ms: median decode time for short spoken directions, `base.en` on the GPU (inference only)
-- 300 / 336: short spoken requests answered as expected across 24 synthetic voices with `large-v3-turbo` on CUDA; 1 of 384 clips with no wake phrase triggered it
-- 206 / 294: the same kind of request on the default CPU setup with 21 other synthetic voices; 9 of 336 clips with no wake phrase triggered it
-- 0: false wakes across 2,939 LibriSpeech audiobook clips, 5 hours 20 minutes, with the default wake phrases
-- 3 / 9: silently mouthed phrases read exactly on the first attempt; on ordinary speech with the sound removed the lip reader's word error rate was 18.16%
+- 20 / 20: actions across three demo excerpts with `base.en` on both CPU and GPU
+- 37 ms: median GPU decode time for short directions with `base.en`, inference only
+- 300 / 336: expected replies with `large-v3-turbo` on CUDA
+- 206 / 294: expected replies on the default CPU setup
+- 0: false wakes in 2,939 LibriSpeech clips spanning 5 hours 20 minutes
+- 3 / 9: silently mouthed phrases read exactly on the first attempt
 
-From the repository's `docs/evidence.md` and its release notes, on one Linux laptop with an RTX 4060. Every test used recorded or synthetic input: no physical microphone, camera or personal voice was tested.
+One Linux laptop with an RTX 4060. The CUDA request test used 24 synthetic voices and triggered on 1 of 384 clips without the wake phrase. The default CPU test used 21 other voices and triggered on 9 of 336 such clips. Muted ordinary speech gave a lip-reading word error rate of 18.16%.
 
 ## What changed
 
@@ -84,9 +81,9 @@ From the repository's `docs/evidence.md` and its release notes, on one Linux lap
 
 ## Where it stands
 
-Four releases, v0.1.0 to v0.4.0, all published on 15 December 2026 as source archives with checksums. The main branch has one later commit, from 16 December. MIT licensed; downloaded models keep their own licences, and the lip-reading weights are for non-commercial research only.
+Four MIT source releases with checksums, v0.1.0 to v0.4.0, on 15 December 2026. One later main branch commit on 16 December. Models retain their licences. Lip-reading weights permit non-commercial research only.
 
-It is an early release. The tests ran on isolated displays with synthetic or recorded input, so a physical microphone, a physical camera, your own voice, real email delivery and arbitrary apps are unverified. It can mishear speech and draft mistakes, another voice or a recording can trigger the wake phrase, and cancelling cannot undo an action already delivered to an app. The private desktop separates display and input only: apps started there keep your file and network access.
+Early release tested on isolated displays with recorded or synthetic input. Physical microphones, cameras, personal voices, real email delivery and arbitrary apps remain unverified. A later v0.3.0 CPU replay missed one clock instruction. Speech and drafts can be wrong. Other voices or recordings can wake it. Cancelling can’t undo delivered actions. Private displays isolate input and display only. Apps retain file and network access.
 
 ## Links
 

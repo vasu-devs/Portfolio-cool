@@ -1,28 +1,25 @@
 # Learn AI
 
-AI engineering course and episode glossary
+Learn AI through a handbook, narrated lessons and an agent you can crash
 
 Learning · Source on file · 2026
 
 ## What it is
 
-Learn AI is a self-paced course in applied AI engineering for an experienced backend developer, built as four static web pages: a written handbook, an audio course, a video course with a glossary for every episode, and a page of interactive exercises.
-
-There is no build step and no server code. Each page is one self-contained HTML file, and your progress is kept in the browser.
+Learn AI teaches experienced backend developers how language models work through reading, audio, video and interactive exercises. In the playground you can hunt for a poisoned document, crash an agent on purpose and judge a model’s answer.
 
 ## What it does
 
-- **A handbook that reads like developer docs.** One page with a sidebar, a page per topic, light and dark themes and a checklist of 17 topics that remembers what you ticked. Topics run from fundamentals (how LLMs work, tokens, embeddings, prompting, calling models) through RAG, vector databases, agents and evaluation to fine-tuning and system design. Each one is framed as what carries over from backend work and what is new.
-- **Fifteen animated diagrams.** Among them a token stream, a temperature slider, the RAG pipeline, HNSW graph search, the agent loop, self-attention and LoRA. The commit that added them says all respect the reduced-motion setting and the theme.
-- **A searchable question bank.** 115 interview questions in ten categories, each with what a strong answer covers. Click a question to reveal the answer, or keep them closed and test yourself.
-- **The course as audio.** 19 spoken episodes, about 100 minutes in all, in a podcast-style player that resumes where you stopped, moves on to the next episode and plays at up to 2×. Every episode has a text transcript and a link to the matching handbook page.
-- **The course as video.** The same 19 episodes as animated explainers at 1280×720, about 98 minutes in all, in a playlist player with resume, auto-advance and speed control.
-- **A dictionary for each episode.** A 150-term plain-English glossary. Under the video player you see only the terms of the episode you are watching, between 8 and 18 of them, and a search box looks across the whole course.
-- **A playground.** Eight levels of hands-on demos: a next-token slot machine, a tokeniser meter, an embedding map, a hunt for a poisoned document, a RAG pipeline, an agent you can crash on purpose and an LLM-judge courtroom. Points and streaks are kept, and the last level is a ten-question quiz.
+- **Read the handbook.** Tick off 17 topics from tokens and embeddings through RAG, agents, evaluation, fine-tuning and system design. Each distinguishes familiar backend concepts from new material.
+- **Explore diagrams.** Adjust temperature or follow HNSW search, self-attention, LoRA and the agent loop.
+- **Rehearse answers.** Search by question and reveal what a strong answer covers when you’re ready.
+- **Listen.** Each audio episode links to a transcript and the corresponding handbook topic.
+- **Watch.** Animated explainers show definitions for the current episode. Search across the entire glossary at any time.
+- **Play.** Eight levels track points and streaks from a next-token slot machine to a ten-question quiz.
 
 ## How it is used
 
-Open `index.html` in any browser for the handbook; `audio.html`, `video.html` and `play.html` are the other three pages. Nothing is installed. To serve the folder instead of opening the files:
+Open `index.html`, `audio.html`, `video.html` or `play.html` directly, or serve the folder locally.
 
 ```
 python -m http.server 8000
@@ -33,15 +30,14 @@ The MP3 and MP4 files sit in plain folders beside the pages, so they can be copi
 
 ## Under the hood
 
-Everything is hand-written HTML, CSS and JavaScript with no framework and no bundler. The only outside request is for the fonts.
+Four static HTML pages use plain CSS and JavaScript. Only fonts need an outside request.
 
-- Handbook: `index.html`, about 179 KB: the text lives in JavaScript objects (`PAGES`, `NAV`, `QCATS`, `VIZ`) and is rendered by hash route
-- Players: `audio.html` and `video.html`: an episode list in the script, a native media element, five speeds from 1× to 2×, and the position of each episode saved as you go
-- Dictionary: a `GLOSS` object of 150 definitions and an `EP_TERMS` map from each episode to its terms, both inside `video.html`
-- Playground: `play.html`: eight level objects that each build their own demo, a canvas for effects, and Web Audio for sound
-- Saved state: localStorage, with one key per page and a shared key for the theme
-- Media: 19 MP3 files (34 MB) and 19 H.264 MP4 files at 24 frames a second (101 MB), plus one transcript per episode in `audio/scripts/`
-- How the media was made: the README says the narration is a neural voice, and a commit message says the videos were drawn frame by frame with a PIL and ffmpeg renderer from 13 scene templates; neither tool is in the repository
+- Handbook: Hash routes render topics from JavaScript objects in `index.html`.
+- Players: Native media elements resume each episode, advance automatically and offer five speeds from 1× to 2×.
+- Dictionary: `EP_TERMS` maps episodes to definitions in `GLOSS`.
+- Playground: Each level builds its own demo with canvas effects and Web Audio.
+- Progress: localStorage holds separate page records and a shared theme.
+- Media: MP3 audio takes 34 MB and H.264 video takes 101 MB. Production used neural narration and 13 scene templates with PIL and ffmpeg.
 
 Tools and techniques · Technical Writing, Documentation, HTML, CSS, JavaScript, Information Architecture
 
@@ -54,13 +50,13 @@ Tools and techniques · Technical Writing, Documentation, HTML, CSS, JavaScript,
 - 115: interview questions with answers, in ten categories
 - 15: animated diagrams in the handbook
 
-Counted from the files in the repository on 18 December 2026. Durations were read from the headers of the media files.
+Counts as of 18 December 2026. Rounded durations come from media headers.
 
 ## Where it stands
 
-Eight commits in a private repository. The handbook, its diagrams and its mobile layout are dated 27 June 2026; the audio course, the video course, the playground and the per-episode dictionary were all added on 7 July 2026.
+Eight private commits. The handbook, diagrams and mobile layout date to 27 June 2026. Audio, video, exercises and the episode dictionary followed on 7 July.
 
-The scripts that generated the speech and rendered the videos are not in the repository, so the media cannot be rebuilt from it. There are no tests, and progress is saved per browser with no account or sync.
+The speech and video generation scripts are missing, so the media can’t be rebuilt. No tests, accounts or progress sync. Progress stays in each browser.
 
 ## Availability
 

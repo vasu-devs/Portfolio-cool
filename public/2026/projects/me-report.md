@@ -1,58 +1,56 @@
 # Me Report
 
-Visual journal of project activity
+Reconstruct time at the keyboard and pack the visual lab into a PNG
 
 Creative · Local work · 2026
 
 ## What it is
 
-Me Report is a set of Python scripts that turn several weeks of my laptop's activity logs into self-contained web pages: a report of numbers, a written profile, a scrolling story and a lab of other ways to draw the same data.
+Me Report turns weeks of my laptop activity into an offline report, a written profile, a scrolling story and a lab for exploring the same numbers. One version packs the entire lab into a PNG so a chat frame that accepts only local images can display it.
 
-It reads the log that Selflog's collector records, together with agent session files, the nightly diary's facts, and browser and shell history. The pages it writes load nothing from the network.
+The activity log knows which window was in front, but only one at a time. A separate clock for media playback makes it possible to see what was in front while something played.
 
 ## What it does
 
-- **Rebuilds time at the keyboard.** Focus rows become hands-on segments using the idle marks and a 65-second cap per row. A stretch where one window sat unchanged for three hours with no idle mark is treated as a missed idle detection and cut, and the cut is listed.
-- **Sorts windows into categories.** Each segment is filed by app class and window title into a small set of categories.
-- **Reads agent sessions in one pass.** A streaming scan of Claude Code and Codex session files tallies tokens per day and model, tool calls by name, prompts per day and hour, and word and phrase counts from my own prompts.
-- **Tells typed prompts from automated ones.** A prompt counts as typed at this keyboard only if I was hands-on within 90 seconds of it. Long pasted briefs and prompts written by other agents or timers are skipped.
-- **Finds two things at once.** The log holds one front window at a time, so overlap is measured from media playback, which is sampled on its own clock: what was in front while something was playing.
-- **Checks its own shortcuts.** The fast regex scan of session files can be compared with a full JSON parse on a sample of files, and the segment logic is asserted against the nightly rollup's own figures for one day.
-- **Four pages, nine looks.** One build writes the report with its charts, the profile, the story and the lab. The story is also written in nine visual themes with a bar to switch between them.
-- **Fits a page inside a picture.** For a chat frame that only inlines local images, the lab's styles, markup and script are packed into the pixels of a lossless PNG. A small loader reads the pixels back and refuses to run them if the checksum differs.
+- **Estimate keyboard time.** Idle marks divide focus records into active stretches. Each row contributes at most 65 seconds. Three hours in an unchanged window without an idle mark count as missed idle time. The report lists these cuts.
+- **Group windows.** App class and window title determine each segment’s category.
+- **Count agent activity.** One pass through Claude Code and Codex sessions counts tokens by day and model, tools by name, prompts by day and hour and phrases in my prompts.
+- **Separate automation.** A prompt counts as typed only if I was active within 90 seconds. Long pasted briefs and prompts from timers or other agents are skipped.
+- **Check estimates.** Compare a sample of fast scans with full JSON parsing and one day of segments with the nightly totals.
+- **Switch views.** The story offers nine themes. The lab draws a spiral, ridgeline, orbit, playable day dial, river, constellation and city.
+- **Unpack the picture.** A loader reads styles, markup and script back from lossless pixels and refuses to run them if the checksum differs.
 
 ## How it is used
 
-The scripts run in order. Three of them each write a JSON file, and the build reads all three.
+Three scripts produce JSON inputs for the build. Run them in order.
 
 ```
-python3 extract.py          # activity log, diary facts, browser and shell history -> data.json
-python3 sessions.py         # agent session files -> sessions.json
-python3 sessions.py check   # compare the fast scan with a full JSON parse
-python3 multi.py            # media playing behind another window -> multi.json
-python3 build.py            # report, profile, story, nine looks and the lab
-python3 inline_pack.py      # the lab as a PNG-packed copy for an inline frame
+python3 extract.py  # write data.json
+python3 sessions.py  # write sessions.json
+python3 sessions.py check  # compare with full JSON
+python3 multi.py  # write multi.json
+python3 build.py  # build pages and themes
+python3 inline_pack.py  # pack the lab into a PNG
 ```
 
-Open any of the written pages in a browser. They are single files with their data inside.
+Open any page in a browser. Data, styles and scripts are embedded, with no network requests.
 
 ## Under the hood
 
-Everything is Python's standard library. The sources are opened read-only, and the pages are written as single HTML files with their styles, script and data inline.
+Python’s standard library reads the sources without modifying them.
 
-- segs.py: hands-on segments and the category rules, shared by the other scripts
-- extract.py: SQLite queries on the activity log plus diary facts, a copy of the browser history and shell history, reduced to one JSON file
-- sessions.py: regular expressions over raw session lines, with a full JSON parse only for prompt lines
-- multi.py: joins media samples, one per player per 30 seconds, to the window that was in front
-- build.py: computes every number in the text, draws the report's charts as inline SVG, and fills the story and lab templates, whose charts are drawn in the page
-- The lab: the same data as a spiral, a ridgeline, an orbit, a day dial that plays, a river, a constellation and a city
-- inline_pack.py: builds the PNG by hand with `zlib` and `struct`: a length, a checksum and the JSON payload as RGB pixels
+- segs.py: Shared timing and category rules
+- extract.py: Joins Selflog SQLite activity with diary facts, copied browser history and shell history.
+- sessions.py: Scans raw lines with regular expressions and fully parses prompt lines.
+- multi.py: Matches each player’s 30-second samples to the front window.
+- build.py: Calculates figures and draws inline SVG report charts. Story and lab charts render in the browser.
+- inline_pack.py: Uses `zlib` and `struct` to encode a length, checksum and JSON payload as RGB pixels.
 
 ## Where it stands
 
-A one-off analysis dated early December 2026. The period, the category rules and the project labels are written into the scripts for my own logs, so it is not reusable as it stands.
+One-off analysis from early December 2026. Hard-coded dates, categories and project labels tie it to my logs. The report closes with the sources and their blind spots.
 
-The pages hold personal data and stay private; nothing is published. The report itself ends with a section on what it is built from and what the logs cannot see.
+All pages contain personal data and remain private and unpublished.
 
 ## Availability
 

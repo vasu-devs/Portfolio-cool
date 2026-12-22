@@ -1,32 +1,32 @@
 # Illustrated portfolio
 
-An illustrated portfolio with project case studies
+Browse illustrated project posters and open a case study on the same page
 
 Creative · Website study · 2026
 
 ## What it is
 
-This single-page portfolio gives projects two levels of detail. You can scan the illustrated selection, then open one project for a longer case study without working through the entire collection.
+This single-page portfolio lets you scan illustrated projects and open a longer case study for the one that catches your eye. The poster illustrations replaced a 3D stack.
 
 ## What it does
 
-- **Two reading paths.** The main selection opens into case studies. A second section shows additional work before the experience and technology sections.
-- **Keyboard access.** A skip link moves focus to the start of the main content, past the navigation.
-- **Smaller screens.** A mobile pass brought the opening words forward and enlarged touch targets.
+- **Explore further.** A second selection of work leads into experience and technology sections.
+- **Skip navigation.** A keyboard link moves focus straight to the main content.
+- **Read on a phone.** The opening words appear sooner and the controls have larger touch targets.
 
 ## How it is used
 
-1. Use the work section to pick a project and open its case study.
-2. Return to the overview to compare other work, then continue to experience and the tools used.
+1. Choose a project in the work section to open its case study.
+2. Return to compare projects or continue to experience and tools.
 
 ## Under the hood
 
-- Page structure: React components divide the page into the introduction, work, experience, stack and contact sections.
-- Selection: The page holds the selected project in state. The work section sets it and the case study reads it.
+- Structure: React components divide the introduction, work, experience, stack and contact sections.
+- Selection: The work section sets the selected project in page state. The case study reads that selection.
 
 ## Where it stands
 
-The design changed during development. Poster illustrations replaced a 3D stack, and a later pass carried the artwork’s colours into print.
+A later revision carried the colours of the illustrations into print.
 
 ## Availability
 

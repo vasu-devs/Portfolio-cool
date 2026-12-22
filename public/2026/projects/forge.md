@@ -1,33 +1,33 @@
 # Forge
 
-Trace code dependencies and plan changes with Claude Code
+Map imports and carry lessons between Claude Code sessions
 
 AI · Public source · 2026
 
 ## What it is
 
-Forge is a plugin for Claude Code: 16 skills that cover the phases of software work, from understanding a codebase to shipping a change, plus hooks that learn from your sessions and keep a dependency map of the repository.
+Forge gives Claude Code 16 skills for taking a change from the first look at unfamiliar code through review and release. It also watches for lessons worth carrying into the next session. A rule about a particular project stays with that project.
 
-The README aims it at people who juggle several skill packs and want one set instead. The skills trigger by phase and hand off to each other: understand, brainstorm, architect, plan, tdd, debug, review, verify, ship. The ideas come from six open projects credited in `CREDITS.md`; that file states the wording and scripts are original.
+Six open projects inspired the skills. `CREDITS.md` lists them. The scripts and wording are original.
 
 ## What it does
 
-- **A skill for each phase.** understand, brainstorm, architect, plan, tdd, debug, review, verify and ship form the main chain. orchestrate, eval, design-ui, principles, learn, recall and graph sit beside it. Each appears as `forge:<name>`.
-- **Rules you can check.** The skills are written as hard rules. tdd: no production code without a failing test first. debug: no fix before a root cause, and after three failed fixes stop and question the design. brainstorm: no implementation until you approve a written spec.
-- **Learns from your sessions.** A hook logs each Edit, Write and Bash action. After 8 new actions, a background `claude -p` call reads the recent transcript and extracts lessons as pairs: a trigger and what to do.
-- **Filters what it keeps.** A lesson is dropped if its confidence is under 0.6, if it is too short, if it matches a list of platitudes or, for global lessons, if it contains a path, a file name or a version number. At most four project and three global lessons survive a run.
-- **Two tiers of memory.** Project instincts load only in the repository they came from. Global lessons are anonymised, load everywhere and are also written to a readable `LESSONS.md`. At session start the highest-confidence ones are injected: 12 project and 15 global by default.
-- **Live code map.** `graph.js` builds an import graph of the repository and patches it after every turn, reparsing only files whose modified time or size changed. It reports the most-imported files, modules, import cycles, dead files and what a change to one file would reach.
-- **Recall of past chats, opt-in.** After one `npm install` in the `memory` folder, each finished session is summarised by a `claude -p` call and stored with a local embedding, along with up to six memories. `forge:recall` searches them and gives a `claude --resume <id>` line for each hit. A short profile of how you work is rebuilt every three indexed sessions by default.
-- **Three off switches.** `FORGE_AUTOLEARN=off` stops the distiller, `FORGE_GRAPH=off` stops the code map and `FORGE_AUTOINDEX=off` stops session indexing and its model calls. Every hook script exits cleanly on error, so a failure never blocks a tool call.
+- **Follow a change.** Skills hand off from understand through brainstorm, architect, plan, tdd, debug, review, verify and ship.
+- **Set stopping points.** Brainstorm calls for an approved written spec. The testing skill requires a failing test first, and debugging calls for a root cause and a design review after three failed fixes.
+- **Extract lessons.** After 8 new Edit, Write or Bash actions, `claude -p` looks for pairs of triggers and actions.
+- **Filter suggestions.** Short, generic lessons and scores below 0.6 drop out. Global lessons also face checks for paths, filenames and versions. Each pass keeps up to four project and three global lessons.
+- **Start a session.** By default Forge loads the 12 highest-confidence project lessons and 15 global ones.
+- **Trace dependencies.** After each turn `graph.js` reparses imports where size or modification time changed. Explore cycles, unused files and the reach of a proposed edit.
+- **Recall a chat.** Run `npm install` in `memory` to index summaries and up to six memories per session. `forge:recall` returns matches with `claude --resume <id>`. The profile refreshes every three indexed sessions by default.
+- **Switch off hooks.** `FORGE_AUTOLEARN=off` stops lesson extraction, `FORGE_GRAPH=off` stops mapping and `FORGE_AUTOINDEX=off` stops indexing and its separate model calls.
 
 ## Run it
 
-Needs Claude Code 2.1 or newer, Node.js on your `PATH` and a signed-in `claude` CLI. The background learner calls `claude -p` on your own plan, and so does session indexing if you turn on recall.
+Use Claude Code 2.1 or newer, Node.js on your `PATH` and a signed-in `claude` CLI. Learning and optional indexing both use your plan.
 
-1. In Claude Code, add the marketplace and install the plugin with the two commands below.
-2. Run `/reload-plugins` or restart Claude Code, then check that `claude plugin list` shows forge.
-3. Work as usual. Skills trigger by phase, or call one yourself, for example `/forge:debug`.
+1. Install the plugin in Claude Code.
+2. Run `/reload-plugins` or restart. Check `claude plugin list`.
+3. Let skills trigger by phase or call `/forge:debug` directly.
 
 Install
 
@@ -36,22 +36,18 @@ Install
 /plugin install forge@forge
 ```
 
-The README also offers cloning the repository into your Claude Code skills folder. The manual `forge-store` and `forge-mem` commands assume that layout.
-
-To make the learner run less often, raise `FORGE_LEARN_EVERY`. `FORGE_LEARN_MODEL` picks the model; the default is Claude Haiku 4.5.
+Manual `forge-store` and `forge-mem` commands assume a clone in the skills folder. Raise `FORGE_LEARN_EVERY` for fewer calls. `FORGE_LEARN_MODEL` defaults to Claude Haiku 4.5.
 
 ## Under the hood
 
-Four Claude Code hooks call small Node scripts, and everything they write stays in a `forge-data` folder inside your Claude Code config folder. The core scripts have no dependencies. The recall add-on adds one, `@huggingface/transformers`, to run the embedding model `Xenova/all-MiniLM-L6-v2`.
-
-Scripts do the plumbing and a code gate checks what the model returns. The distiller cannot trigger itself: its child process carries an environment flag, and the Stop hook exits when it sees that flag.
+Four Node hooks store data in `forge-data` and exit cleanly on error. An environment flag prevents the learner from triggering itself. Only recall needs a dependency, `@huggingface/transformers`, for local embeddings with `Xenova/all-MiniLM-L6-v2`.
 
 - PostToolUse: `log-tool-use.js` appends one JSON line per Edit, Write or Bash: the file path, or the command cut to 200 characters
-- Stop: `stop-autolearn.js` starts `graph.js update` and, once enough actions have built up, `distill.js`; both run detached
+- Stop: `stop-autolearn.js` starts `graph.js update` and, once enough actions have built up, `distill.js`. Both run detached
 - Distiller: `distill.js` sends the last 50 transcript messages to `claude -p`, parses the JSON reply and applies the gate in `lib.js`
 - SessionStart: `inject-instincts.js` injects the profile, the code map snapshot, global lessons and project instincts
 - SessionEnd: `session-index.js` indexes the finished session, only if the memory add-on is installed
-- Code map: `graph.js`: import extraction by regular expression for JS and TS, Python, C and C++, Ruby and Rust; tsconfig path aliases; Tarjan's algorithm for cycles; atomic writes
+- Code map: `graph.js` extracts imports by regular expression for JS, TS, Python, C, C++, Ruby and Rust. It resolves tsconfig aliases, detects cycles with Tarjan’s algorithm and writes updates atomically.
 - Memory add-on: `memory/forge-mem.mjs` and `lib-mem.mjs`: JSONL files, cosine similarity, and a score that mixes recency, importance and relevance
 - Skills: 16 `SKILL.md` files under `skills/`
 
@@ -65,9 +61,9 @@ Languages in the public source · JavaScript
 
 ## Where it stands
 
-The plugin manifest says version 2.1.0; there are no tagged releases. MIT licensed. 28 commits, 27 on 6 June 2026 and one on 7 June.
+Version 2.1.0, MIT licensed, with 27 commits on 6 June 2026 and one on 7 June. No tagged releases or affiliation with Anthropic.
 
-Limits the README states: the code map follows static imports only, so dynamic dispatch and monorepo workspace imports are missed, and Go, Java, Kotlin, PHP, C# and Swift files appear as nodes with no edges. Anonymising global lessons is best effort, so read `LESSONS.md` before you share it. The observation log holds raw commands and paths. The project is not affiliated with Anthropic.
+The map follows static imports only. It misses dynamic dispatch and workspace imports in monorepos. Go, Java, Kotlin, PHP, C# and Swift appear without edges. The log contains raw commands and paths. Anonymisation can miss details, so check `LESSONS.md` before sharing.
 
 ## Source
 

@@ -1,23 +1,23 @@
 # LaptopGuard
 
-Keep two large Windows builds from starting at the same time
+Run one guarded Windows build at a time and check disk space before it starts
 
 Tools · Local work · 2026
 
 ## What it is
 
-LaptopGuard checks free disk space before a Windows development job starts. If a build already holds the lock, a second guarded build has to wait. Low memory produces a warning, so the developer can still run a smaller job.
+LaptopGuard keeps Windows builds from overlapping when you launch them through its PowerShell wrapper. Low memory triggers a warning so you can still run a smaller job. Low disk space blocks the start.
 
 ## What it does
 
-- **Check the disk.** The launcher refuses a new guarded job when the system drive has less than 25 GiB free.
-- **Separate warnings from refusals.** The checker can return a memory warning and still allow a job. Exit code 2 means a blocking condition was found. Code 3 means the check failed.
-- **Keep builds apart.** A lock belongs to the running job for the duration of the command. The launcher releases it even when the command fails.
-- **Set a default for Node.** The wrapper supplies a 4096 MiB limit for the old generation of the JavaScript heap unless the environment already specifies one. An explicit command-line setting can override the default.
+- **Disk space.** The system drive needs at least 25 GiB free.
+- **Exit codes.** Code 2 means a condition blocks the job. Code 3 means the check itself failed.
+- **Build lock.** The wrapper releases the lock even if the command fails.
+- **Node heap.** The default old-space limit is 4096 MiB unless the environment sets one. A command-line limit takes precedence.
 
 ## How it is used
 
-For example, a developer can run the TypeScript checker through the wrapper. The executable and its arguments are passed separately.
+Pass the executable and arguments separately, as in this TypeScript check.
 
 ```
 .\Start-GuardedJob.ps1 -FilePath 'node.exe' -JobArguments @('node_modules/typescript/bin/tsc', '--noEmit')
@@ -25,12 +25,12 @@ For example, a developer can run the TypeScript checker through the wrapper. The
 
 ## Under the hood
 
-- Admission: The checker reports blocking reasons separately from memory warnings. The launcher reads the policy on every run.
-- Scope: A Windows mutex, a lock shared within the session, lets only one guarded command run at a time.
+- Policy: The launcher rereads the policy on each run and separates warnings from blocking conditions.
+- Lock: A Windows mutex lets only one guarded command run at a time in each session.
 
 ## Where it stands
 
-These PowerShell scripts were written for one Windows laptop in September 2026. A command started outside the wrapper can still run alongside a guarded build. The wrapper does not monitor memory growth or supervise detached processes.
+Written for one Windows laptop in September 2026. Commands outside the wrapper can overlap. It neither tracks memory growth nor supervises detached processes.
 
 ## Availability
 

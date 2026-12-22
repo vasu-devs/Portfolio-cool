@@ -1,52 +1,47 @@
 # Vasu Notebook
 
-Illustrated notebook covers and a 3D preview
+Preview six notebook engravings in 3D and print a full-size tracing stencil
 
 Creative · Local work · 2026
 
 ## What it is
 
-Vasu Notebook is a set of engraving designs for the cover of a notebook, each one drawn as a full-size vector file, modelled in 3D and laid out as a printable tracing stencil. An offline web page shows the notebook in 3D, so a design and a finish can be judged before anything touches the real cover.
-
-It is a design kit, not an app: drawings, models, stencils and a viewer for one notebook of 152.4 × 215.9 mm (6 × 8½ in).
+Vasu Notebook lets you compare engraving designs on a 3D notebook before tracing one onto a real cover. One design turns 52 weeks of GitHub contributions into bars. Square-root scaling and a minimum height keep even the quietest weeks visible. The kit fits a 152.4 × 215.9 mm cover, or 6 × 8½ inches.
 
 ## What it does
 
-- **Six engravings in one viewer.** The main viewer switches between six cover designs. Choosing one swaps the model and a short note beside it that explains the design.
-- **Three finishes.** Each engraving can be shown filled in gold, filled in silver, or unfilled, which is pressed into the cover without colour.
-- **A close view of the engraving.** Inspect engraving moves in on the mark. The close view pans with Shift and drag, and on two of the designs one finger pans it on a touch screen.
-- **Turn, zoom and flip.** Drag to turn, scroll or pinch to zoom, and flip the book over with one button. The arrow keys, plus and minus, Home and Enter do the same from the keyboard.
-- **Stencils at actual size.** Each design has an A4 tracing PDF with a 50 mm bar to measure after printing. Some designs add separate sheets for a transfer in two passes, main shapes first and finer lines second, with grey lines for alignment.
-- **Files for other tools.** Every design also comes as an SVG with a full-cover artboard and as a GLB model with the engraving recessed. Blender scenes hold the models with their studio lighting and camera.
-- **One design drawn from data.** One engraving draws 52 weeks of GitHub contribution counts as a row of bars. The weekly counts are square-root scaled above a minimum height, so the quietest weeks stay visible.
-- **More sets.** A second set of seven covers has its own viewer and an eight-sheet stencil PDF. Two further sets, a single cover and seven more marks, carry personal stories and are not described here.
+- **Compare designs.** Switch among six engravings to change the model and its accompanying note.
+- **Choose a finish.** Try gold, silver or an unfilled impression pressed into the cover.
+- **Inspect the mark.** Choose Inspect engraving and pan with Shift and drag. Two designs also support one-finger panning.
+- **Turn the book.** Drag to rotate, scroll or pinch to zoom and press a button to flip. Keyboard controls include arrows, plus, minus, Home and Enter.
+- **Trace in stages.** Some A4 PDFs split the transfer into main shapes and fine lines. Grey guides align the passes.
+- **Use other tools.** Each design has a full-cover SVG and a recessed GLB model. Blender scenes include studio lighting and a camera.
+- **Explore another set.** Seven further covers share a separate viewer and an eight-sheet stencil PDF.
 
 ## How it is used
 
-The viewer is a single file that opens in any browser with WebGL 2. It needs no server and no network.
+Open the standalone page in a WebGL 2 browser. It works offline without a server.
 
-1. Open the viewer and pick an engraving and a finish.
-2. Drag to turn the notebook, scroll or pinch to zoom, and choose Inspect engraving for the close view.
-3. Print that design's tracing sheet on A4 at actual size and check that the bar measures 50 mm.
-4. Trace only the black artwork, and test the finish on a hidden spot or a matching scrap before working on the cover.
+1. Pick a design and finish.
+2. Turn the notebook and inspect the engraving up close.
+3. Print the A4 tracing sheet at 100% and measure the 50 mm bar.
+4. Trace only black artwork. Test the finish on a hidden spot or matching scrap first.
 
 ## How it works
 
-The viewer uses no 3D library. All six models are packed into one gzip-compressed buffer of 16-bit values that sits inside the page as base64. The browser unpacks it with `DecompressionStream` and the page draws it with its own WebGL 2 shaders.
+All six models fit in a single gzip-compressed buffer of 16-bit values embedded as base64. The browser unpacks it with `DecompressionStream` and draws it with custom WebGL 2 shaders without a 3D library.
 
-- Mesh: seven parts: the page block, ribbon and most of the binding are shared, and each design adds its own cover
-- Shading: one vertex and one fragment shader; face normals are computed in the page, and a noise function gives the cloth its grain
-- Materials: a number on each face selects cover cloth, page edges or the engraving fill, and a uniform switches the finish
-- Shadow: a blurred HTML element moved with the same rotation as the model
-- Models: kept as Blender scenes and GLB files; the 14 mm thickness and the 0.18 mm recess are estimates for the preview
-- Stencils: A4 PDFs at 100%, with the cover frame and a 50 mm scale bar
-- Lettering: Brahmi letters set in Noto Sans Brahmi
+- Mesh: Seven parts share the page block, ribbon and most of the binding across interchangeable covers.
+- Cloth: The page computes face normals. A noise function adds grain.
+- Finish: Each face carries a material number and a shader uniform switches the fill.
+- Shadow: A blurred HTML element rotates with the model.
+- Lettering: Noto Sans Brahmi supplies the Brahmi letters.
 
 ## Where it stands
 
-The files are dated 12 December 2026. They are designs and previews: nothing on file records a cover being engraved.
+Unpublished local design kit dated 12 December 2026. There’s no record of a physical engraving.
 
-The gold and silver are simulated fills and the recess depth is a visual choice, not an instruction for how deep to cut. The actual colour depends on the binding material. Nothing is published; the kit is a local folder.
+The 14 mm thickness and 0.18 mm recess are preview estimates only. Don’t use the recess as a cutting depth. Gold and silver are simulated and the actual colour depends on the binding.
 
 ## Availability
 

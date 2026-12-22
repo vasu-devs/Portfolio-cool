@@ -1,33 +1,33 @@
 # BookmarkBuddy
 
-Recover a saved page from a phrase, an idea or an image
+Find a bookmark by describing the idea or searching with an image
 
 AI · Bookmark manager · 2026
 
 ## What it is
 
-BookmarkBuddy is a searchable library for links, notes and files. If you remember a phrase, you can search the text. If you remember only what a page was about, a second search compares its meaning with your query.
+BookmarkBuddy finds saved links, notes and files even when you’ve forgotten the title. Describe the idea behind a page and the search compares its meaning with your query.
 
 ## What it does
 
-- **Save now, process later.** The browser extension captures a page. A background queue can add a title, summary, image and archive details after it appears in the library.
-- **Search by memory.** A query can combine keywords with meaning, dates and content type. There is also a search by image.
-- **Inspect a match.** Search results can show which words or tags matched. Open an item to check its notes, source and archive status.
+- **Save while reading.** The extension saves a page before a background queue adds its title, summary, image and archive details.
+- **Narrow the search.** Combine keywords and meaning with dates and content type, or search by image.
+- **See why it matched.** Results can highlight matching words or tags. Open a result for notes, source and archive status.
 
 ## How it is used
 
-1. Pair the extension with the library and save a page while reading it.
-2. Look it up first with a distinctive word from the title, then try a description of the idea without that word.
-3. Open the result and check the saved details. If the original page has disappeared, check whether a snapshot was captured.
+1. Pair the extension with the library and save a page.
+2. Try a distinctive title word, then describe the same idea without using that word.
+3. If the original has disappeared, look for a snapshot.
 
 ## Under the hood
 
-- Capture: A browser extension sends saves to a React library backed by Supabase. The library checks for updates while processing is in progress.
-- Retrieval: The search function separates filters from the query and sends keywords and a vector representing the query’s meaning to a database search. It adds match explanations to the results.
+- Capture: The React library checks Supabase for updates during processing.
+- Retrieval: The search function separates filters from the query. It sends keywords and a vector representing meaning to the database, then explains the matches.
 
 ## Where it stands
 
-A saved URL and a saved copy are different things. A link can be in the library while its archive is still pending or unavailable.
+Saving a URL doesn’t guarantee a copy. The archive may still be pending or unavailable.
 
 ## Availability
 

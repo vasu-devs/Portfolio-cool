@@ -1,18 +1,18 @@
 # DBCooker
 
-A redraw of a published SQLite benchmark
+Compare two coding agents on the same 25 SQLite functions
 
 Tools · Research note · 2026
 
 ## What it is
 
-This is one chart, not a project of mine. DBCooker is a research system that uses an LLM to write new built-in functions for database engines, described in a paper by Wei Zhou and co-authors. The chart redraws a single result from that paper's Figure 3.
+This chart compares how often two agents generated SQLite functions that compiled and passed their tests. Both used the same language model. DBCooker, designed to write built-in database functions, scored 88%. The general coding agent scored 60%.
 
-It has two rows of 25 blocks, one block for each SQLite function in the paper's real-world test. A block is filled when the generated function compiled and passed its tests. The top row is DBCooker and the bottom row is the general coding agent the paper compares it with, both running on the same model. The paper gives 88% for DBCooker and 60% for the other agent.
+Each row has 25 blocks, one per task. A filled block means the function passed both checks.
 
 ## Where it stands
 
-One small HTML figure, made on 14 December 2026. Those figures are the paper's. I did not run the benchmark, and there is no benchmark code, data or run of my own on file.
+I redrew one result from Figure 3 from the paper by Wei Zhou and co-authors as a single HTML chart on 14 December 2026. The system and results are theirs. I didn’t run the benchmark and have no benchmark code, data or runs of my own.
 
 ## Links
 

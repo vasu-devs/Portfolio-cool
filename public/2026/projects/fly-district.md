@@ -1,28 +1,27 @@
 # Fly District
 
-Watch a simulated fruit fly look for food and water in a 3D world
+Watch a simulated fruit fly inherit what the previous fly learnt
 
 Simulation · GitHub release · 2026
 
 ## What it is
 
-Fly District is a browser experiment that runs a fruit fly's measured brain wiring, a simulated fly body and a small 3D world together in one tab, so you can watch the fly look for food and water, rest, lay eggs and die. It extends webgpu-fly by Ahmet Barış Günaydın, which supplies the WebGPU simulation of the FlyWire connectome and the anatomical flybody running in MuJoCo; that project's history, licence and notices are kept in the repository.
+Fly District runs a fruit fly’s measured brain wiring and a simulated body in a 3D habitat in your browser. When a fly dies, its successor inherits what it learnt about steering and choosing goals, along with any lesions.
 
-My part is the habitat built on top of it, in seven commits in September 2026: senses, bodily needs, two online learners, a lineage that hands learned weights from one lifetime to the next, the instrument dashboard, and a “district” of six sponsorable placements with a test auction. It is a simulation informed by measured data, not a digital copy of a living fly.
+Ahmet Barış Günaydın’s webgpu-fly supplies the WebGPU brain simulation and the flybody model in MuJoCo. My seven commits in September 2026 added the habitat, senses, needs, learning, dashboard and test auction. The original history, licence and notices remain intact.
 
 ## What it does
 
-- **A whole connectome, live.** All 139,255 neurons and 15,091,983 connections of the FlyWire v783 graph run as leaky integrate-and-fire cells on the GPU. Every neuron is drawn at its measured position and again as one pixel in a matrix, lit by its simulated firing rate.
-- **A fly that has to survive.** Energy, hydration, rest, health and fertility drift over a lifetime of 240 habitat seconds. The fly has to reach food, water and shelter, carries pollen to a nursery and lays eggs; starvation, dehydration, exhaustion or old age end a life.
-- **Two learners.** A steering policy learns which way to turn from left-right differences in neural activity. A goal readout learns which of six goals to pursue from the fly's needs and the firing rates of neuron populations.
-- **Learning passed down.** At death both learners' weights, the journal and any lesions are archived and the next fly inherits them. The lineage panel compares early and late generations without calling it a controlled benchmark.
-- **Experiments by hand.** Give reinforcement, freeze learning, scale synaptic strength, pulse a single neuron or disconnect it, and watch what changes.
-- **Lifetime records.** Each life records its cause of death, attempted tasks, outcomes and inherited weight changes. Checkpoints autosave in the browser and export or import as JSON holding the latest 100 generations.
-- **A sponsorable district.** Six placements around the habitat (food, water, sport, video, rest and a nursery) can carry a brand's artwork, or a muted video clip on the cinema screen, won in a test auction with credits that have no monetary value. Price decides who holds a placement and never enters what attracts the fly.
+- **Watch neurons fire.** The GPU simulates 139,255 neurons and 15,091,983 connections from FlyWire v783. Firing rates light up measured neuron positions and a matrix with one pixel per neuron.
+- **Follow a life.** Over 240 habitat seconds the fly seeks food, water and shelter, carries pollen to a nursery and lays eggs. Hunger, thirst or exhaustion can cut life short.
+- **Learn to turn.** Differences in neural activity between left and right guide steering. A second learner weighs needs and firing rates to choose among six goals.
+- **Intervene.** Pulse or disconnect a neuron, change synaptic strength, give reinforcement or freeze learning.
+- **Compare generations.** Each life leaves a journal of tasks, outcomes, weight changes and cause of death. Browser checkpoints import and export the latest 100 generations as JSON.
+- **Bid for space.** Test credits buy six placements for artwork or muted cinema clips. Price decides whose artwork appears and has no bearing on what attracts the fly.
 
 ## Run it
 
-Open the website in a current Chrome or Edge with WebGPU and hardware acceleration. The first load downloads several hundred megabytes of model data, and speed depends on your GPU. To run it locally you need Node.js 22.18 or later.
+Use current Chrome or Edge with WebGPU and hardware acceleration. Expect several hundred megabytes on first load. Speed depends on your GPU. Local setup needs Node.js 22.18 or later.
 
 Locally
 
@@ -34,31 +33,30 @@ node tools/fetch-release-assets.mjs
 npm run dev
 ```
 
-Then open `http://127.0.0.1:4173`. The fetch step downloads the model release and checks each file against the SHA-256 hashes in `release-assets.json`. No API key or remote inference service is involved.
+Open `http://127.0.0.1:4173`. The download step checks SHA-256 hashes against `release-assets.json`. No API key or remote inference required.
 
 ## Under the hood
 
-Each control cycle runs senses, brain, steering, goal choice, body and life rules in turn. The measured parts are the wiring, the neuron classes and positions, and the body's meshes, joints and actuator layout. The neuron dynamics, sensory encodings, gait, life rules, rewards and both learners are authored models.
+Each cycle runs senses, brain, steering, goals, body and life rules in order. Measurements supply wiring, neuron classes and positions, meshes, joints and actuator layout. The dynamics, senses, gait, rewards, life rules and learners are models.
 
-- Brain: `src/sim.ts` and WGSL shaders on WebGPU: 5, 10 or 20 one-millisecond steps per cycle, with spike counts read back as rates
-- Senses: `src/senses.ts`: odour plumes drive 2,276 olfactory receptor neurons split into left and right, and a 64 × 16 retina render drives the optic lobes
-- Steering: `src/steer.ts`: a linear policy over seven bilateral features, trained with REINFORCE
-- Goals and life: `src/life.ts`: a linear Q-learner over 16 features, plus physiology, death and hatching
-- Body: flybody's 78 actuators in MuJoCo compiled to WebAssembly, run in a web worker with a tripod gait and velocity assistance
-- Rendering: Three.js
-- Marketplace: `src/market/`: an auction ledger in IndexedDB, kept in step across tabs with BroadcastChannel
-- Model files: the brain (126 MB), the flybody bundle (140 MB) and the compiled habitat (78 MB) live in a GitHub release and are verified at build time
-- Hosting: static files on Vercel; all computation happens in the visitor's browser
+- Brain: `src/sim.ts` and WGSL run leaky integrate-and-fire cells for 5, 10 or 20 one-millisecond steps per cycle.
+- Senses: `src/senses.ts` splits 2,276 odour receptors between left and right. A 64 × 16 retina drives the optic lobes.
+- Steering: `src/steer.ts` trains a linear policy on seven bilateral features with REINFORCE.
+- Goals: `src/life.ts` combines a linear Q-learner over 16 features with physiology, death and hatching.
+- Body: MuJoCo runs as WebAssembly in a worker. A tripod gait and velocity assistance guide 78 actuators.
+- Display: Three.js renders the habitat locally. Vercel serves static assets.
+- Auction: IndexedDB stores bids and BroadcastChannel synchronises tabs.
+- Assets: The build verifies the brain (126 MB), flybody (140 MB) and habitat (78 MB).
 
 Tools and techniques · TypeScript, WebGPU, Three.js, MuJoCo, Vite, Simulation
 
 ## Measured
 
-- 358.5 ms: per control cycle with physics in 128-step batches, down from 528.0 ms with synchronous physics
-- 488 ms: per cycle in a later run after the body moved into a worker (384 ms in another run); no main-thread task over 50 ms was recorded during it
-- 13.25 ms: per neural step on a laptop CPU with two threads, from the Rust benchmark over 2,000 steps: brain only, 1% of neurons stimulated
+- 358.5 ms: per control cycle with physics in 128-step batches
+- 488 ms: per cycle with a body worker, 384 ms in another run
+- 13.25 ms: per neural step on the CPU, brain only
 
-From `PERFORMANCE.md`, all on one laptop. The first two are wall-clock times per control cycle in the browser on Intel integrated graphics at 1280 × 720, pace 3 and a 10 ms neural window; they are not frame rates. The third is a separate CPU benchmark of the brain alone. The file says none of these supports a real-time claim.
+One laptop. Browser cycles used Intel integrated graphics at 1280 × 720, pace 3 and a 10 ms neural window. Synchronous physics took 528.0 ms. The worker run recorded no main-thread task over 50 ms. A separate Rust benchmark used two CPU threads for 2,000 steps with 1% of neurons stimulated.
 
 ## What changed
 
@@ -106,9 +104,9 @@ The result is a property of my software. It says nothing about whether biologica
 
 ## Where it stands
 
-One release, models-v1, on 15 September 2026. It holds the model files and is not a version of the app. The code is MIT; flybody and MuJoCo are Apache 2.0, and the FlyWire and MANC data and the walking policy keep their CC BY terms.
+The only release, models-v1 on 15 September 2026, contains model assets alone. The code uses MIT, flybody and MuJoCo use Apache 2.0, and FlyWire, MANC and the walking policy retain CC BY terms.
 
-The coupling of brain, body and world has not been biologically validated, and more generations do not guarantee improvement. Each browser runs its own lineage and the simulation stops when the tab closes; a shared, always-running server is planned but not connected. The marketplace is a device-local test with no accounts, no payment provider and no real money.
+The connection between brain, body and world lacks biological validation. Improvement across generations isn’t guaranteed. The lineage comparison is uncontrolled. Each lineage runs in one browser and stops when the tab closes. A shared server is planned only. The auction stays on the device with no accounts, payment provider or real money. The timings don’t establish real-time performance.
 
 ## Links
 

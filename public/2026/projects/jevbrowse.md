@@ -1,46 +1,45 @@
 # JevBrowse
 
-Let an agent act on a browser page and hand control back to you
+Ask a browser to fill a form and see which fields it’s unsure about
 
 AI · Source on file · 2026
 
 ## What it is
 
-JevBrowse is a Python library that lets an agent or a script drive a real browser by saying what it wants, such as “fill the login form with these values and sign in” or “is the order confirmation visible?”. It takes one indexed snapshot of the live page, asks a small decision model which control each request means, and carries the action out through Playwright.
+JevBrowse lets a Python script or agent control a browser by describing the controls it needs. If several buttons fit “Sign in”, it returns the candidates and their probabilities without clicking.
 
-It splits the work in two. The caller decides what to do and supplies the values. JevBrowse decides where on the page that lands and reports whether it worked, with probabilities and timings, so the caller can act on doubt instead of guessing. The decision model is Jev, TypeSafe AI's System One model, which only chooses among options and writes no text. When something needs a person, such as a captcha, it stops and hands the page over.
+The caller supplies the task and values. Jev, TypeSafe AI’s System One model, chooses among controls in a snapshot. Playwright performs the action and reports the outcome and timing.
 
 ## What it does
 
-- **Acts by description.** `open`, `click`, `type`, `fill`, `select`, `check`, `upload`, `press`, `scroll` and `navigate` take a short description (“Email”, “the Sign in button”) or an index such as `#12` from the latest page digest. `fill` grounds every field of a form in one request, then types each value.
-- **Checks and reads the page.** `assert` and `wait_for` return passed, failed or inconclusive with a probability. `extract` answers a question with one of a fixed set of options, a level on a scale or an exact regex match, never free prose.
-- **Says when it is unsure.** If several controls fit, or the best one is below the threshold, nothing is executed and the result is `ambiguous` with the candidates and their probabilities. If nothing fits, the result is `none`.
-- **Asks before irreversible actions.** Before a click, a risk question asks whether the action looks irreversible, such as pay, delete or send. By default it then returns `needs_confirmation` with a one-time token, and the caller must repeat the same call with the token.
-- **Hands captchas to a human.** It detects hCaptcha, reCAPTCHA and Turnstile widgets in code and never tries to solve them. A submit that one blocks returns `needs_human`; `wait_for_human` then blocks, with a screenshot, until the person has finished or `resume` is called.
-- **Works in your own browser.** It can attach over the DevTools protocol to a Chrome or Edge you already have open, reuse its tabs and logins, and disconnect afterwards without closing anything it did not launch.
-- **Stays inside limits you set.** A domain allowlist refuses navigation and clicks that would leave it. Uploads are only allowed from one named folder. Password fields are always masked, and an option masks every value the session has typed before anything is sent to the model.
-- **Four ways in, one runtime.** A Python SDK in async and sync forms, an MCP server with 24 tools over stdio or HTTP, a command-line tool that prints JSON, and an HTTP JSON API with optional bearer-token auth.
+- **Target a control.** Use a label such as “Email” or a snapshot index such as `#12`. A single `fill` request identifies all fields before typing the values.
+- **Check the result.** `assert` and `wait_for` return passed, failed or inconclusive with a probability. `extract` returns a fixed choice, scale level or exact regex match.
+- **Handle doubt.** Competing or low-confidence matches return `ambiguous`. No match returns `none`.
+- **Confirm risky clicks.** If a click looks irreversible, such as paying, deleting or sending, the default response is `needs_confirmation`. Repeat the call with its one-time token.
+- **Hand over a captcha.** A blocking hCaptcha, reCAPTCHA or Turnstile returns `needs_human`. `wait_for_human` supplies a screenshot and waits for the person or a `resume` call. JevBrowse never solves captchas.
+- **Reuse a session.** Attach to Chrome or Edge over the DevTools protocol, use existing tabs and logins, then disconnect without closing the browser.
+- **Restrict access.** Limit navigation and clicks by domain and uploads to one folder. Password fields stay masked. Optionally mask all typed values before model calls.
+- **Choose an interface.** Use synchronous or asynchronous Python, 24 MCP tools over stdio or HTTP, a JSON command line or an HTTP JSON API with optional bearer authentication.
 
 ## How it is used
 
-1. Ask the runtime for a snapshot of the current page. Identify the target by its label or its index in that snapshot.
-2. Request a single interaction. If the result is ambiguous, inspect the candidate controls before continuing.
-3. Check the result against the next page state. Hand the browser to a person if the flow requires human verification.
+1. Take a snapshot and identify a control by label or index.
+2. Request one action. Inspect competing matches before proceeding.
+3. Check the next page state and hand over any human verification.
 
 ## Under the hood
 
-The safety of the design rests on one rule: the model only ever picks from candidates that the code produced. No selector, script, URL or free text from a model reaches the browser, and every answer is validated before use; unknown ids, non-finite numbers and probabilities that do not add up are rejected with no action taken.
+The model can only choose from options the code supplies. Unknown IDs, non-finite numbers and invalid probability totals stop the action. The browser never receives model-written scripts, selectors, URLs or prose.
 
-The second rule is freshness. Immediately before any input the target's fingerprint is checked again. A decision that has gone stale is thrown away, and a browser action is never retried. The README credits the jev-ultrafast project from browser-use as the precedent for the atomic snapshot and the freshness guards.
+Immediately before input, the runtime checks the target’s fingerprint again. It discards stale decisions and never retries a browser action. The snapshot and freshness checks follow the precedent set by jev-ultrafast from browser-use.
 
-- Snapshot: `browser/snapshot.js`, run with a single `page.evaluate`: indexed controls, visible text and freshness fingerprints in one read, including open shadow roots and same-origin iframes
-- Driver: `browser/playwright_driver.py`: async Playwright on Chromium, with input sent through CDP
-- Decision providers: `typesafe` (every decision goes to Jev, pinned to `jev-1.13.0`), `hybrid` (a unique exact name match is answered locally, the rest goes to Jev), `heuristic` (offline) and `replay` (recorded fixtures, used by the tests)
-- Runtime: `runtime/runtime.py`: the `BrowserRuntime` class, with the policy engine, evidence, upload checks and JSONL tracing beside it
-- Caches: a snapshot cache and a cache for read-only decisions, both keyed to a marker of the page's content and dropped when it changes; nothing is kept on disk or shared between sessions
-- API layer: `api/cli.py`, `api/mcp_server.py` and `api/http_server.py` (FastAPI), all calling the same runtime; errors carry stable codes and no stack traces
-- Regex extraction: runs in a child process that is killed after 2 seconds, because Python's `re` holds the interpreter lock and a thread timeout could not stop a runaway pattern
-- Tests: pytest: unit tests, and browser tests in headless Chromium against 16 local fixture pages; none call a paid API
+- Snapshot: `browser/snapshot.js` reads controls, visible text and fingerprints in one `page.evaluate`, including open shadow roots and same-origin frames.
+- Driver: Async Playwright controls Chromium through CDP.
+- Providers: `typesafe` uses `jev-1.13.0`. `hybrid` handles unique exact names locally. `heuristic` works offline and `replay` uses recorded examples.
+- Runtime: `BrowserRuntime` handles policy, evidence, upload checks and JSONL tracing across all interfaces.
+- Caches: Page changes clear snapshots and read-only decisions. Both stay in memory within one session.
+- Regex: A child process stops after 2 seconds. A thread timeout can’t interrupt a runaway pattern while Python’s `re` holds the interpreter lock.
+- Tests: pytest covers units and 16 local fixture pages in headless Chromium without paid API calls.
 
 Tools and techniques · Python, Playwright, MCP, Browser Automation, AI Agent Development, FastAPI
 
@@ -53,13 +52,13 @@ Tools and techniques · Python, Playwright, MCP, Browser Automation, AI Agent De
 - 63 ms: median snapshot of a page with 300 inputs
 - 98%: line coverage at the first measurement, with 371 tests passing
 
-From the project's evaluation notes of 27 September 2026, on one Windows 11 laptop against local fixture pages. The live figures come from a single run with Jev, so they are indicative and not a benchmark.
+Local fixture pages on one Windows 11 laptop, 27 September 2026. Live timings come from a single Jev run and are indicative only.
 
 ## Where it stands
 
-Version 0.1.0, built in five commits on 27 September 2026, in a private repository. The last commit message puts the test suite at 504 tests.
+Version 0.1.0 spans five private commits on 27 September 2026. The final reported suite size was 504 tests.
 
-The README lists the limits. There is no vision, so canvas interfaces and image-only buttons without accessible names are out of scope. Closed shadow roots and cross-origin iframes are not indexed, only reported. Uploads need a real file input. A hostile page can tamper with the snapshot helper, and no isolation is claimed. Jev does not count, compare dates or do arithmetic, so that stays with the caller. Grounding accuracy has not been measured on a labelled set, and the only live timings are the single run above.
+There’s no vision support for canvas or unlabelled image buttons. Closed shadow roots and cross-origin frames are reported without indexing. Uploads require a real file input. A hostile page can alter the snapshot helper. There’s no isolation. The caller handles counting, date comparisons and arithmetic. Control selection accuracy hasn’t been measured on a labelled set.
 
 ## Availability
 

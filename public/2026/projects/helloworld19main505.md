@@ -1,12 +1,12 @@
 # helloworld19main505
 
-A starter folder with a name and an icon
+A T3 Code workspace with a name and an icon
 
 Simulation · Workspace only · 2026
 
 ## What it is
 
-HelloWorld19Main505 is a workspace created in T3 Code. The README names it and displays its icon. There is no application code, design brief or example to run in this copy.
+HelloWorld19Main505 is a T3 Code workspace with a name and an icon. It has no application code, design brief or runnable example.
 
 ## Availability
 

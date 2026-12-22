@@ -1,43 +1,41 @@
 # Job Scraping Agent
 
-Collect job listings from several feeds and remove duplicates
+Rank public job listings and catch duplicates across feeds and repeat runs
 
 Work · Source on file · 2026
 
 ## What it is
 
-Job Scraping Agent is a Python library that collects job postings from many public sources in one call and returns them de-duplicated, scored and ranked as structured data. It can be called from Python, run from the command line or a scheduler, or handed to an AI model as a tool.
+Job Scraping Agent combines public job feeds in one Python call and recognises the same opening behind different tracking links. With SQLite it also remembers which openings appeared on earlier runs.
 
-The sources are public job data: the listing endpoints of ten applicant-tracking platforms, remote job-board APIs, community hiring threads, national job APIs, any RSS feed and user-defined JSON endpoints. No language model is needed for any of those.
+Ten applicant-tracking platforms, remote boards, community threads, national job APIs, RSS feeds and custom JSON endpoints work without a language model.
 
 ## What it does
 
-- **One target string per source.** A source is written as a short descriptor such as `greenhouse:<company>`, `hn`, `reddit:<sub>` or `rss:<feed-url>`. The registry turns each string into an adapter, and a plain URL is matched to the right adapter by its host.
-- **The same clean-up for every source.** Adapters only fetch and map raw fields. One shared pipeline then fills in tech stack, location, salary, remote flag and seniority from the text, so every source produces the same record.
-- **Freshness tiers.** Each posting is classed by age as `realtime` (24 hours or less), `recent` (7 days), `aging` (30 days), `older` or `unknown`. By default nothing is dropped for age; old postings are kept and labelled.
-- **Region tagging.** Each posting is tagged `us`, `remote`, `intl` or `unknown`. The command line keeps US and remote-friendly postings unless `--global` is passed.
-- **A neutral quality score.** A 0 to 100 score for how complete a posting looks. Length, a named company, a location, a disclosed salary and a recognised tech stack add points; a stale date and phrases such as “unpaid” or “registration fee” take them away. It does not score fit to a candidate.
-- **De-duplication across sources and runs.** Postings are keyed by a canonical URL with tracking parameters removed. With a SQLite store, a later run returns only postings it has not seen before.
-- **Watch mode.** `--watch` polls on a loop and writes each new posting as one JSON line. The interval has random jitter, halves after a cycle that found new postings, never goes below 60 seconds, and backs off up to eight times when a cycle fails or every source errors.
-- **Three ways in for other software.** An MCP server over stdio with `scrape_jobs`, `query_jobs` and `db_stats`; tool schemas for a model's tool-use loop; and a FastAPI service with `/scrape`, `/jobs/query`, `/stats` and `/health`.
+- **Choose sources.** Use `greenhouse:<company>`, `hn`, `reddit:<sub>` or `rss:<feed-url>`. A plain URL selects an adapter by host.
+- **Compare listings.** Adapters fetch and map fields. Shared rules extract technologies, location, pay, remote status and seniority from text.
+- **Check age.** `realtime` covers 24 hours, `recent` 7 days and `aging` 30 days. Other listings get `older` or `unknown`. Age alone excludes nothing by default.
+- **Choose regions.** Tags are `us`, `remote`, `intl` and `unknown`. The command line keeps US and remote-friendly listings unless you pass `--global`.
+- **Score completeness.** The 0 to 100 score rewards detail, company, location, salary and recognised technologies. Stale dates, “unpaid” and “registration fee” cost points. Candidate fit isn’t scored.
+- **Remove repeats.** Stripping tracking parameters gives each posting a canonical URL for comparisons across sources and runs.
+- **Watch for changes.** `--watch` writes one JSON line per new posting. Polling adds random variation, halves the interval after new results and backs off up to eight times on failure. The minimum is 60 seconds.
 
 ## How it is used
 
-1. Choose a job board and a feed that may list the same opening. Set a keyword and a freshness limit.
-2. Check the counts from each source and the reasons for discarding postings. Compare the ranked results with the original URLs.
-3. For a recurring feed, see AgentRoster. It uses this same code and keeps a record of previous runs.
+1. Choose a board and feed that might overlap. Set a keyword and age limit.
+2. Check source counts, rejection reasons and ranked results against the original links.
+3. For recurring collections, AgentRoster uses the same code and records past runs.
 
 ## Under the hood
 
-Everything sits behind one entry point. Sources are fetched concurrently under a cap, and a source that fails is recorded as an error without stopping the others. Each posting then goes through enrichment, freshness, filtering, quality scoring and de-duplication before the list is ranked by score and then by date.
+Concurrent fetches run under a cap. A failing source records an error while others continue. After filtering and deduplication, results sort by score then date.
 
-- Sources: one adapter per source, each with a name and an async `fetch`; 35 adapter classes in `scraper/sources/`
-- HTTP client: a shared `httpx` client with `tenacity` retries on timeouts, 429 and 5xx responses, and a capped wait when a source sends Retry-After
-- Storage: SQLite in WAL mode, one row per canonical job, indexed on dates, company, source, seniority, score, freshness and region, with FTS5 full-text search and a LIKE fallback
-- Schema: versioned (currently 2); opening an older database adds the newer columns in place
-- Model surfaces: an MCP stdio server and JSON tool schemas that call the same functions as the command line
-- HTTP service: FastAPI on uvicorn, with an optional API key checked on every route except `/health`
-- Container: a Dockerfile that runs the service as an unprivileged user with the database on a mounted volume, and a Compose file with a health check and a smoke-test service
+- Sources: 35 adapter classes in `scraper/sources/` each provide a name and asynchronous `fetch`.
+- HTTP: A shared `httpx` client uses `tenacity` for timeouts, 429 and 5xx responses and caps Retry-After waits.
+- Storage: SQLite in WAL mode keeps one row per canonical job. FTS5 search falls back to LIKE. Schema version 2 adds missing columns in place.
+- Agents: JSON tool schemas and an MCP stdio server use the same functions as the command line. MCP exposes `scrape_jobs`, `query_jobs` and `db_stats`.
+- Service: FastAPI on uvicorn offers `/scrape`, `/jobs/query`, `/stats` and `/health`. An optional API key covers all except `/health`.
+- Container: Docker runs unprivileged with a mounted database volume. Compose adds a health check and smoke service.
 
 Tools and techniques · Python, API Integration, Web Scraping, FastAPI, Database Design, httpx
 
@@ -47,9 +45,9 @@ When one job board changes its markup, an empty result from that board looks a l
 
 ## Where it stands
 
-The code was written in June 2026 in three commits: the library and command line, then the HTTP API and Dockerfile, then the Compose file and an end-to-end smoke test. The repository is private and has no release.
+Three private commits in June 2026. No release. The HTTP API smoke script is the only test. There are no unit tests.
 
-The web source, which reads arbitrary pages with a headless browser and a language model, ships with its extraction function left for the user to implement, and it stays off unless the browser option is turned on. The only test in the repository is the smoke-test script for the HTTP API; there are no unit tests.
+Arbitrary web pages need a headless browser and language model. That source is off unless explicitly enabled and its extraction function still needs implementing.
 
 ## Availability
 

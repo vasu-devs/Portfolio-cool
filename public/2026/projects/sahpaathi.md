@@ -1,33 +1,33 @@
 # Sahpaathi
 
-Mark a class register on the web and review attendance on mobile
+Take attendance for a class online and check one student’s record by phone
 
 Work · School management app · 2026
 
 ## What it is
 
-Sahpaathi brings school administration and a family’s view of school records into one system. Attendance shows the split clearly. A teacher needs a whole register, while a family needs the record for one student.
+Sahpaathi gives teachers a web register for the whole class and families a mobile view of one student’s attendance. Saving a register reports how many students were marked and how many absence notices were triggered.
 
 ## What it does
 
-- **Take attendance.** The web register loads an entry for each student. Staff edit the draft and save the set together. The result reports how many were marked and how many absence notices were triggered.
-- **Manage the school day.** The web workspace also covers admission, timetables, exams, fees and transport.
-- **Look up a record.** The mobile app has separate screens for attendance, fees and notices. A family can go straight to the record it needs.
+- **Mark a class.** Staff edit a draft entry for each student and save the register together.
+- **Manage the school day.** The web workspace covers admissions, timetables, exams, fees and transport.
+- **Check a record.** Families have separate mobile screens for attendance, fees and notices.
 
 ## How it is used
 
-1. Open the register for the class and date. Check the status beside each name before saving.
-2. Review the marked count and absence notification count separately.
-3. Use the attendance screen on the phone to look up the student’s record.
+1. Select a class and date and check each name before saving.
+2. Compare the marked and notification counts.
+3. Open attendance on the phone to review a student’s record.
 
 ## Under the hood
 
-- Web and mobile: The web pages handle batch edits. The mobile screens present a narrower set of records.
-- Service: Separate API modules handle attendance, communications and fees. The web client is generated from the API description so its request types follow that contract.
+- Web and mobile: Staff edit records in batches. Mobile screens focus on individual records.
+- Service: Attendance, communications and fees have separate API modules. Generating the web client from the API description keeps request types aligned.
 
 ## Where it stands
 
-A count of notifications triggered by the register does not confirm that every family received or read a message.
+The notice count can’t confirm delivery or tell whether a family read the message.
 
 ## Availability
 

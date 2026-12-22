@@ -1,27 +1,27 @@
 # devetp
 
-From a Maven build to a Tomcat web application
+Follow webappdemo.war from a Maven build into a Tomcat container
 
 Learning · Build study · 2026
 
 ## What it is
 
-This Java build study follows one file from a continuous integration job to a web server. The handoff is a WAR file, an archive that Tomcat can load as a web application.
+This Java build study follows a web application from Maven to Tomcat. The crucial detail is the name of the WAR archive. If Maven produces anything other than `webappdemo.war`, the container build can’t copy it.
 
 ## How it is used
 
-1. Start with JDK 17. Maven fetches dependencies before the test step.
-2. The workflow runs `mvn -B test`, then `mvn -B package`. Look for `webappdemo.war` in the build output.
-3. The container build copies that archive into Tomcat’s web applications directory. A missing or differently named archive would stop the copy.
+1. Start with JDK 17 and fetch the Maven dependencies.
+2. Run `mvn -B test`, then `mvn -B package` in continuous integration.
+3. Copy the archive into Tomcat’s web applications directory during the container build.
 
 ## Under the hood
 
-- Build contract: The Maven project defines the package. The workflow tells the runner how to produce it.
-- Runtime: The Dockerfile starts from Tomcat and expects the package to exist already. It contains no Maven build step.
+- Packaging: Maven defines the package. The workflow runs the build.
+- Runtime: The Dockerfile starts from Tomcat and expects a finished archive. It never runs Maven.
 
 ## Where it stands
 
-These files document the packaging process. They don’t establish what a visitor could do on a deployed site.
+The study covers packaging only. No deployment or visitor experience has been verified.
 
 ## Availability
 

@@ -1,56 +1,52 @@
 # Money Matters
 
-Personal income and spending maps
+Trace a chart back to the bank payments behind it
 
 Tools · Local work · 2026
 
 ## What it is
 
-Money Matters is a folder of private money tools I built for myself: a pipeline that turns a bank statement into checked rows, an audit board that accounts for where the money went, and a planning board laid out as a zoomable map of cards. Each board is a static page that opens in a browser.
-
-The data is my own and stays private, so this page describes how the tools work and nothing about what they show.
+Money Matters turns a bank statement into a map of spending you can explore down to individual payments. The parser decides whether money came in or went out by following the running balance. A misplaced column can’t change that decision.
 
 ## What it does
 
-- **Parses a statement and proves it.** The parser reads the statement as text and takes each row's direction from the running balance, not from the column it sits in. It stops on any row where the balance does not add up, then checks the row counts, both totals and the closing balance against the bank's own summary line.
-- **Names and sorts every row.** A rule list assigns a category, first match wins, and an alias list turns the bank's narration into the name I know the payee by. The audit pages share this one module.
-- **Accounts for every unit of money.** The audit's data build places everything that came in into exactly one pile and fails if the piles and the money in differ by one whole unit or more. It also asserts that transfers recorded by hand match the credits seen on the statement.
-- **An audit board.** A pan-and-zoom board with a flow diagram, month-by-month stacks, a dot timeline of every payment on a log scale, a chart of payment sizes, the biggest payments and a calendar heat map. Clicking anything lists the payments behind it.
-- **A cash forecast.** A set of sliders drives a month-by-month chart of cash at the end of each month, compared with the recent pace and with a one-month cushion.
-- **Who was it for.** On the breakdown and payments pages each expense has ticks for who it was for. The ticks are shared between the two pages, saved in the browser, and can be downloaded and loaded again.
-- **A planning board.** A second board shows a plan as cards in sections, with nine charts beside them. Zoomed out the sections are tiles; zooming in shows names and then steps. A side panel holds the reasoning, the steps, the evidence with links and what can go wrong.
-- **A password gate.** The planning board has a routing middleware that asks for HTTP Basic credentials on every request. The credentials are read from environment variables, compared in constant time, and nothing is served if either is missing.
+- **Check each row.** Parsing stops when a balance fails to add up. Row counts, both totals and the closing balance must agree with the bank’s summary.
+- **Recognise payees.** Aliases translate bank descriptions into familiar names. The first matching rule sets the category.
+- **Reconcile income.** Each incoming amount belongs to exactly one group. A gap of one whole unit or more fails the build. Hand-recorded transfers must match statement credits.
+- **Explore payments.** Click a flow diagram, monthly stack, log-scale timeline, size chart, large payment or calendar cell to see the underlying rows.
+- **Forecast cash.** Sliders compare projected month-end cash with recent spending and a one-month cushion.
+- **Mark expenses.** Tick who each payment was for. Both views share the browser record and support export and import.
+- **Explore a plan.** Zoom from sections to cards and steps alongside nine charts. Open the side panel for reasoning, evidence and risks.
+- **Control access.** The planning middleware checks HTTP Basic credentials in constant time on every request. Missing settings block access.
 
 ## How it is used
 
-The statement is first converted to text with `pdftotext -layout`. Then:
+Convert the statement with `pdftotext -layout`.
 
 ```
-python3 parse.py statement.txt   # text -> transactions.csv, checked against the bank's summary
-python3 categorize.py            # a category by month table in the terminal
-python3 -I build_data.py         # checked rows -> data.js for the audit board
-python3 -I where.py              # builds the "where the money went" page
+python3 parse.py statement.txt   # check transactions.csv
+python3 categorize.py            # monthly categories
+python3 -I build_data.py         # generate data.js
+python3 -I where.py              # build the breakdown
 ```
 
-Each board is then opened as a file in a browser. Scroll to zoom, drag to move, and click a chart, a section or a card. On the planning board `Ctrl K` searches, `0` shows everything and `Esc` closes the panel.
+Open either board in a browser. Drag to pan and scroll to zoom. On the planning board, `Ctrl K` searches, `0` fits the board and `Esc` closes the panel.
 
 ## Under the hood
 
-The boards are plain HTML with inline script and a `data.js` beside them: generated by a script for the audit board, edited by hand for the planning board. There is no framework and no build step. Pan and zoom on the audit board run from one animation-frame loop that smooths the zoom, glides on release and eases jumps.
+Both boards use plain HTML and inline scripts. The audit board reads generated `data.js` and smooths motion in a single animation loop. The planning board uses hand-edited data.
 
 - parse.py: one regular expression per statement line, a running-balance check per row and four assertions against the summary
 - categorize.py: the category rules and the payee aliases, imported by the audit scripts
 - build_data.py: groups categories into piles, flags a payment as refunded when the same amount comes back from the same payee within seven days, and writes the board's data
 - where.py: fills an HTML template to write a standalone page
 - Audit board: inline SVG charts, a panel of payments for whatever was clicked, pinch and drag with momentum
-- Planning board: the same chrome as Money Map: top bar, minimap, zoom bar and side panel; cards, sections and the timeline are lists in its data file
+- Planning board: A minimap, zoom controls and a side panel surround the cards, sections and timeline.
 - middleware.js: Vercel Routing Middleware with a matcher on every path and no-store headers
 
 ## Where it stands
 
-Built in October and November 2026 for my own accounts. The parser is written for one bank's statement layout, and the opening balance, the rules and some figures entered by hand are in the scripts, so it is not a general tool.
-
-Nothing here is published. The planning board's own README marks it private.
+I built these private, unpublished tools in October and November 2026 for my own accounts. They depend on one bank’s layout, a fixed opening balance, custom rules and hand-entered figures.
 
 ## Availability
 

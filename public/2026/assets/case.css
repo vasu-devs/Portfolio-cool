@@ -108,3 +108,14 @@ section :is(.fine,.measured dt) code{font-size:1em}
 .measured dt{max-width:17rem;opacity:.75}
 .fine{margin-top:26px;max-width:38rem;opacity:.62}
 @media(max-width:700px){.parts div{grid-template-columns:1fr;gap:2px}.measured{grid-template-columns:repeat(2,minmax(0,1fr))}.cmd{padding:14px;font-size:.78rem}}
+
+/* A diagram with small labels is unreadable at phone width, so a phone gets the same steps as a list. */
+.case-diagram .steps{display:none}
+@media(max-width:640px){
+ .study .pipe{min-width:0}
+ .case-diagram{display:flex;flex-direction:column}
+ .case-diagram .pipe{order:2}.case-diagram .pipe svg{display:none}
+ .case-diagram .steps{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+ .case-diagram .steps li{display:grid;padding:.7rem .9rem;border:2px solid var(--ink);border-radius:12px}
+ .case-diagram .steps b{font:700 1rem var(--mono)}.case-diagram .steps span{font-size:.95rem}
+}

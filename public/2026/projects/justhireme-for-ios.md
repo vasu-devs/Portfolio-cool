@@ -1,52 +1,48 @@
 # JustHireMe for iOS
 
-A private iPhone and iPad prototype for tracking job applications
+An iOS prototype that keeps each application alongside the résumé it used
 
 Work · Source on file · 2026
 
 ## What it is
 
-JustHireMe for iOS puts a job match, an application and the résumé used for that application in one SwiftUI notebook. It is a private prototype based on the public desktop project.
-
-The recorded walkthrough used an iPhone simulator and a local backend. Test responses stood in for outside services, so a successful application in the walkthrough never reached an employer.
+JustHireMe for iOS puts job matches, applications and tailored résumés in a SwiftUI notebook. If a form asks for consent or a fact missing from your profile, the application comes back to you. Answering and retrying costs no extra credit.
 
 ## What it does
 
-- **Builds a profile from your own files.** Markdown, plain text and text-based PDFs are read on the device and sorted into editable notebook sections. Saving is atomic and guarded against conflicting revisions; the original files are not uploaded.
-- **Recommends roles.** The For You section pages through recommendations from the server with a relevance score and a last-checked time. The backend shows a job only when its match score is strictly above 0.80 and the mandatory requirements are met, and its notes say a model score is not a hiring probability.
-- **Applies once, never twice.** An application request carries an idempotency key, so a retry cannot submit or charge a second time. A campaign applies automatically within limits you authorise: a total number of attempts, a daily cap and an end date, and it can be paused or cancelled.
-- **Asks instead of guessing.** When an employer's form has a question the profile does not answer, including yes or no work-authorisation questions and consent checkboxes, the application comes back as needing you. The app asks, and the retry costs nothing extra. The planner never infers consent.
-- **A résumé per application.** Each application gets its own PDF résumé and a cover letter made from facts you supplied. It can be previewed, shared or saved to Files. If a model is used to select paragraphs, the server renders them word for word and rejects any fact it did not hold.
-- **Tracks what happened.** A timeline for every application, confirmation-email status, outcomes you report yourself, and summary counts. The backend does not invent an interview or a rejection.
-- **Credits with a ledger.** Applications spend credits bought through Apple in-app purchases. The server verifies each signed transaction, records it exactly once, and refunds a failed or unsubmitted attempt exactly once. A refund from Apple is reversed in the ledger.
-- **Try it without an account.** An Explore the demo button runs the same screens on sample data, with no account, purchase, AI request or employer contact.
+- **Build a profile.** The device extracts editable sections from Markdown, text and text-based PDFs. Saves check for conflicting revisions and leave originals on the device.
+- **Review matches.** For You requires mandatory criteria and a relevance score above 0.80. The score measures fit, not hiring odds.
+- **Limit applications.** Authorise a daily cap, total attempts and an end date. Pause or cancel campaigns. A request key protects retries against duplicate submissions and charges.
+- **Check the résumé.** Preview, share or save each PDF and cover letter. The server reproduces selected facts verbatim and rejects unknown ones.
+- **Track outcomes.** A timeline shows confirmation status and outcomes you report.
+- **Account for credits.** The server records each verified Apple purchase once, restores credits once for failed or unsubmitted attempts and reverses refunded purchases.
+- **Explore the demo.** Sample data needs no account, purchase, AI request or employer contact.
 
 ## How it is used
 
-Building it needs a Mac with Xcode 26 or later and XcodeGen; the app targets iOS 17. One script builds the app, runs the unit and UI tests in a simulator and records a walkthrough. With one flag it also starts the backend on the loopback address and drives the whole journey against it.
+Use a Mac with Xcode 26 or later and XcodeGen for iOS 17. The simulator script builds, tests and records a walkthrough. The final command adds a local backend.
 
 ```
-python3 scripts/validate-mobile.py          # plist, privacy manifest and asset checks, any OS
+python3 scripts/validate-mobile.py  # checks on any OS
 xcodegen generate --spec ios/project.yml
-bash ios/scripts/run-simulator.sh           # build, unit and UI tests, screenshots, recording
-RUN_CONNECTED_E2E=1 bash ios/scripts/run-simulator.sh   # also the walkthrough against the local backend
+bash ios/scripts/run-simulator.sh  # simulator walkthrough
+RUN_CONNECTED_E2E=1 bash ios/scripts/run-simulator.sh
 ```
 
-A release goes through `ios/scripts/archive-release.sh`, which archives, signs and uploads with an App Store Connect API key, or through a manual GitHub Actions workflow. The validation script runs before a Release build so a rejected upload is caught early.
+Release builds validate before archiving. `ios/scripts/archive-release.sh` handles signing and upload with an App Store Connect API key. A manual GitHub Actions workflow offers the same route.
 
 ## Under the hood
 
-Three parts in one workspace: the app, a small cloud API for accounts and credits, and a larger backend that adds job discovery, matching and submission under a `/v2` API. The larger backend imports the cloud service and leaves its `/v1` API in place.
+The backend keeps accounts and credits under `/v1` and adds discovery, matching and submission under `/v2`.
 
-- App: SwiftUI, with StoreKit for purchases, PDFKit for reading PDFs, the Keychain for the session, and a privacy manifest; the project file is generated by XcodeGen
-- Cloud API: FastAPI on PostgreSQL through SQLAlchemy, with email one-time-code sign-in from Supabase checked on every request, and row-level security switched on with no client policies
-- Billing: Apple's server library verifies the certificate chain, app, environment and ownership of each transaction; App Store Server Notifications and an hourly history replay catch purchases that never reached the API
-- Discovery: workers that poll job boards on Greenhouse, Lever and Ashby with leases, back-off and closure tracking, and a search worker that enrols newly found boards
-- Matching: a third-party matching model behind a provider interface, with a pinned model and rubric identity, daily evaluation limits per account and explicit consent
-- Submission: an employer-authorised Greenhouse API where one is configured, otherwise an isolated Chromium session driven by Playwright that fills the hosted form, clicks submit once and requires a visible confirmation
-- Workers: separate processes for discover, match, campaign, apply, recover, scout and notify; a timeout or crash leaves an explicit uncertain outcome that is never retried automatically
-- Email: a transactional outbox that queues a confirmation only after a confirmed submission, so a failed email cannot cause a second application
-- CI: GitHub Actions runs both backend suites on SQLite and PostgreSQL on Linux, then builds and tests the app on a hosted Mac
+- App: SwiftUI, StoreKit, PDFKit and Keychain with a privacy manifest.
+- Accounts: FastAPI checks Supabase sessions on each authenticated request. SQLAlchemy connects to PostgreSQL with row-level security and no client policies.
+- Billing: Apple certificate and ownership checks, notifications and hourly reconciliation cover missed transactions.
+- Discovery: Workers poll Greenhouse, Lever and Ashby with leases, backoff and closure tracking.
+- Matching: A third-party model uses a pinned rubric, daily limits and explicit consent.
+- Submission: Use an authorised Greenhouse API where configured. Otherwise Playwright clicks once in isolated Chromium and requires acceptance and visible confirmation.
+- Recovery: A crash or timeout leaves an uncertain result with no automatic retry. A separate outbox queues email only after confirmation.
+- CI: GitHub Actions runs both backend suites on Linux and app tests on a hosted Mac.
 
 Tools and techniques · Swift, SwiftUI, StoreKit, iOS Development, Python, FastAPI
 
@@ -56,9 +52,9 @@ On a laptop, a local database can be the whole account. On a phone, reinstalling
 
 ## Where it stands
 
-22 commits from 7 September to 12 October 2026, in a private repository; the parent project is public. The validation record of 29 September lists a passing run: 29 cloud tests and 94 backend tests on SQLite and again on PostgreSQL, 17 model tests and 5 UI scenarios in the app, and the connected walkthrough against the local backend. An iPad layout was captured but not tested interactively.
+Private prototype of the public desktop project. 22 commits from 7 September to 12 October 2026. On 29 September, 29 cloud and 94 backend tests passed on both SQLite and PostgreSQL, along with 17 app model tests, 5 UI scenarios and an iPhone simulator walkthrough against a local backend. The iPad check covered layout only.
 
-By its own records it has not had a signed device build, a TestFlight upload, a real StoreKit purchase, a live matching or submission call, or a production deployment. In the walkthrough the job boards, the matching model, employer acceptance, email delivery, sign-in and Apple receipt checks were fixtures, and no employer was contacted. Forms behind a login, a one-time code or a CAPTCHA, multi-step and iframe forms, and other applicant systems still need the user.
+Fixtures replaced boards, matching, employer acceptance, email, sign-in and Apple receipt checks. No employer contact, email, real StoreKit purchase, live match or submission, signed device build, TestFlight upload, device performance test or production deployment. Login, one-time codes, CAPTCHA, multi-step forms, iframes and unsupported systems still need user action.
 
 ## Links
 

@@ -1,25 +1,24 @@
 # MemOps
 
-Check which Windows processes are still running after a job finishes
+Check whether a Windows task succeeded and whether its processes stopped
 
 Tools · Source on file · 2026
 
 ## What it is
 
-MemOps runs a development task and cleans up after it. It launches a command inside a Windows Job Object, records what the task owns, and checks that the whole process tree has stopped when the command ends. Version 0.2 is a native Windows app with a background worker, alongside a command line.
+MemOps runs a development command on Windows and checks that its entire process tree stops afterwards. You get separate receipts for the command and the clean-up, so a successful test can still leave a problem to investigate.
 
 ## What it does
 
-- **Stops the whole process tree.** On completion, on failure, on timeout, and when the supervisor itself crashes. The native clean-up is backed by the Windows kernel.
-- **Handles Docker Compose stacks.** It can start an isolated Compose stack and stop its containers afterwards. Data volumes are never deleted.
-- **Two separate verdicts.** Whether the command succeeded and whether the clean-up succeeded are reported separately, each with a receipt.
-- **Recovers in the background.** After a crash the worker reconciles exactly the resources a task owned, with retry backoff, and leaves live owners and unrelated apps alone.
-- **Limits and one heavy slot.** Optional memory ceilings per job, timeouts, explicit cancellation, and a shared slot for one heavy job at a time that LaptopGuard also respects.
-- **A dashboard with no server.** A standalone, searchable HTML snapshot of tasks, so viewing it needs nothing running.
+- **Stop child processes.** A Windows Job Object gives the kernel control of the process tree on completion, failure, timeout or supervisor crash.
+- **Isolate containers.** MemOps can start a Docker Compose stack and stop its containers afterwards. It never deletes data volumes.
+- **Recover after a crash.** A background worker checks recorded ownership and retries at increasing intervals. It leaves live owners and unrelated apps alone.
+- **Limit a job.** Set a memory ceiling or timeout, cancel explicitly or use the single heavy-job slot shared with LaptopGuard.
+- **Inspect the history.** Open a searchable HTML snapshot without running a server.
 
 ## How it is used
 
-It needs 64-bit Windows and Python 3.11 or newer, with no other Python dependencies and no cloud account. From the command line:
+The native app and command line need 64-bit Windows and Python 3.11 or newer. No additional Python packages or cloud account are required.
 
 ```
 python .\dist\memops.pyz demo
@@ -33,9 +32,9 @@ Imagine two coding sessions running the same test stack. Closing one should rele
 
 ## Where it stands
 
-Version 0.2.0 for Windows, dated 22 September 2026. The repository is private, so there is nothing to download here. A Free and Pro split is built in, and nothing has been sold.
+Private Windows version 0.2.0 dated 22 September 2026. No public download or signed installer. Free and Pro modes exist. Nothing has been sold.
 
-Only commands started through MemOps are covered; apps and containers that are already running are not enrolled. There is no machine-wide memory cap and no signed installer.
+Only commands launched through MemOps qualify. Existing apps and containers stay outside its control. There’s no machine-wide memory cap.
 
 ## Availability
 

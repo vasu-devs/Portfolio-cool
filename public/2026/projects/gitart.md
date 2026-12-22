@@ -1,32 +1,32 @@
 # GitArt
 
-Draw with Git contribution history
+Paint a weekly grid and download a Git history with dates to match
 
 Creative · Public source · 2026
 
 ## What it is
 
-GitArt Studio is a web app for drawing on your GitHub contribution graph. You paint a 52 by 7 grid, and it hands you a zip of a Git repository whose commit dates reproduce the drawing on your profile once you push it.
+GitArt Studio turns a drawing into dated commits for a GitHub contribution graph. Each column covers a week. Each square becomes 0, 1, 5, 10 or 20 commits on that day.
 
-The repository is assembled in the browser with isomorphic-git on an in-memory filesystem. The commits carry your own email, and you push the result yourself to a new, empty repository.
+The browser builds the entire Git history in memory. You download a zip and decide when to push it.
 
 ## What it does
 
-- **Paint by hand.** A brush with levels 0 to 4 and an eraser; click and drag to paint. Each level becomes a number of commits on that day: 0, 1, 5, 10 or 20.
-- **Images to pixels.** Drop in an image and it is scaled down to the grid in two steps, converted to lightness and cut into five levels, with optional Floyd-Steinberg dithering. Fit, brightness, contrast, threshold and invert are adjustable.
-- **Text.** Type a phrase and it is drawn with a browser font at ten times the grid size, then scaled down. Font, weight, size, letter spacing, offset and alignment are adjustable.
-- **Shapes and emoji.** Stamp one of eight shapes (circle, square, triangle, diamond, star, heart, plus, x) or an emoji onto the grid.
-- **102 templates.** A Discover tab lists ready-made designs such as Pac-Man Chase, Space Invader, QR Code, Matrix Rain and City Skyline. Open one in the studio to edit it, or download it as it is.
-- **Pick the year.** Target any year from 2022 to 2027. The first column is anchored to the first Sunday of that year, and the grid covers the 364 days from there.
-- **Export a picture.** Save the grid as SVG, PNG or JPEG in the current theme: Classic Green, Halloween Orange or Neon Purple. Themes change the preview only, not the commits.
+- **Paint.** Drag a brush across the 52 by 7 grid or erase individual squares.
+- **Import an image.** Reduce a picture to five shades with optional Floyd-Steinberg dithering. Adjust fit, brightness, contrast and threshold or invert the image.
+- **Set type.** Text starts at ten times grid size. Adjust font, weight, spacing, size, offset and alignment before scaling down.
+- **Stamp a shape.** Choose an emoji or one of eight shapes.
+- **Browse Discover.** Edit a template such as Matrix Rain or download it unchanged.
+- **Choose dates.** The first Sunday of any year from 2022 to 2027 starts a run of 364 days.
+- **Export artwork.** Save SVG, PNG or JPEG in Classic Green, Halloween Orange or Neon Purple. Themes leave commit counts unchanged.
 
 ## Run it
 
-Use the live site, or run it yourself with `npm install` and `npm run dev`, then open `http://localhost:3000`. The README recommends Node 20 or newer.
+Use the live site or run `npm install` and `npm run dev` with Node 20 or newer. Open `http://localhost:3000`.
 
-1. Draw on the grid, or start from an image, some text or a template.
-2. Choose the target year and enter an email address that is verified on your GitHub account. GitHub only counts commits whose author email matches.
-3. Press Download to get `heatmap-art.zip`. Unzip it and push it to a brand-new, empty repository with the commands below.
+1. Draw or import a design.
+2. Pick the year and enter an email verified on GitHub for commit attribution.
+3. Download and unzip `heatmap-art.zip`.
 
 Push the result
 
@@ -36,15 +36,15 @@ git branch -M main
 git push -u origin main
 ```
 
-The zip carries its own history, so there is nothing to merge with: do not push it into an existing repository.
+Push only to a new, empty repository. The archive has its own history.
 
 ## Under the hood
 
-Every tool writes to the same structure: an array of 364 numbers from 0 to 4, stored column by column (`grid[col * 7 + row]`), one column per week.
+Each tool writes levels 0 to 4 into a 364-cell array at `grid[col * 7 + row]`.
 
-On download, `generateHeatmapRepo()` creates a memfs volume, runs `git.init`, stages one README file, then makes the commits for each painted day. Author and committer time are set to noon UTC on that date, one second apart. Only the first commit adds a file; the rest record the same tree. The whole folder, `.git` included, is then zipped with JSZip.
+`generateHeatmapRepo()` runs `git.init` in memfs. Only the first commit adds a file. The rest reuse the tree, with timestamps a second apart from noon UTC each painted day. JSZip includes `.git` in the archive.
 
-- App: Next.js 16, React 19, TypeScript and Tailwind CSS 4; `src/app/page.tsx` is one client component holding the Studio and Discover tabs
+- App: Next.js 16, React 19, TypeScript and Tailwind CSS 4. One client component holds Studio and Discover.
 - Git engine: `src/lib/gitEngine.ts`: isomorphic-git, memfs and JSZip
 - Image: `imageProcessor.ts`: canvas resize, luminance in linear light, tone controls, error-diffusion dithering
 - Text and shapes: `dynamicTextEngine.ts` and `shapeEngine.ts`: drawn on a canvas, then sampled down to 52 by 7
@@ -67,9 +67,9 @@ The browser builds a Git repository in a virtual filesystem. A dark square in th
 
 ## Where it stands
 
-No releases. 23 commits, all on 13 and 14 April 2026. An MIT licence followed on 22 December 2026.
+23 commits on 13 and 14 April 2026. No releases. MIT licence added on 22 December 2026.
 
-The README disagrees with the code in places: it lists 30+ templates and a bitmap font file, while the code has 102 templates and draws text with browser fonts. It also says the app has no analytics, and the layout loads Vercel Analytics.
+The published description is out of date on template count, fonts and tracking. The app includes 102 templates, uses browser fonts and loads Vercel Analytics.
 
 ## Links
 

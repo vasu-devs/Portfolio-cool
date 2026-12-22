@@ -1,61 +1,61 @@
 # Digital Twin
 
-A local record of technical interests and work
+Build a shareable HTML skills profile from local development activity
 
 AI · Local work · 2026
 
 ## What it is
 
-Digital Twin is a background program that watches the technical side of your work (commits, edited files, dependencies, tools, and the titles of technical windows) and builds one self-contained HTML page describing what you know. The page is meant to be shared as it is: a profile of skills and recent work with no employer, client or project names in it.
+Digital Twin turns signs of day-to-day development work into a single HTML skills profile you can share. It tracks languages, libraries and tools in the background and gives each project a hash such as `project-3fa2c81d` in place of its name or path.
 
-It is a Python package with a `twin` command and no required dependencies. Everything is stored as plain JSON in one data folder in your home directory, and nothing is sent anywhere unless you switch on an optional language-model digest.
+The Python package needs no dependencies. Data stays local in JSON by default. You can opt into a daily digest using local Ollama or Claude.
 
 ## What it does
 
-- **Reads commits, not code.** In the folders you choose it finds git repositories and records each new commit's subject line and the languages of the files it touched. A repository is identified only by a hash such as `project-3fa2c81d`, never by name or path.
-- **Counts what you edit and adopt.** Recently modified files are counted by extension to show language exposure. Dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`) are read for library names, and newly seen ones go on the timeline as adopted.
-- **Tool use without arguments.** From shell history it takes only the first word of each line and counts it if it is one of 66 known developer tools. The rest of the line is never stored.
-- **Technical window titles only.** The active window title is sampled every 20 seconds. A title is kept only if it matches a list of technical keywords (editors, documentation sites, languages, frameworks); anything else is dropped without being written.
-- **Scrubs before it stores.** Commit subjects and window titles pass through a filter before they are written: API-key and token shapes, JWTs, private-key blocks, `password=` style pairs and credentials in URLs become `[SECRET]`, emails and IP addresses are masked, the OS username is stripped, and any private terms you list become `[REDACTED]`.
-- **Forgets on request.** `twin redact "Term"` adds a term to the private list and rewrites the stored event log and context with it removed.
-- **One shareable page.** The context renders to a single HTML file with a profile, skills and technologies, a built, solved and learned timeline, technical reading topics and tool fluency.
-- **Optional daily digest.** Off by default. With Ollama (local) or Claude selected, the last day's already-scrubbed events are summarised once a day into a short first-person paragraph.
+- **Follow commits.** In folders you choose, the collector reads new commit subjects and the languages of changed files without reading source code.
+- **Track adoption.** It counts recent edits by extension and adds new libraries from `requirements.txt`, `package.json` and `Cargo.toml` to the timeline.
+- **Count tools.** Only the first word of a shell history line counts, and only if it matches one of 66 developer tools. Arguments aren’t stored.
+- **Sample windows.** Every 20 seconds a keyword filter selects technical window titles. Titles containing private terms are discarded.
+- **Filter before saving.** Known secret patterns become `[SECRET]`. The filter masks emails and IP addresses, strips the OS username and replaces listed private terms with `[REDACTED]`.
+- **Remove a term.** `twin redact "Term"` adds a private term and rewrites the event log and context to remove it.
+- **Read the profile.** The page combines skills, technical reading topics and tool use with a timeline of what you built, solved and learned.
+- **Summarise a day.** The optional digest turns recent filtered events into a short first-person paragraph.
 
 ## How it is used
 
-It needs Python 3.9 or later and is written for Windows, Linux and macOS. After installing the package, setup is interactive: it asks which folders to watch, which terms are private, and for a short profile to start from.
+Use Python 3.9 or later on Windows, Linux or macOS. After installation, choose folders and private terms and enter a starting profile.
 
 ```
-twin init                # folders to watch, private terms, starting profile
-twin start               # run in the background for this session
-twin install-service     # optional: start at every logon
-twin status              # is it running, how much has it recorded
-twin scan                # run a scan now
-twin show                # render the page and open it
-twin log -n 50           # read the scrubbed event log
+twin init                # set up the profile
+twin start               # run for this session
+twin install-service     # optional start at logon
+twin status              # check activity
+twin scan                # scan now
+twin show                # render and open
+twin log -n 50           # read filtered events
 twin redact "TermHere"   # forget a term
 twin stop
 ```
 
-To share the result you send the one HTML file. The Claude digest reads its key from the `ANTHROPIC_API_KEY` environment variable and never stores it.
+Share the HTML file on its own. The Claude option reads `ANTHROPIC_API_KEY` from the environment without storing it.
 
 ## Under the hood
 
-A single loop runs on three rhythms: a window-title sample every 20 seconds, a development scan every 10 minutes followed by a re-render of the page, and at most one digest per calendar day. Configuration is reloaded at each scan, so edits take effect without a restart.
+Every 10 minutes the loop reloads settings, scans development activity and renders the page again. It produces at most one digest per calendar day.
 
-- Privacy layer: `privacy.py`: nine secret patterns, email and IP masks, username stripping, private terms, and the keyword allowlist for window titles
-- Collectors: `collectors/dev_activity.py` (git through `git log` and `git show --name-only`, file modification times, manifests, shell history) and `collectors/window_titles.py`
-- Window titles: Win32 calls through `ctypes` on Windows, `xdotool` or `swaymsg` on Linux, and on macOS `osascript`, which returns the name of the frontmost application
-- Store: an append-only `events.jsonl` and an aggregated `context.json`, capped at 2,000 timeline entries and 1,500 topics
-- Renderer: `render.py` writes the HTML page from the context
-- Background service: a scheduled task at logon on Windows, a systemd user unit on Linux, a launchd agent on macOS
-- Digest: `llm.py` calls Ollama's `/api/generate` or the Anthropic Messages API with the standard library's `urllib`
+- Filters: `privacy.py` checks nine secret patterns, including tokens, JWTs, private keys, password assignments and credentials in URLs.
+- Collectors: `collectors/dev_activity.py` uses `git log`, `git show --name-only`, modification times, manifests and shell history.
+- Windows in focus: `collectors/window_titles.py` uses Win32 through `ctypes`, Linux `xdotool` or `swaymsg`, and macOS `osascript` for the frontmost app name.
+- Storage: Events append to `events.jsonl`. The aggregate `context.json` holds up to 2,000 timeline entries and 1,500 topics.
+- Rendering: `render.py` turns the context into HTML.
+- Service: Windows scheduled task, Linux systemd user unit or macOS launchd agent
+- Digest: `llm.py` uses `urllib` for Ollama’s `/api/generate` or the Anthropic Messages API.
 
 ## Where it stands
 
-Version 0.1.0, with files dated June 2026. It is a local package with no repository. The only test is a smoke script that exercises the scrubber, the store, the renderer and one scan.
+Local version 0.1.0 from June 2026, with no repository. The only test is a smoke script covering filtering, storage, rendering and one scan.
 
-The filters are pattern lists, so they catch the shapes they know: a secret in an unusual format or a private name you did not list would pass. File names that suggest contracts, credentials, invoices or similar are skipped by the file counter. Window titles are read on X11 and sway only among Linux desktops.
+Unusual secrets and unlisted private names can slip through. The counter skips filenames suggesting contracts, credentials, invoices and similar material. Linux window titles are available only on X11 and sway.
 
 ## Availability
 

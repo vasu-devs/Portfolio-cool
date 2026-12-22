@@ -1,34 +1,34 @@
 # MeetEffects
 
-Live camera effects for Google Meet
+Snap your fingers to dissolve into dust while the rest of the room stays live
 
 Creative · GitHub release · 2026
 
 ## What it is
 
-MeetEffects is an experimental Chrome, Chromium and Brave extension that changes your outgoing camera in Google Meet: snap your fingers and you dissolve into dust while the room behind you stays live, or put a meme over your video. It comes with a studio page for trying the effects without a call.
+MeetEffects is an experimental browser extension that makes you dissolve into dust on Google Meet. A photo of the empty room fills just the space behind you. You can keep moving as you disappear and the rest of the room stays live.
 
-Everything is processed in the browser with a packaged person-detection model. There is no build step, API key, account, recording or upload. Meet still sends the processed camera and your normal microphone to the call.
+The effect runs in the browser without a separate account, API key, recording or frame upload. Meet still transmits the processed video and microphone audio.
 
 ## What it does
 
-- **Turn to dust.** A packaged model tracks your outline, your image erodes into drifting grains, and a photo of the empty room fills the space where you were. The rest of the room keeps moving, and so do you while you dissolve. Snap again to come back.
-- **Triggered by a snap.** The detector listens for a short, sharp sound on the microphone Meet already uses, so claps and desk taps can set it off too. A button does the same job, and the listening can be switched off.
-- **Room photo in one click.** Take the empty-room photo immediately or after a five-second countdown that lets you step out of frame, or choose a PNG, JPEG or WebP of up to 5 MiB instead.
-- **Meme reactions.** Three bundled reactions (Absolute cinema, I'm tired, boss and This is fine) or your own PNG, JPEG, WebP or animated GIF.
-- **Optional sounds.** A short percussion cue can be mixed into the outgoing microphone while a reaction plays. It is off by default.
-- **Shortcuts and a movable button.** Alt+Shift+1 to 4 switch effects and Alt+Shift+0 restores ordinary video while the Meet tab has focus. The MeetEffects button can be dragged anywhere on the page.
-- **When something fails.** If person tracking is lost, the output holds a processed frame until tracking recovers; live video of you is not silently revealed. A camera interruption shows a black “Camera interrupted” frame. If processing cannot start at all, Meet gets the original camera with a visible message.
+- **Disappear and return.** Snap once to scatter into grains and again to reappear. A button does the same thing.
+- **Listen for a snap.** The detector uses Meet’s microphone. Claps and desk taps can trigger it too. You can turn listening off.
+- **Prepare the room.** Take a photo immediately, use a five-second timer or choose a PNG, JPEG or WebP up to 5 MiB.
+- **Add a reaction.** Choose from three bundled memes or supply a PNG, JPEG, WebP or animated GIF.
+- **Add sound.** An optional percussion cue mixes into the outgoing microphone during reactions. It starts off.
+- **Switch effects.** With Meet focused, use Alt+Shift+1 to 4 for effects and Alt+Shift+0 for ordinary video. Drag the button to reposition it.
+- **Handle interruptions.** Lost tracking holds a processed frame. A rendering failure stops output. A camera interruption shows a black “Camera interrupted” frame. If processing can’t start, the extension is designed to warn you and pass through the original camera.
 
 ## Run it
 
-Chrome, Chromium or Brave. The release ZIP includes the model, so there is nothing to build.
+The ZIP includes the model. Chrome, Chromium and Brave need no build step.
 
-1. Download `meeteffects-0.4.3.zip` from the latest release and extract it to a folder you will keep.
-2. Open `chrome://extensions` (or `brave://extensions`), enable Developer mode, click Load unpacked and select the extracted folder.
-3. Reload the Meet tab, keep your normal webcam selected and turn off Meet's own backgrounds and effects.
-4. Open the MeetEffects pill and click Take room photo, or 5-second timer and step out of frame.
-5. Sit back down and snap once, or click Turn to dust.
+1. Download and extract `meeteffects-0.4.3.zip` somewhere permanent.
+2. Open `chrome://extensions` or `brave://extensions`, enable Developer mode and choose Load unpacked. Select the extracted folder.
+3. Reload Meet with your normal webcam selected and Meet’s backgrounds and effects off.
+4. Open MeetEffects, choose the 5-second timer and step out of frame.
+5. Return and snap or select Turn to dust.
 
 Or try the studio from source, with Node.js 22 or later and Python 3
 
@@ -38,19 +38,19 @@ cd meeteffects
 npm start        # then open http://localhost:8765
 ```
 
-The studio alone does not change Meet's camera. Check the outgoing result from a second device in a private test call before using it in a meeting.
+The studio previews effects without changing Meet’s camera. Check the outgoing result on a second device in a private call.
 
 ## Under the hood
 
-Scripts injected into the Meet page at `document_start` wrap `getUserMedia`. The real camera is drawn to a canvas, the effect is applied, and the canvas's captured video track is handed to Meet in place of the camera track, alongside the unchanged microphone tracks. Screen sharing is untouched.
+At `document_start` a wrapper around `getUserMedia` draws camera frames to a canvas. Meet receives the canvas video track alongside the microphone. Screen sharing stays untouched.
 
-- Camera hook: `bridge.js` in the page's MAIN world; the canvas is at most 960 px wide and captured at 30 fps
-- Effects: `engine.js`: erosion and drifting grains, at most 3,200 alive at once, with person masks targeted at 24 per second
-- Person detection: MediaPipe Tasks Vision 0.10.21 with the selfie segmenter model (250 KB) on WebAssembly, run by the extension and reached from the page through an isolated-world relay
-- Snap detector: `snap.js`: a Web Audio analyser on Meet's own microphone stream, gated on loudness, peak and high-frequency share
-- Controls: `panel.js` in a closed shadow root in the isolated world
-- Packaging: Manifest V3 with no npm dependencies; the model, WASM and media are bundled and checked against recorded hashes
-- Tests: `node --test` unit tests, plus a Chromium run with synthetic media and a local WebRTC receiver
+- Camera: `bridge.js` captures a canvas up to 960 px wide at 30 fps.
+- Effects: `engine.js` caps grains at 3,200 and targets 24 person masks per second.
+- Detection: MediaPipe Tasks Vision 0.10.21 runs a 250 KB selfie segmenter on WebAssembly through an isolated relay.
+- Audio: `snap.js` checks loudness, peak and high-frequency share with Web Audio.
+- Controls: `panel.js` uses a closed shadow root.
+- Package: Manifest V3 with no npm dependencies. Hash checks cover the bundled model, WASM and media.
+- Tests: `node --test` and Chromium with synthetic media and a local WebRTC receiver.
 
 Languages in the public source · JavaScript, Python, HTML
 
@@ -60,9 +60,9 @@ Languages in the public source · JavaScript, Python, HTML
 
 ## Where it stands
 
-One release, v0.4.3, on 30 October 2026, as a ZIP you load unpacked. It has not been submitted to the Chrome Web Store. No licence has been chosen for the project's own code, so it is public but not open-source licensed; MediaPipe and its model are Apache 2.0, the sounds are CC0, and the three meme pictures have no verified redistribution licence.
+One unpacked ZIP release, v0.4.3 on 30 October 2026. No Chrome Web Store submission. The public extension code has no open-source licence. MediaPipe and its model use Apache 2.0, the sounds are CC0 and redistribution rights for the three meme images remain unverified.
 
-A live Google Meet call, snap accuracy on a real microphone and long runs in a background tab are all unverified: the tests use local WebRTC and fixtures. Google gives no compatibility contract for intercepting the camera. The room photo behind you is static, so it needs the same camera position, framing and lighting to match.
+Live Meet calls, real microphone accuracy and long background runs remain unverified. Google offers no camera interception compatibility guarantee. The static photo needs matching camera position, framing and lighting.
 
 ## Links
 

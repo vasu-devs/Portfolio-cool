@@ -1,22 +1,22 @@
 # Pixel art gallery
 
-Generate variations of a scene from a few lines of text
+Draw a forest in five lines and vary the scene by changing a seed
 
 Creative · Rendering study · 2026
 
 ## What it is
 
-Pixel Art Gallery turns a short scene description into a picture. A forest file specifies the sky, sun, terrain, trees and fog. Keeping the file and changing one number gives you another forest with the same ingredients.
+Pixel Art Gallery draws variations of a landscape from a short scene description. Keep the sky, sun, terrain, trees and fog the same and change a single number to rearrange the forest.
 
 ## What it does
 
-- **Change the landscape.** A seed controls variation in terrain, scattered trees, clouds and stars. Reuse the seed to revisit a composition.
-- **Compare versions.** The renderer can tile the results into one contact sheet, so a change in composition is visible at a glance.
-- **Draw a precise scene.** Built-in scenes take their own parameters. A time sets the hands of a clock. A centre and zoom select a region of the Mandelbrot set.
+- **Set a seed.** The seed varies terrain, trees, clouds and stars. Reuse it to recover a composition.
+- **Compare variations.** Tile the pictures on a contact sheet.
+- **Specify a scene.** Set the time on a clock or choose a centre and zoom for the Mandelbrot set.
 
 ## How it is used
 
-This forest takes five lines. The tree line requests 45 trees. Keep the description fixed and change the seed to compare arrangements.
+The tree command requests 45 trees.
 
 Forest scene
 
@@ -28,8 +28,8 @@ tree 0 6 1.2 n=45 scatter=14
 fog .02 #dfe8ee
 ```
 
-1. Render a group of variations. Each picture advances the seed by one.
-2. Compare the sheet and keep the seed for the composition you like. Render that seed again at the intended size.
+1. Render variations with the seed increasing by one each time.
+2. Pick a composition from the sheet and render its seed at the final size.
 
 ## How it works
 
@@ -38,7 +38,7 @@ fog .02 #dfe8ee
 
 ## Where it stands
 
-This is a local Python renderer. It understands a small scene language with commands for elements such as sky and fog. A free-form description in ordinary English would need translating into those commands first.
+The local Python renderer understands a small command language. Translate ordinary English into scene commands first.
 
 ## Availability
 

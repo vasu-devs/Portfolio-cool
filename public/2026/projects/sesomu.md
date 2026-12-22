@@ -1,32 +1,32 @@
 # Sesomu
 
-A school website that takes families from admission questions to registration
+Compare school activities, academics and boarding before registration
 
 Work · Website and handoff · 2026
 
 ## What it is
 
-Sesomu is a school information site for families comparing academics, activities and boarding before they register. The admission page gathers the process and links to the next step in one place.
+Sesomu helps families compare academics, activities and boarding before applying to the school. The admission page puts the process and the registration link together.
 
 ## What it does
 
-- **Plan a visit.** The main navigation separates academics, activities, hostel information and contact details. A full-screen menu gives phone users the same entry points.
-- **Follow admission steps.** The admission page explains the process and links out to the registration service.
-- **Find documents.** Disclosure and transfer certificate pages sit apart from the general information pages.
+- **Browse on a phone.** A full-screen menu offers the same subjects and contact details as the main navigation.
+- **Check admission.** Read the steps before following the registration link.
+- **Find documents.** Disclosures and transfer certificates have dedicated pages.
 
 ## How it is used
 
-1. Start with academics and hostel information, then open admission to check the process.
-2. Follow the registration link when you’re ready to move from reading to applying.
+1. Review academics and hostel information, then open admission.
+2. Follow the link to register when you’re ready to apply.
 
 ## Under the hood
 
-- Page structure: Next.js routes keep each subject at its own address. A shared header, banner and footer carry the navigation between them.
-- Handoff: The implementation keeps site images locally. The original design reference is stored separately from the pages.
+- Navigation: Next.js gives each subject its own address. A shared header, banner and footer connect the pages.
+- Handoff: The site stores images locally and keeps the original design reference separate.
 
 ## Where it stands
 
-The registration form belongs to a separate service. The website’s role ends at that handoff.
+The school site stops at the registration link. A separate service handles the form.
 
 ## Availability
 

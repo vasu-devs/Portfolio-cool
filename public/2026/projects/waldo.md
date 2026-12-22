@@ -1,24 +1,21 @@
 # Waldo
 
-Ask questions about text, figures and tables in PDFs
+Ask about a PDF and see the matching chart or table beside the answer
 
 AI · Public source · 2026
 
 ## What it is
 
-Waldo is a question-answering app for one PDF at a time: upload a document that mixes text, tables, charts and figures, ask about it in a chat, and it answers from what it retrieved from that document, showing the matching figure or table beside the answer. Its prompt forbids outside knowledge, and it refuses when it finds nothing relevant.
-
-It is a FastAPI backend with a React chat page. It needs two API keys: Groq for the chat model and Google Gemini for reading the figures.
+Waldo answers questions about a PDF and can show the relevant figure or table beside its reply. The search works on words. Gemini describes each image, checks its description against the original and corrects it before indexing.
 
 ## What it does
 
-- **Parses the whole PDF.** Docling converts the PDF to Markdown and pulls out each figure and table as an image, with whatever caption it finds. The text is split into chunks of 1,000 characters with a 200-character overlap.
-- **Describes figures in words.** Gemini 2.0 Flash writes a detailed description of each figure and table image, then checks that description against the image and corrects it. That text is what gets searched. If the call fails, the figure is still stored under its number, caption and page.
-- **Grades before it answers.** Each question retrieves the ten closest chunks, and the LLM is asked whether each one is relevant before it can reach the answer. Figures are graded more strictly, and at most one figure is kept per answer. Broad questions that ask to summarise, describe or explain skip grading and use everything retrieved.
-- **Rewrites and retries.** If nothing relevant comes back, the question is rewritten and the search runs again, up to two times.
-- **Refuses instead of guessing.** With no relevant chunk left it replies “I don't have information about that in the uploaded document.” The answer prompt forbids outside knowledge and runs at a temperature of 0.3.
-- **A summary of the document.** After ingestion Gemini writes a summary of the whole document, stored as its own searchable chunk.
-- **Chat with inline images.** The page uploads the PDF, polls ingestion progress every second, renders answers as Markdown and shows the retrieved figure or table image with the reply.
+- **Extract content.** Docling saves figures and tables with available captions and splits Markdown into 1,000-character chunks overlapping by 200 characters.
+- **Keep a fallback.** If transcription fails, the figure remains searchable by number, caption and page.
+- **Rank evidence.** A model grades the ten closest matches. Stricter checks admit at most one figure. Broad requests such as “explain” bypass grading and use all retrieved material.
+- **Try again.** If nothing qualifies, Waldo rewrites the question and retries up to two times. With no relevant chunk it declines to answer.
+- **Summarise.** Gemini adds a searchable summary of the whole document.
+- **Follow progress.** The browser checks progress every second and renders Markdown replies with matching images.
 
 ## Run it
 
@@ -30,9 +27,9 @@ Backend, then the front end in a second terminal
 git clone https://github.com/vasu-devs/Waldo.git
 cd Waldo
 python -m venv .venv
-source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
+source .venv/bin/activate # Win: .\.venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env             # then add GROQ_API_KEY and GOOGLE_API_KEY
+cp .env.example .env  # add GROQ_API_KEY and GOOGLE_API_KEY
 python -m uvicorn backend.main:app --port 8000 --host 0.0.0.0
 
 cd frontend
@@ -40,17 +37,17 @@ npm install
 npm run dev
 ```
 
-1. Open http://localhost:5173.
-2. Upload a PDF and wait for ingestion to finish.
-3. Ask questions. Relevant figures and tables appear with the answer.
+1. Open `http://localhost:5173`.
+2. Upload a PDF and wait for processing.
+3. Ask about the text or figures.
 
-Figures and tables are transcribed one at a time with a 65-second pause between Gemini calls, so a PDF with several figures takes minutes to ingest.
+Gemini calls run 65 seconds apart. Several figures can take minutes.
 
 ## Under the hood
 
-Ingestion and chat share one in-memory Qdrant collection inside the FastAPI process. Every element, whether a text chunk, a table or a figure, is stored as “shadow text” with its type, page and image path, embedded into 384-dimension vectors and searched by cosine similarity.
+FastAPI shares an in-memory Qdrant collection between ingestion and chat. Cosine similarity compares 384-dimensional vectors for text, tables and figures. Each entry retains its type, page and image path.
 
-Answering is a LangGraph state machine. A greeting goes straight to a direct reply. Anything else is retrieved and graded, then either answered or rewritten and retried.
+LangGraph answers greetings directly. For document questions the answer prompt forbids outside knowledge and uses temperature 0.3.
 
 - API: FastAPI: `POST /ingest` starts a background task, `GET /ingestion-status/{filename}` reports progress, `POST /chat` answers, `DELETE /reset` clears the store, and `/images` serves the extracted pictures
 - Parsing: Docling, then LangChain's RecursiveCharacterTextSplitter with a pure-Python splitter as fallback
@@ -109,9 +106,9 @@ In the replay, adding the display titles to the passages made the two inputs dis
 
 ## Where it stands
 
-No releases. Nineteen of its 20 commits were made between 21 and 25 January 2026; the latest is from 12 December 2026. The README says MIT, but the repository has no licence file, so no licence is attached.
+Nineteen commits from 21 to 25 January 2026 and one on 12 December. No releases. MIT is mentioned but no licence is attached. Sample PDFs and three screenshots exist without automated tests.
 
-It holds one document at a time: the vector store lives in memory, is lost on restart and must be reset before a new PDF. Every text chunk is recorded as page 1, so text answers carry no real page number. The README's API examples are out of date; in the code `/chat` takes a `query` field and returns `response`, `documents` and `rewritten_query`. The repository has sample PDFs and three output screenshots but no automated tests.
+Only one PDF fits at a time. Reset before uploading another. Restarting clears the index. Text chunks all carry page 1, so text answers lack reliable page numbers. Published API examples are stale. `/chat` accepts `query` and returns `response`, `documents` and `rewritten_query`.
 
 ## Source
 

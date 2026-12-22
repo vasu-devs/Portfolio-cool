@@ -1,55 +1,51 @@
 # Money Map
 
-Trace a spending chart back to the payments on a bank statement
+Zoom from a spending chart to the bank’s wording for a single payment
 
 Tools · Local work · 2026
 
 ## What it is
 
-Money Map turns a bank statement PDF into a zoomable board in the browser: charts on the left and every payment as a card on the right, grouped into sections. Two short Python scripts build a data file and one HTML page draws it.
-
-It is a private tool in a single folder. The page loads nothing from the network.
+Money Map turns a bank statement PDF into an offline board where you can follow a chart down to an individual payment. Even a fully refunded purchase stays visible alongside its refund. Neither counts towards spending.
 
 ## What it does
 
-- **Reads the statement.** A parser opens the password-protected PDF and writes one row per transaction with its full narration. Whether a row is money in or out is taken from the movement of the running balance.
-- **Classifies by an ordered rule list.** Each rule is a pattern on the narration, a direction, a category, the name to show, a sentence on why, and a flag for sure or guess. The first rule that matches wins.
-- **Cancels out refunds and returns.** A payment that was refunded in full, and its refund, are both still listed but never counted. A part refund is taken off the latest earlier payment. Money sent to a person and received back cancels, so each person counts only for the net amount.
-- **Refuses to write wrong totals.** The classifier stops unless every entry is classified, the raw totals equal the bank's own summary, and the netted totals differ from them by exactly the cancelled amount.
-- **Nine charts.** A balance line, a flow diagram, a donut, month by month, sections, payment sizes, largest names, day by day and sources. Hovering a mark shows the figure, and clicking a bar, ribbon or slice jumps to that section, name, kind or month.
-- **Cards that open as you zoom.** Zoomed out, the sections are pastel tiles with a stronger tint for more money. Zooming in shows names and totals, then every payment with its date.
-- **Explains each classification.** The side panel for a section or card shows totals, a small chart, the bank's original text and why the entry was classified that way. A ring marks a guess.
-- **Search and filters.** `Ctrl K` searches and Enter jumps to the first match. The top bar filters by month and by six kinds of money. `0` shows everything, `+` and `-` zoom, `Esc` closes, and the minimap can be dragged.
+- **Read the balance.** The parser opens a password-protected PDF and keeps the bank’s full description for each transaction. A rise or fall in the running balance determines direction.
+- **Apply rules in order.** The first matching description and direction set the category, display name, reason and confidence.
+- **Account for returns.** A partial refund reduces the latest earlier payment. Transfers to and from the same person count only for the net amount.
+- **Check the sums.** Every entry needs a category. Raw totals must match the bank’s summary and adjusted totals must differ by exactly the cancelled amount. Otherwise the script stops.
+- **Explore nine charts.** Follow the balance, flows, payment sizes, sections, names, sources and daily or monthly changes. Hover for amounts or click a bar, ribbon or slice to jump across the board.
+- **Zoom into payments.** A stronger tint marks a larger amount. Zoom in to see names and totals, then individual payments and dates.
+- **Inspect a decision.** A side panel shows the original bank text, totals, a chart and the reason for the category. A ring marks a guess.
+- **Find a card.** `Ctrl K` searches and Enter jumps to the first match. Filter by month or kind. Drag the minimap, zoom with `+` and `-`, press `0` for everything or `Esc` to close.
 
 ## How it is used
 
 Rebuild from the PDF
 
 ```
-python parse.py <password>   # statement PDF -> raw.json
-python classify.py           # raw.json -> data.js, or an error if the totals do not reconcile
+python parse.py <password>   # PDF to raw.json
+python classify.py           # check totals, write data.js
 ```
 
-1. Open index.html in a browser.
-2. Scroll to zoom, drag to move, and click a chart, a section or a card.
-3. To change how something is classified, edit the rule list in classify.py and run it again.
+1. Open `index.html` in a browser.
+2. Scroll to zoom, drag to pan or select a chart, section or card.
+3. To change a category, edit the rules in `classify.py` and rerun it.
 
 ## Under the hood
 
-The board is one HTML file with no library. All movement comes from one frame loop that only runs while something moves: scrolling zooms towards the pointer with easing, dragging follows the pointer and coasts, and jumps are tweened.
+One HTML page runs without libraries or network requests. Its animation loop runs only during movement, easing towards the pointer on zoom and coasting after a drag.
 
-- parse.py: `pdfplumber` text extraction and one regular expression per statement line; continuation lines are joined to the narration
-- classify.py: the rule list, the refund and person netting, three assertions on the totals, and a data file of entries with their reasons
-- Kinds: six kinds of money, each a group of categories with one colour: Earned, Essentials, Lifestyle, People, Work and investing, Moved and refunded
-- Zoom levels: each level is its own layer, switched with one opacity fade; the world is never cached as a bitmap, so text is redrawn sharp at every zoom
-- Search and filters: only toggle a class on the cards
-- Minimap: a small canvas, cached between changes
+- parse.py: `pdfplumber` extracts text. A regular expression identifies rows and joins continuation lines.
+- classify.py: The classifier offsets refunds and transfers, then checks totals before writing entries and reasons.
+- Colours: Earned, Essentials, Lifestyle, People, Work and investing, Moved and refunded
+- Zoom: The board fades between detail levels. Text redraws at each scale to stay sharp.
+- Search and filters: A class change controls which cards appear.
+- Minimap: A small canvas stays cached between changes.
 
 ## Where it stands
 
-Dated October 2026. It is built for one statement from one bank: the line format, the opening balance, the month names and the expected totals are written into the scripts, and the rules were written by hand for that statement. Another statement would need those edited.
-
-The folder holds real transactions, so it is not deployed or shared, and the README says so.
+Built in October 2026 for one statement from one bank. Another statement would need changes to the line format, opening balance, month names, expected totals and hand-written rules. The board contains real transactions and stays private, undeployed and unshared.
 
 ## Availability
 

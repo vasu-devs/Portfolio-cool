@@ -1,51 +1,49 @@
 # Personal project index
 
-Local browser for project histories
+Pick up a project where you left off using commits, chats and unfinished ideas
 
 Tools · Local work · 2026
 
 ## What it is
 
-Personal project index is a local web page that lists my personal project folders and opens a full history for each one. A Python script scans the folders, git, GitHub and my saved coding-agent chats, and writes the data the page reads.
-
-It is for picking a project back up: the report says where it stands, what was done last, what is still pending and which ideas were left behind.
+My personal project index brings commits, coding-agent chats and unfinished ideas together on a local page to help me pick up a project again. Click a stranded idea to see when it first appeared and, where recorded, why work stopped.
 
 ## What it does
 
-- **One list, most recent first.** Projects are grouped by when they were last touched: this week, this month, the last three months, earlier. Each row carries a 12-month line with a tick for every day of work, and a pill reading Active, Paused or Dormant at 14 and 60 days.
-- **A status panel per project.** Days since the last work, a strip of the last 12 weeks, and warning chips for uncommitted files, unpushed commits, no GitHub backup, open pull requests and unchecked to-dos.
-- **The story, phase by phase.** For each project the script writes one chronological text of every commit, chat, pull request, release and saved note. An AI agent turns that into dated chapters, and the page shows each chapter with its event counts, the screenshots from that period and the raw events underneath.
-- **How the idea flowed.** A graph places each idea by the date it first appeared and marks it built, in progress, pending, stranded or dropped. Clicking a box shows what it was and where it is recorded. Pending plans show how many days they have been open; stranded ones show why they stopped, when that is on record.
-- **Chats on one time axis.** Every agent chat is a bar on a shared timeline. Opening one shows the first ask, the last ask, where the agent left it and the files it changed.
-- **Everything else, folded away.** Activity charts, a month-by-month timeline, pull requests, releases and issues, languages and folders by size, the most changed files, run scripts and dependencies from the manifests, notes about pending work and bugs, every commit, screenshots, the README and the project's other documents.
-- **Keeps credentials out.** Files whose names look like dotenv or key files are never opened, text matching common key and token patterns is replaced with [redacted], and login details are stripped from remote addresses.
+- **Scan the year.** Projects appear most recent first. Each row marks working days across 12 months. Active, Paused and Dormant change at 14 and 60 days.
+- **Check the last 12 weeks.** See days since the last change and warnings for uncommitted work, unpushed commits, missing GitHub backups, open pull requests and unchecked tasks.
+- **Read by phase.** Dated chapters group event counts, screenshots and the original events from that period.
+- **Trace an idea.** A graph marks ideas built, in progress, pending, stranded or dropped. Open a node for its source and see how long pending plans have waited.
+- **Compare chats.** Bars share a timeline. Open a chat to compare the first and last requests, the agent’s stopping point and changed files.
+- **Look deeper.** Expand monthly activity, releases, issues, languages, frequently changed files, scripts, dependencies, notes and documents.
+- **Filter credentials.** The scan skips suspected dotenv and key files, replaces common credential patterns with [redacted] and strips login details from remote addresses.
 
 ## How it is used
 
-Run the build script, then open `index.html` in a browser. No server is needed: the data is written as script files, so the page works straight from disk. Run the script again at any time to refresh it.
+Run the script and open `index.html` directly from disk. No server is needed. Rerun to refresh.
 
 ```
 python3 build.py
 ```
 
-The script also writes one history file per project into `story-input/`. An agent reads that file and saves a story and an idea graph into `stories/`; the next build folds them into the page. A project with no story still gets its facts, charts and timeline.
+Each project gets a chronological history in `story-input/`. An agent saves chapters and an idea graph in `stories/` for the next build. Facts, charts and timelines work without a story.
 
 ## Under the hood
 
-Two files do the work. The script collects and the page draws; nothing runs in between.
+Python collects the history. The browser loads each project’s details only when you open it.
 
-- `build.py`: about 420 lines of standard-library Python: one walk over each folder for sizes, languages, documents, tests, unfinished tasks and images, with six projects scanned at a time
-- Git and GitHub: the `git` command for the log, line counts per commit, most changed files, branches, tags and unpushed commits; the `gh` command for pull requests, issues and releases
-- Chats and notes: the coding-agent app's SQLite store, opened read-only, and the agent memory notes saved per project
-- Data files: `data/index.js` for the list and one `data/<id>.js` per project, loaded only when that project is opened
-- `index.html`: a single page routed by the address hash; charts are inline SVG and CSS built in plain JavaScript
-- Markdown: rendered with marked and cleaned with DOMPurify from a CDN; if they fail to load the text is shown escaped
+- Scan: `build.py` uses the standard library to scan six projects at a time, walking each folder once.
+- History: `git` supplies commits, line counts, branches and tags. `gh` supplies pull requests, issues and releases.
+- Chats: The script reads the agent’s SQLite store in read-only mode alongside project memory notes.
+- Data: `data/index.js` lists projects and `data/<id>.js` holds each report.
+- Page: Plain JavaScript uses the address hash for navigation and inline SVG and CSS for charts.
+- Markdown: marked and DOMPurify render and clean text. If the CDN fails, the page shows escaped text.
 
 ## Where it stands
 
-A personal tool dated December 2026, not packaged or published. The folders it scans are fixed in the script, and the page links to local folders and images, so it only makes sense on the machine that built it.
+Personal tool from December 2026, unpublished and unpackaged. Fixed scan folders and local image and folder links tie it to the machine that built it. The script has no tests.
 
-The chapters and idea graphs are summaries written by an AI agent from the collected history, not records; the raw commits and chats sit beside them for checking. The script has no tests.
+AI-generated chapters and graphs are summaries. Check them against the original commits and chats alongside them.
 
 ## Availability
 

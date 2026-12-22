@@ -1,16 +1,16 @@
 # profilebase
 
-A reference fork for sharing work through one profile link
+An unchanged fork for sharing work samples through a single profile link
 
 Tools · Reference fork · 2026
 
 ## What it is
 
-ProfileBase brings work samples and personal details together on a single page that can be shared with a link. This copy follows Codewithswappy/profilebase. I added no commits to its main branch.
+ProfileBase gives you one link to share work samples and personal details together.
 
 ## Where it stands
 
-I made the fork on 7 February 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from 5 February 2026. Everything in it belongs to the original author, under the MIT licence.
+I forked Codewithswappy/profilebase on 7 February 2026 and made no changes. The latest upstream commit in this copy dates to 5 February 2026. All work belongs to the original author under the MIT licence.
 
 ## Links
 

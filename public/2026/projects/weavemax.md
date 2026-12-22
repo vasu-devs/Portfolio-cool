@@ -1,12 +1,12 @@
 # weavemax
 
-Repository shell
+An empty project created on 10 December 2026
 
 Creative · Workspace only · 2026
 
 ## What it is
 
-weavemax is an empty repository I created on 10 December 2026. Nothing has been committed to it yet, so there is nothing to describe.
+I created weavemax on 10 December 2026. It’s an empty repository with no commits.
 
 ## Availability
 

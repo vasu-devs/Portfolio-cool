@@ -1,27 +1,27 @@
 # Agent Desk
 
-A separate desktop for GUI automation
+Give an AI agent a hidden Linux desktop without surrendering your pointer
 
 Tools · Local work · 2026
 
 ## What it is
 
-Agent Desk is a command-line tool that gives AI agents a hidden desktop of their own on a Linux machine running Hyprland. Apps started on it open off-screen, and an agent clicks and types there with a separate pointer, so the pointer and keyboard focus on the real desktop stay where they are.
+Agent Desk gives an AI agent its own pointer and keyboard focus on Linux so it can use an app while you work. Hyprland has one seat, so a click on your desktop would take your pointer.
 
-The script states the problem it solves: Hyprland has one seat, so anything that clicks on the real desktop takes the user's pointer. Agent Desk runs a headless gamescope session instead, and input reaches it as synthetic X events that exist only on that display.
+Instead, the agent works off-screen in gamescope. A pixel in a screenshot gives it the exact coordinates to click.
 
 ## What it does
 
-- **Starts a desktop nobody sees.** `agent-desk start` launches a headless gamescope session, 1600 by 900 unless a width and height are given, and waits until its X display is ready. Calling it again while one is running does nothing.
-- **Runs an app on it.** `agent-desk run CMD` starts a program on the hidden display with Wayland switched off for that command, so Qt, GTK and Electron apps come up as X11 windows there. The app gets its own D-Bus session, so one that keeps a single instance through D-Bus cannot hand the request to a copy on the real desktop.
-- **Moves, clicks and types.** `move X Y`, `click [button]`, `type TEXT` and `key KEYSYM` send pointer and keyboard events to the hidden display only. `where` prints the hidden pointer's position.
-- **Screenshots that double as coordinates.** `agent-desk shot FILE.png` saves a picture of the app in front. Its pixels are the coordinates that `move` and `click` take, so an agent can look, pick a point and click it.
-- **Tests itself.** `agent-desk selftest` opens a terminal on the hidden desk, clicks into it, types a command and presses Return, then checks two things: that the command really ran, and that the real pointer is exactly where it was before.
-- **Stops cleanly.** `agent-desk stop` kills the whole gamescope session, because gamescope hangs on a polite exit. Before trusting its saved process ID, the script checks that the process is still gamescope, since the number can be reused after a crash.
+- **Start a desk.** `agent-desk start` waits for the X display. It defaults to 1600 by 900 unless you give a width and height. Starting it again leaves the session alone.
+- **Open an app.** `agent-desk run CMD` switches off Wayland for that command. A separate D-Bus session prevents apps from passing the request to your desktop over D-Bus.
+- **Pick a point.** `agent-desk shot FILE.png` captures the front app. Use `move X Y` and `click [button]` at the chosen point. Check the pointer with `where`.
+- **Type.** Send text with `type TEXT` or a single key with `key KEYSYM`.
+- **Check both desktops.** `agent-desk selftest` clicks into a hidden terminal, types a command and presses Return. It checks that the command ran and your pointer stayed put.
+- **Stop the session.** The gamescope session hangs on a normal exit. Before forcing it to quit, `agent-desk stop` checks that the saved process ID still belongs to gamescope in case a crash freed the number for reuse.
 
 ## How it is used
 
-An agent starts the desk, runs an app that is not already open on the real desktop, takes a screenshot to find its target, then clicks and types. Running the command with no arguments prints the usage.
+Run `agent-desk` without arguments for usage. This example opens a terminal on the hidden desk.
 
 ```
 agent-desk start
@@ -36,19 +36,19 @@ agent-desk stop
 
 ## Under the hood
 
-A POSIX shell script of 65 lines and a C helper of 36. The script keeps three small files in the user's runtime directory: the process ID, the name of the X display gamescope created, and a log.
+A 65-line POSIX shell script manages the session and records its process ID, X display name and log in the user’s runtime directory. A 36-line C helper sends input.
 
-- The desk: `gamescope --backend headless`, started in its own session with a child that reports the display name and then sleeps to keep it alive
-- Running apps: the command gets the hidden `DISPLAY`, `QT_QPA_PLATFORM=xcb`, `GDK_BACKEND=x11` and an X11 hint for Electron, with `WAYLAND_DISPLAY` removed, all wrapped in `dbus-run-session`
-- Input helper: C with Xlib and the XTEST extension: fake motion, button and key events on the display in `DISPLAY`. It holds Shift for characters that need it and pauses 8 ms between keys
-- Screenshot: ImageMagick grabbing the X root window of the hidden display
-- Self-test: reads the real pointer position from `hyprctl cursorpos` before and after, and fails if it changed or if the typed command left no trace
+- Display: A child of `gamescope --backend headless` reports the display name and sleeps to keep the session alive.
+- Apps: `dbus-run-session` wraps the command with the hidden `DISPLAY`, `QT_QPA_PLATFORM=xcb`, `GDK_BACKEND=x11` and an X11 hint for Electron. It runs without `WAYLAND_DISPLAY`.
+- Input: Xlib and XTEST send events to the hidden display. The helper holds Shift as needed and waits 8 ms between keys.
+- Screenshots: ImageMagick captures the X root window.
+- Pointer check: The self-test compares `hyprctl cursorpos` before and after the command.
 
 ## Where it stands
 
-A local script for one machine, dated 5 December 2026. It is not packaged or published.
+An unpublished, unpackaged script for one machine, dated 5 December 2026. X11 apps only. Use it only for apps that aren’t already open. Single-instance apps, including browsers and most Electron apps, can still pass requests to a running copy on your screen.
 
-It drives X11 apps only. The helper has no drags, scrolling or key combinations, and `type` sends each byte of the text as one key press. An app that keeps a single instance and is already open on the real desktop, such as a browser or most Electron apps, hands the request to its running copy, which then opens on the real screen; the script's own usage text says to use it only for apps that are not already open. There is no live view of the hidden desk: `shot` is the only way to see it.
+There’s no live view. Only `shot` shows the desk. The helper can’t drag, scroll or send key combinations. `type` sends one key press per byte.
 
 ## Availability
 

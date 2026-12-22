@@ -1,61 +1,61 @@
 # Selflog
 
-Personal activity archive and insights
+Trace pull requests back to coding sessions and chart Linux desktop activity
 
 Tools · Local work · 2026
 
 ## What it is
 
-Selflog is a set of Python scripts and systemd services that keep a local record of how I use my Linux laptop and what I shipped, and turn that record into two web pages. It is written for one machine running Hyprland.
+Selflog turns my Linux laptop activity and GitHub pull requests into two local web pages. A branch name or link connects a coding session to a pull request, so I can look up the work behind a change alongside its review history.
 
-Everything is stored in SQLite files on the laptop. The only network call is a read-only GitHub query for my own pull requests.
+SQLite keeps the records on the laptop. The only network request is a read-only GitHub query for my pull requests.
 
 ## What it does
 
-- **Records the window in front.** A collector listens to Hyprland's event socket and writes a row on every focus change: app class, window title, workspace and fullscreen. A heartbeat row every 30 seconds means a gap in the log shows the collector was not running.
-- **Records what else is going on.** It also stores every window visible on each monitor, what `playerctl` reports as playing, which apps have a sound stream open or are using the microphone, and which Claude Code or Codex session files were written in the last minute. For the agent sessions only file timestamps are read.
-- **Logs the machine once a minute.** Battery and power draw, CPU load and temperature, memory, GPU, wifi network, traffic, volume, brightness and Bluetooth devices, plus a JSON row of further sensors such as pressure stall figures, disk activity and the processes using most CPU and memory.
-- **Counts input without logging keys.** A separate service counts key presses, Backspace presses, clicks and scroll ticks per minute, stores click positions and keeps a 16-pixel grid of where the cursor moved each day. It never stores which key was pressed, and it skips virtual keyboards so dictated text is not counted.
-- **Archives logs that would disappear.** A nightly job copies Brave page visits with the query string and fragment removed, shell commands as the program name only, package installs and removals, and files in a few folders as time, folder, extension and size, never the name. A page of insight cards is built from this archive, each with a note on how it was measured.
-- **Keeps a work ledger.** Every pull request I authored is fetched through `gh` with its size, files and review history. Agent sessions are indexed by git branch and linked to pull requests, so the work page can chart size, time to merge, weekly output, review, effort and languages, above a searchable list.
-- **Checks itself.** Every ten minutes a health check asks whether each log is still being written. A failure raises a desktop notification, at most once every six hours per check, and another when it recovers.
-- **Compresses old agent sessions.** Session files untouched for 30 days are compressed with zstd. The original is removed only after the compressed copy decompresses to the same SHA-256 and the original has not changed meanwhile.
+- **Follow focus.** Each Hyprland focus change records the app class, window title, workspace and fullscreen state. A heartbeat every 30 seconds exposes gaps in collection.
+- **Record context.** The collector lists visible windows per monitor, media playback, audio streams and microphone use. It checks only timestamps to spot Claude Code and Codex sessions active in the last minute.
+- **Sample the machine.** Minute readings cover battery, power, CPU load and temperature, memory, GPU, wireless network, traffic, volume, brightness and Bluetooth. JSON holds extra sensors including disk activity and memory pressure.
+- **Count input.** A separate service counts keys, Backspace, clicks and scroll ticks per minute without saving individual keys. It records click positions and daily movement on a 16-pixel grid. Virtual keyboards are skipped to exclude dictation.
+- **Archive activity.** A nightly job removes query strings and fragments from Brave visits and keeps only program names from shell commands. It records package changes and selected files by time, folder, extension and size without filenames.
+- **Explore work.** A searchable list sits below charts of pull request size, merge time, weekly output, review, effort and languages. Activity cards explain how each finding was measured.
+- **Catch gaps.** Every ten minutes a check looks for stale logs. It sends a desktop warning at most once every six hours per check and another on recovery.
+- **Compress sessions.** After 30 days untouched, sessions qualify for zstd compression. Removal requires an unchanged original and a matching SHA-256 after decompression.
 
 ## How it is used
 
-It runs unattended. The collector is a systemd user service, the health check runs on a ten-minute timer, and a nightly timer at 04:40 refreshes the pull requests, indexes the sessions, archives the logs and rebuilds both pages. The scripts can also be run by hand:
+The collector runs as a systemd user service. At 04:40 a nightly timer refreshes pull requests, indexes sessions, archives logs and rebuilds both pages.
 
 ```
-python3 collector.py             # run the collector
-python3 collector.py mark idle   # called by hypridle after 3 minutes without input
-python3 worklog.py fetch         # pull requests updated in the last 14 days
-python3 worklog.py fetch --all   # refetch everything
-python3 worklog.py sessions      # index agent sessions by git branch
-python3 archive.py               # archive browser, shell, package and file logs
-python3 workpage.py              # rebuild the work page
-python3 insights.py              # rebuild the insights page
-python3 selfcheck.py show        # print the last health results
-python3 inputd.py selftest       # feed synthetic events through the input counter
+python3 collector.py             # collect activity
+python3 collector.py mark idle   # after 3 idle minutes
+python3 worklog.py fetch         # last 14 days
+python3 worklog.py fetch --all   # full history
+python3 worklog.py sessions      # index by branch
+python3 archive.py               # archive local logs
+python3 workpage.py              # work page
+python3 insights.py              # activity page
+python3 selfcheck.py show        # latest checks
+python3 inputd.py selftest       # synthetic input
 ```
 
 ## How it works
 
-Each script does one job and writes to its own SQLite file or HTML page. In the collector the focus row is written first, and every other reading is wrapped so that a failure is logged with a stable code and skipped instead of stopping the collector.
+The collector saves focus first. If another reading fails, it records a stable error code and continues.
 
-- collector.py: Hyprland's event socket and `hyprctl`, `playerctl`, `pactl`, `nmcli`, `nvidia-smi`, and files under /proc and /sys
-- inputd.py: reads raw input events from /dev/input as root; its systemd unit has no network, no access to the home folder and read-only access to input devices
-- archive.py: reads a temporary copy of Brave's history database, the fish and zsh history files and the pacman log
-- worklog.py: GitHub GraphQL through `gh`, one quarter per query because search stops at 1,000 results; session files are scanned with regular expressions, including compressed ones
-- workpage.py: joins pull requests to sessions by link or branch and writes one self-contained page from a template
-- insights.py: computes one finding per card from the archive and draws the bar charts as inline SVG
-- selfcheck.py: checks the newest row in each table, the age of each page and the timers, and writes the results to a JSON file
-- compress_sessions.py: `zstd -10 --long=27`, with an `undo` command that decompresses everything again
+- collector.py: Hyprland’s event socket, `hyprctl`, `playerctl`, `pactl`, `nmcli` and `nvidia-smi`
+- inputd.py: The root service has read-only input access and no network or home folder access.
+- archive.py: Reads a temporary Brave history copy, fish and zsh history and pacman logs.
+- worklog.py: GitHub GraphQL queries through `gh` cover a quarter at a time because search stops at 1,000 results. Regular expressions index compressed sessions too.
+- workpage.py: Joins sessions to pull requests in a self-contained page.
+- insights.py: Draws bar charts as inline SVG.
+- selfcheck.py: Checks latest rows, page ages and timers, then writes JSON.
+- compress_sessions.py: `zstd -10 --long=27` with `undo` for decompression
 
 ## Where it stands
 
-Local scripts for one machine, dated December 2026. They are not packaged or published, and the folder paths and my GitHub login are written into the code. They assume Hyprland, Brave and pacman. The input counter needs a root install.
+Local, unpublished and unpackaged scripts from December 2026. Paths and my GitHub login are hard-coded for one machine with Hyprland, Brave and pacman. The input counter requires root installation.
 
-The databases hold window, media and page titles as plain text, so they are private files. Browsing time is how long a page stayed open, capped at one hour per visit, not proof that I was looking at it. A compressed session cannot be resumed by its agent until it is decompressed. The collector's log also feeds a nightly diary written by a separate tool.
+Window, media and page titles remain in plain text in private databases. Browsing time measures how long a page stayed open, capped at one hour per visit. It can’t prove I was looking. Agents can resume compressed sessions only after decompression. A separate tool uses the collector log for a nightly diary.
 
 ## Availability
 

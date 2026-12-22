@@ -1,34 +1,35 @@
 # AgentRoster
 
-Running Job Scraping Agent as a recurring feed
+Poll job feeds and send only new postings as JSON
 
 Work · Same codebase · 2026
 
 ## What it is
 
-AgentRoster is the local name for the same code as Job Scraping Agent. This entry covers a different question. Once a search has run, how can another tool ask for only the jobs it hasn’t seen?
+AgentRoster turns a job search into a feed that sends other tools only the postings they haven’t seen. It’s the local name for Job Scraping Agent, running the same code.
 
 ## What it does
 
-- **Only new jobs across runs.** With `--db` every job is stored in SQLite, one row per canonical job, and later runs emit only postings not seen before. The store has indexes on dates, company, source, seniority, score, freshness and region, and FTS5 full-text search with a `LIKE` fallback.
-- **Watch mode.** `--watch` polls in a loop and prints each new posting as one JSON line. The interval has jitter, halves after a cycle that found something (never below 60 seconds) and backs off up to eight times while sources are failing.
-- **Surfaces for agents and services.** An MCP server with three tools (`scrape_jobs`, `query_jobs`, `db_stats`), tool schemas for a Claude tool-use loop, and a small FastAPI service with `/scrape`, `/jobs/query`, `/stats` and `/health`. Credentials for keyed sources are read from the environment, never from a request or a model's input.
+- **Remember postings.** With `--db`, SQLite keeps one row per distinct job and preserves the date it first appeared. Search uses FTS5 with a `LIKE` fallback.
+- **Watch for changes.** `--watch` prints each new job as a JSON line. Polls vary slightly in timing. After a hit the interval halves, down to 60 seconds. Failures stretch it up to eightfold.
+- **Connect an agent.** MCP exposes `scrape_jobs`, `query_jobs` and `db_stats`. Claude can use separate tool schemas.
+- **Query over HTTP.** FastAPI serves `/scrape`, `/jobs/query`, `/stats` and `/health`. Source credentials come only from the environment.
 
 ## How it is used
 
-1. Select the feeds and keywords. Keep a database between runs so the first search becomes the baseline.
-2. Run the same query again. The store compares the results with saved postings and emits only new ones.
-3. Use watch mode to keep checking. A quiet run and a failed source can both produce no jobs, so inspect the source errors as well.
+1. Select feeds and keywords. Keep the first search in the database as a baseline.
+2. Repeat the query against the same database to see new postings.
+3. In watch mode, check source errors too. A failed feed can look like a quiet day.
 
 ## Under the hood
 
-- Entry points: `find_jobs.py` (Python), `cli.py`, `watch.py`, `tool.py` (model tool schemas), `mcp_server.py` and `api.py`, all running the same pipeline
-- HTTP client: `http.py`: every API and feed request goes through one async `httpx` helper, with `tenacity` retries on server errors and a single wait-and-retry on a 429 that honours `Retry-After`
-- Store: `seams/sqlite_repository.py`: SQLite in WAL mode, schema version 2 with in-place migration from version 1
+- Entry points: `find_jobs.py`, `cli.py`, `watch.py`, `tool.py`, `mcp_server.py` and `api.py` share a Python pipeline.
+- HTTP: `http.py` uses async `httpx` and `tenacity` for server errors. A 429 gets a single retry after `Retry-After`.
+- Storage: `seams/sqlite_repository.py` runs SQLite in WAL mode and migrates version 1 to 2 in place.
 
 ## Where it stands
 
-The feed scores the quality of a listing. It has no applicant profile and cannot decide whether a particular person qualifies.
+The score measures listing quality. With no applicant profile, the feed can’t judge whether someone qualifies.
 
 ## Availability
 

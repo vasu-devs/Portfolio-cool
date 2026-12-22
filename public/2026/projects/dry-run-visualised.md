@@ -1,33 +1,33 @@
 # Dry Run Visualised
 
-Step through algorithms visually
+Step backwards through Python or C++ and see which array cells changed
 
 Learning · Public source · 2026
 
 ## What it is
 
-Visual DSA is an algorithm visualiser. You write Python or C++ in the browser, press Run, and step through the program line by line while its arrays, grids, linked lists, trees and graphs are drawn in 2D or 3D, with every variable's value shown at each step.
+Visual DSA draws your data structures as you step through a Python or C++ program in the browser. You can rewind to the line where an array cell changed and see which index pointed to it.
 
-It is for people learning data structures and algorithms. Python runs inside the browser itself; C++ is compiled and run through the public Compiler Explorer service.
+The program runs once. Each step saves a JSON snapshot of the line number, variables and output so far. Moving the slider replays those snapshots.
 
 ## What it does
 
-- **Step through any run.** Play, pause, step forwards and backwards, drag a slider to any step, and choose a speed from 1x to 25x.
-- **Two views of one trace.** Switch between a 2D view and a 3D scene you can orbit, zoom and drag things around in. Either can be expanded to fill the window.
-- **Structures it recognises.** Lists of numbers become arrays or bars, lists of lists become grids, adjacency-list dictionaries become graphs, and Python objects with a `next` field or `left` and `right` fields become linked lists and trees. Everything else is shown as a labelled value.
-- **57 ready-made templates.** 38 in Python and 19 in C++, grouped under searching, sorting, two pointer, dynamic programming, graphs, backtracking, linked lists, stacks and queues, and maths.
-- **Shows what changed.** Cells that changed since the previous step are highlighted, and index variables are drawn as pointers on the array they index.
-- **Variables and output.** A panel lists every variable at the current step, the program's printed output is shown beside it, and the 2D view names the line being executed.
-- **Python in the browser.** Python is traced with `sys.settrace` and run by Pyodide in the page, so it needs no server.
-- **C++ through Compiler Explorer.** C++ is rewritten to print a trace line after each statement in `main()`, then compiled with GCC 14.1 and run by the Godbolt API.
+- **Follow an index.** Pointers mark array indices and highlights show which cells changed since the last step.
+- **Control playback.** Step in either direction, jump with the slider or play at 1x to 25x.
+- **Change perspective.** Switch between 2D and 3D, expand either view or orbit and zoom the 3D scene.
+- **Recognise shapes.** Number lists become arrays or bars, nested lists become grids and adjacency dictionaries become graphs.
+- **Follow Python objects.** A `next` field identifies a linked list. Paired `left` and `right` fields identify a tree.
+- **Inspect a step.** Read variables alongside printed output. The 2D view also shows the current line.
+- **Start with an example.** Choose from 38 Python and 19 C++ templates covering topics such as sorting, searching and dynamic programming.
+- **Choose a runtime.** Python runs in the page. C++ source goes to the public Compiler Explorer service for compilation and execution.
 
 ## Run it
 
-Use the live demo below, or run it locally with Node.js 20.9 or newer. No environment variables are needed.
+Run locally with Node.js 20.9 or later. No environment variables are required.
 
-1. Open the visualiser and choose Python or C++.
-2. Pick a template or write your own code.
-3. Press Run, then use the slider and step buttons, and switch between 2D and 3D.
+1. Choose Python or C++.
+2. Select a template or write a program.
+3. Press Run and drag the slider through the trace.
 
 From source
 
@@ -40,18 +40,18 @@ npm run dev          # http://localhost:3000
 
 ## Under the hood
 
-Running a program produces a trace: one JSON snapshot per executed line, holding the line number, the variables and the output so far. The interface never runs your code again; it only plays that trace back.
+Python records steps through a tracing hook. For C++, the visualiser inserts a print statement after each statement it traces.
 
-- Python tracer: `instrumentors/python.ts` wraps your code in a `sys.settrace` hook that serialises lists, dicts, sets, tuples, linked-list and tree nodes and plain objects, guards against cycles, clamps numbers to ±10⁹ and stops after 1,000 steps
-- Python runtime: Pyodide 0.25.1, loaded from jsDelivr
-- C++ tracer: `instrumentors/cpp.ts` tracks declarations and injects `cerr` trace lines; it follows `int`, `double`, `float`, `long`, `bool`, `char` and `string` variables, vectors of `int`, `double` and `string`, and 2D `int` vectors
-- C++ runtime: a Next.js API route posts the instrumented source to godbolt.org and reads the trace back from the program's output
-- Trace parser: `traceParser.ts` collects the `__TRACE__` lines into steps and turns trees into graphs for drawing
-- Detector: `vizDetector.ts` picks the main variable and the kind of view: search, array, grid or graph
-- Playback: a Zustand store holding the trace, the current step, play state and speed
-- 2D view: SVG and DOM components, with a force-directed layout for graphs
-- 3D view: Three.js through React Three Fiber and Drei
-- Shell: Next.js 16, React 19, Tailwind CSS 4 and the Monaco editor
+- Python tracer: `instrumentors/python.ts` uses `sys.settrace`, detects cycles and clamps numbers to ±10⁹.
+- Python runtime: Pyodide 0.25.1 from jsDelivr
+- C++ tracer: `instrumentors/cpp.ts` tracks declarations and writes `__TRACE__` records to `cerr`.
+- C++ runtime: A Next.js route sends the rewritten source to Godbolt for GCC 14.1.
+- Parser: `traceParser.ts` collects steps and converts trees to graphs.
+- View selection: `vizDetector.ts` selects a variable and a search, array, grid or graph view.
+- Playback: Zustand stores the trace, position, play state and speed.
+- 2D: SVG and DOM components with force-directed graph layout
+- 3D: Three.js via React Three Fiber and Drei
+- Interface: Next.js 16, React 19, Tailwind CSS 4 and Monaco
 
 Tools and techniques · Next.js, TypeScript, Three.js, React, WebAssembly, Pyodide
 
@@ -62,11 +62,12 @@ Tools and techniques · Next.js, TypeScript, Three.js, React, WebAssembly, Pyodi
 
 ## Where it stands
 
-31 commits: 30 between 17 and 28 February 2026 and one in September. No releases. An MIT licence followed on 22 December 2026.
+30 commits between 17 and 28 February 2026 and one in September. No releases or automated tests. MIT licence added on 22 December 2026.
 
-C++ tracing covers statements inside `main()` and the variable types listed above; it has no linked-list or tree support, and none of the C++ templates uses a graph. A Python trace stops after 1,000 steps. The repository also holds an API route that runs Python on the server with a 15-second timeout; the page does not call it. There are no automated tests.
+Python traces stop at 1,000 steps. C++ tracing covers statements in `main()` with selected scalar and vector types. It skips linked lists and trees. There are no C++ graph templates.
 
-## Source
+## Links
 
+- [Try it](https://vdsa.siddhvasudev.com)
 - [Source · DryRunVisualised · MIT](https://github.com/vasu-devs/DryRunVisualised)
 - [Reviewed revision · b9ea91ee](https://github.com/vasu-devs/DryRunVisualised/commit/b9ea91eea8c0f851238fcb2a46a443f6fa571c10)

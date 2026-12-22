@@ -1,44 +1,41 @@
 # MovieHelper
 
-Pause a video and look up its cast with a keyboard shortcut
+Look up a paused video’s cast without revealing tagged spoilers
 
 Creative · Local work · 2026
 
 ## What it is
 
-MovieHelper is a browser extension that tells you who is in what you are watching. Pause a video on any site, press Alt+M or click its button, and a panel lists the cast or characters of the title; open one for their role and background, with spoilers hidden until you ask for them.
-
-It does not read the picture to work out the title. Protected streams hand any software a black rectangle, so the extension reads what the page itself exposes, mainly the title, and looks the cast up from public databases. Anime and TV shows work with no key or account.
+MovieHelper puts the cast of a film, series or anime beside a paused video, with spoilers hidden by default. It reads the title from the page, so you can still look up the cast when a protected stream gives the browser a black picture.
 
 ## What it does
 
-- **Works out the title.** Dedicated detectors read the title from Netflix, Prime Video, YouTube, Crunchyroll, the Hotstar, Disney+, Max, Hulu and JioCinema group, and fan anime sites. Everywhere else a generic fallback uses the page title with “Watch”, “Episode 3” and “Sub/Dub” noise stripped. A search box covers the misses.
-- **Cast for films and TV.** A grid of photo, actor and character, and a person view with biography, birth details, role and filmography. TVmaze supplies TV shows with no key; adding a free TMDB key adds films and fuller data.
-- **Characters for anime.** From AniList, with no key: portrait, name, voice actor, main or supporting role, and a character view with native name, aliases, age and the full description.
-- **Spoiler-safe mode.** On by default. It cuts the sections the AniList community has tagged as spoilers out of character descriptions, and hides per-character episode counts, actor filmographies and a character's list of other appearances. Each stays hidden behind its own reveal button.
-- **Who is this?.** Click a face on the paused video. The extension screenshots the tab, crops a square around the click and asks a vision model to pick one name from the title's cast list, then opens that profile. It needs your own Gemini or Anthropic key.
-- **Knows when it cannot see.** If the crop comes back nearly black, as it does on protected streams, no model is called. The panel explains why and shows the cast grid so you can pick by hand. With no AI key the crop is shown beside the grid for the same manual match.
-- **Stays out of the way.** The button appears only on pages with a real video player, pulses while the video is paused, follows the player into fullscreen and re-detects the title when a single-page site moves to another video.
+- **Detect the title.** Title detectors cover Netflix, Prime Video, YouTube, Crunchyroll, Hotstar, Disney+, Max, Hulu, JioCinema and fan anime sites. Elsewhere the extension strips words like “Watch” and “Sub/Dub” from the page title. Search manually if it misses.
+- **Browse the cast.** TVmaze supplies TV credits without a key. A free TMDB key adds films and fuller profiles with photos, roles, biographies, birth details and filmographies.
+- **Find a voice actor.** AniList supplies portraits, voice actors and main or supporting roles without a key. Character profiles include native names, aliases, ages and descriptions.
+- **Choose what to reveal.** Spoiler-safe mode removes passages tagged by the AniList community. Separate controls hide episode counts, filmographies and other appearances.
+- **Who is this?.** Click a face on a paused frame. The extension crops a square from a tab screenshot and asks Gemini or Anthropic to pick from the cast or return no match.
+- **Match by hand.** A nearly black crop skips the model call and opens the cast grid with an explanation. Without an AI key, compare a visible crop with the grid yourself.
+- **Follow the player.** The button appears only with a video player, pulses on pause and follows fullscreen playback. The extension checks the title again when a single-page site changes videos.
 
 ## How it is used
 
-It is a Manifest V3 extension for Chrome, Edge and Brave, loaded unpacked in developer mode. There is nothing to configure for anime and TV shows.
+Load the unpacked Manifest V3 extension in developer mode in Chrome, Edge or Brave. TV and anime need no account or key.
 
-1. Open a page with a video and pause it.
-2. Press Alt+M, or click the MovieHelper button, to open the panel. Switch between the “Movies & TV” and anime sources with its tabs.
-3. Tap a face in the grid for that person or character, or press “Who is this?” and click a face on the video itself.
-4. Optional keys go in the settings page behind the toolbar icon: a TMDB key for films, and a Gemini or Anthropic key for click-to-identify.
+1. Pause a video and press Alt+M or click the MovieHelper button.
+2. Choose Movies & TV or Anime. Open a profile from the grid or choose “Who is this?” and click a face.
+3. Use the toolbar settings for an optional TMDB key for films or a Gemini or Anthropic key for identification.
 
 ## Under the hood
 
-Four files of plain JavaScript, about 1,300 lines in all, with no build step and no libraries. The page scripts never call an API themselves: every request goes through the background worker, which returns TVmaze results in the same shape as TMDB's so one set of interface code serves both.
+About 1,300 lines of plain JavaScript run without libraries or a build step. The background worker handles every API request and converts TVmaze results to TMDB’s format so both share a panel.
 
-- Title detection: `content/adapters.js`: one detector per site family, matched by hostname, plus the generic fallback and a helper that finds the largest visible `<video>`
-- Panel: `content/overlay.js`: drawn inside a closed shadow root so the host site's CSS cannot reach it
-- Background worker: `background.js`: TMDB, TVmaze and AniList (GraphQL) lookups, the tab screenshot and the vision call
-- Capture: `chrome.tabs.captureVisibleTab`, then a canvas crop scaled to 448 × 448; a mean brightness under 10 out of 255 counts as a black frame
-- Vision: the Anthropic Messages API when the key is an Anthropic one, otherwise Gemini, trying three Flash models in turn and skipping any that have been retired
-- Permissions: `storage` and `activeTab`, plus network access to the five API hosts; keys and the spoiler setting are kept in the browser's synced extension storage
+- Detection: `content/adapters.js` matches hostnames and finds the largest visible `<video>`.
+- Panel: `content/overlay.js` isolates the panel from page styles in a closed shadow root.
+- Worker: `background.js` handles TMDB, TVmaze, AniList GraphQL, screenshots and vision requests.
+- Capture: `chrome.tabs.captureVisibleTab` supplies a canvas crop scaled to 448 × 448. Mean brightness below 10 out of 255 counts as black.
+- Vision: Anthropic keys use the Messages API. Gemini tries three Flash models in turn, skipping retired ones.
+- Permissions: `storage`, `activeTab` and five API hosts. The browser syncs keys and the spoiler setting.
 
 Tools and techniques · JavaScript, Chrome Extension, API Integration, Technical Research, DOM Manipulation
 
@@ -48,9 +45,9 @@ Hovering over an actor seems like the natural way to look them up. But displayin
 
 ## Where it stands
 
-Version 0.4.0 by its manifest, with files dated 5 July 2026. It is loaded unpacked from its folder; there is no packaged build on file and there are no automated tests.
+Version 0.4.0, dated 5 July 2026. No packaged build or automated tests.
 
-Spoiler-safe mode hides fixed categories of information. It does not know how far you have watched: limiting the cast to characters you have already met, by reading the playback position and episode, is on the roadmap and not built. Click-to-identify works only where the browser can capture the video, so not on protected services. TMDB's free tier is for non-commercial use, and the extension uses the TMDB API without being endorsed or certified by TMDB.
+Spoiler controls hide fixed categories. Filtering characters by episode and playback position is planned only. Protected streams prevent face identification. TMDB’s free tier covers non-commercial use. TMDB neither endorses nor certifies the extension.
 
 ## Availability
 

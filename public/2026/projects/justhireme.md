@@ -1,32 +1,32 @@
 # JustHireMe
 
-Find internships you qualify for and check the evidence before applying
+Check which internships meet your location, enrolment and pay requirements
 
 Work · GitHub release · 2026
 
 ## What it is
 
-JustHireMe is a desktop app that checks openings against your circumstances and your work. A role can be a strong match for your skills and still fail a hard requirement, such as a guaranteed monthly stipend.
+JustHireMe is a desktop app that checks which internships you qualify for before ranking them against your work. A role can match your skills and still leave you guessing whether the stipend covers your minimum.
 
 ## What it does
 
-- **Combine duplicate listings.** A company page and a job board can describe the same opening. The app keeps the source links together so you can check the original.
-- **Separate eligibility from fit.** Location, enrolment and pay can rule a role out or send it for review. The ranking step compares surviving roles with evidence from your profile.
-- **Inspect the shortlist.** Check the source and the reasons for the recommendation before drafting a résumé or cover letter.
-- **Keep submission optional.** Automatic applications start disabled. The application workflow can stop at a login, a sensitive question or an unanswered required field. A click alone does not count as a confirmed submission.
+- **One opening, several links.** Compare the company listing with the job board copy from one shortlist entry.
+- **Check eligibility first.** Location, enrolment or pay can rule out an opening or flag it for review.
+- **See the reasoning.** Check the recommendation against the original listing before drafting a résumé or cover letter.
+- **Control submissions.** Automatic applications are off by default. The app can pause for logins, sensitive questions or missing answers. A click alone never confirms submission.
 
 ## Try it
 
-1. Choose the release for Windows, macOS or Linux below. Install the desktop app and add your profile and the projects you want it to use as evidence.
-2. Set a location and minimum monthly pay. For the example below, the minimum is ₹25,000 and uncertain pay goes to review.
-3. Run discovery and open a result. Compare the source listing with the recommendation. Is the stated pay guaranteed, or is it a ceiling?
-4. Review the draft and any unanswered questions yourself. You can use the shortlist without enabling automatic applications.
+1. Install the Windows, macOS or Linux release. Add your profile and projects.
+2. Choose a location and minimum monthly pay. To follow the example, set ₹25,000 and flag uncertain pay for review.
+3. Run discovery. Check whether the listing guarantees the amount or gives a maximum.
+4. Review the draft and answer any outstanding questions. You can stop at the shortlist.
 
 ## Under the hood
 
-- Discovery: Python adapters collect listings. The quality check looks for missing links, stale postings, thin descriptions and seniority requirements.
-- Matching: The app keeps observations about the job separate from your constraints. You can change your minimum pay and reconsider an existing opening.
-- Desktop: React runs inside Tauri. SQLite stores settings and activity, a graph connects profile evidence, and a vector index supports similarity search.
+- Discovery: Python checks for missing links, stale listings, sparse descriptions and seniority requirements.
+- Matching: The app stores your constraints separately so you can change your minimum pay and reconsider an opening.
+- Desktop: React runs inside Tauri. SQLite stores settings and activity. A graph links profile evidence and a vector index supports similarity searches.
 
 Tools and techniques · Python, FastAPI, React, Rust, AI Agent Development, Vector Database
 
@@ -37,29 +37,29 @@ Tools and techniques · Python, FastAPI, React, Rust, AI Agent Development, Vect
 
 ## Where I started
 
-Imagine finding a promising AI role. You read the description, follow the link and discover the position has closed. The next listing wants three years of experience. The third is the first one again, on another site. Three results, zero applications. That’s the problem I wanted to solve.
+Take three search results for an AI role. The first has closed. The second wants three years of experience. The third is the first one again, on another site.
 
-I started with a scout. Give it a few places to look, bring the listings back to my laptop and let me go through them together. The early work pulled from websites and RSS feeds. On 2 May I added automatic removal of stale leads. The same day, I expanded discovery beyond Hacker News.
+I started with a scout that brought listings from websites and RSS feeds back to my laptop. On 2 May I added automatic removal of stale leads and expanded the search beyond Hacker News.
 
-Those two changes pull in opposite directions. Every new source gives me another chance of finding an internship. It also gives me another copy of a vacancy I may have already seen. So the useful unit had to be the opening itself. The links are evidence about that opening.
+Each new source could turn up another internship or another copy of one I’d already seen. I needed one entry per opening, with every link attached.
 
 ## How the search changed
 
-### April and May · Collect the openings
+### April and May · Gather the listings
 
-The first alpha landed on 26 April. Within a week the project had a scout, a browser workflow and rules for retiring old leads. At this point a big part of the work was simply getting listings into one place.
+The first alpha landed on 26 April. Within a week I had a scout, a browser workflow and rules for retiring old leads.
 
-### June and July · Make the shortlist personal
+### June and July · Rank the shortlist
 
-Version 1.2 made discovery work without setting up a paid search key. In July, a thumbs-up or thumbs-down began changing the ranking of open roles. A candidate could also bring in an existing profile without first translating it into one exact JSON format.
+Version 1.2 removed the need for a paid search key. In July, thumbs-up and thumbs-down votes began influencing the ranking. Applicants could import a profile without converting it to a single JSON format.
 
-### August · Come back to internships
+### August · Check the stipend
 
-On 26 August the student workspace gained a dedicated search for internships, graduate positions and apprenticeships. A paid AI internship preset followed. Now the search could distinguish a guaranteed monthly stipend from a posting that said “up to” the same amount.
+On 26 August the student workspace gained a search for internships, graduate roles and apprenticeships. A paid AI internship preset followed. It distinguished a guaranteed monthly stipend from “up to” the same amount.
 
-### September · Decide when to stop
+### September · Pause for the applicant
 
-Version 1.7 added opt-in applications. If a form asks a question about work authorisation or pay, the software pauses for a person. A listing can be a good match and still ask something only the applicant can answer.
+Version 1.7 added opt-in applications. When a form asks about pay or work authorisation, the app pauses for the applicant.
 
 ## Why a good match can still be a bad lead
 
@@ -79,16 +79,18 @@ Two words changed the decision. “Up to” tells you the most you could earn. I
 
 ## Releases
 
+- [v1.7.2 · 2026-12-20](https://github.com/vasu-devs/JustHireMe/releases/tag/v1.7.2)
+- [v1.7.1 · 2026-12-20](https://github.com/vasu-devs/JustHireMe/releases/tag/v1.7.1)
 - [v1.7.0 · 2026-09-01](https://github.com/vasu-devs/JustHireMe/releases/tag/v1.7.0)
-- [v1.6.2 · 2026-08-27](https://github.com/vasu-devs/JustHireMe/releases/tag/v1.6.2)
-- [v1.6.1 · 2026-08-26](https://github.com/vasu-devs/JustHireMe/releases/tag/v1.6.1)
 
 ## Where it stands
 
-The recorded stipend comparison tests one decision rule. It doesn’t measure whether using the app led to more interviews.
+The stipend comparison tested one rule for a fictional candidate. It didn’t measure interview outcomes.
 
-## Source
+## Links
 
+- [Website](https://www.justhireme.ai)
+- [Download](https://github.com/vasu-devs/JustHireMe/releases/latest)
 - [Source · JustHireMe · AGPL-3.0](https://github.com/vasu-devs/JustHireMe)
 - [Release history](https://github.com/vasu-devs/JustHireMe/blob/main/CHANGELOG.md)
 - [Reviewed revision · dfa993c9](https://github.com/vasu-devs/JustHireMe/commit/dfa993c9441c0faf7316559d6c2881e8645a0b72)

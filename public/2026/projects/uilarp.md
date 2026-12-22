@@ -1,32 +1,32 @@
 # UILarp
 
-Browse visual references and turn saved examples into a design brief
+Compare museum art with live interfaces and turn your choices into a design brief
 
 Creative · Local gallery · 2026
 
 ## What it is
 
-UILarp is a visual reference library that puts museum art and live interface examples side by side. You can start with a name you know, or sort through examples until you can describe what you like.
+UILarp helps you describe a visual preference by comparing museum art with live interfaces. Start with lettering, for example, and see which words recur across the examples you keep.
 
 ## What it does
 
-- **Find a visual idea.** Search for an artist, material, colour or type of interface. The visual index links a term back to examples.
-- **Make a selection.** Save, like or pass on individual cards. An undo action lets you correct a choice.
-- **Describe the pattern.** The gallery groups reactions by visual attribute and draws words from the examples you favoured.
+- **Find examples.** Search the visual index by artist, material, colour or interface type.
+- **Choose a card.** Save, like or pass. Undo a choice to correct it.
+- **Spot patterns.** The gallery groups reactions by visual attribute and draws vocabulary from favourites.
 
 ## How it is used
 
-1. Start with a broad idea such as lettering. Compare how it appears in an artwork and in a live example.
-2. Mark the ones you would reuse. Open the brief to see which attributes recur, and check them against the saved examples.
+1. Compare lettering in an artwork and a live example.
+2. Mark examples you’d reuse. Open the brief and check repeated attributes against your selection.
 
 ## Under the hood
 
-- Library: The gallery brings together artwork records and examples rendered in the browser.
-- Scoring: Each verdict adds a weight to the example’s tags. The brief ranks recurring words and also lists examples that were passed over.
+- Library: Artwork records sit alongside examples rendered in the browser.
+- Scoring: Each reaction weights the card’s tags. The brief ranks recurring words and includes examples you passed over.
 
 ## Where it stands
 
-The reactions are stored in the browser. The brief reflects the examples you rated and the vocabulary attached to them.
+Reactions stay in the browser. The brief depends on which examples you rated and the words attached to them.
 
 ## Availability
 

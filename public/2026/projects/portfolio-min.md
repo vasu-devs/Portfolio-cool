@@ -1,12 +1,12 @@
 # Portfolio-min
 
-Repository shell
+An empty repository created on 12 March 2026
 
 Creative · Workspace only · 2026
 
 ## What it is
 
-Portfolio-min is an empty repository. I created it on 12 March 2026 and never pushed a commit to it, so it has no files, no branches and no releases.
+I created Portfolio-min on 12 March 2026 and never pushed a commit. The repository is empty, with no files, branches or releases.
 
 ## Availability
 

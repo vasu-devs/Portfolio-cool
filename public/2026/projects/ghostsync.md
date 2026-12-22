@@ -1,34 +1,32 @@
 # GhostSync
 
-Control a desktop coding environment from Telegram
+Send Antigravity prompts from Telegram and get a screenshot of your PC
 
 Tools · GitHub release · 2026
 
 ## What it is
 
-GhostSync is a Windows app that lets you drive the Antigravity IDE on your PC from Telegram. You message a bot from your phone, the app pastes your prompt into Antigravity's chat, waits for the screen to settle and sends back a screenshot.
-
-If the work starts a local dev server, GhostSync opens a Cloudflare tunnel to it and adds the public link to the reply, so you can open the result on your phone.
+GhostSync sends prompts from Telegram on your phone to Antigravity on a Windows PC and replies with a screenshot. It drives the IDE through the mouse, keyboard and clipboard. If it finds a local development server, it can expose it through a public Cloudflare link.
 
 ## What it does
 
-- **Prompts from your phone.** Send `/start`, then a project folder path. GhostSync opens that folder in Antigravity, sends a screenshot and asks you to confirm. After `yes`, every text message is treated as a prompt.
-- **Types into the IDE for you.** It brings the Antigravity window to the front, presses Ctrl+I, clicks the chat input, pastes the prompt from the clipboard and presses Enter.
-- **Knows when the work has stopped.** It takes a screenshot every second and replies once the screen has not changed for three seconds, or after three minutes at most.
-- **A reply with a picture.** Each reply is a screenshot of the PC screen with a caption: up to 1,000 characters copied from the IDE, plus any links. The screenshot file is deleted after it is sent.
-- **Public link to your dev server.** It looks for a port in the copied text, or checks ports 3000, 3001, 3002, 5173, 5174, 8000 and 8080, then starts `cloudflared` and sends you the `trycloudflare.com` address.
-- **Clicks Accept for you.** While waiting, it scans the right half of the screen for a green patch and a red patch, treats them as Accept and Deny buttons, and clicks the green one.
-- **Limits who and how often.** With your Telegram user ID saved, text from any other account is ignored. Prompts are capped at 10 a minute.
-- **Desktop window.** A CustomTkinter app with Home, Terminal and Settings views: a connect button, a live log, fields for the bot token and user ID, and a start-with-Windows switch.
+- **Choose a folder.** The bot opens the project in Antigravity and sends a screenshot for confirmation. After `yes`, text messages become prompts.
+- **Enter a prompt.** GhostSync brings the IDE forward, presses Ctrl+I, clicks chat, pastes and presses Enter.
+- **Watch the screen.** It compares screenshots every second and replies after three seconds without a change or a three-minute timeout.
+- **Read the reply.** A full-screen capture comes with up to 1,000 characters copied from the IDE and any links. The local screenshot is deleted after sending.
+- **Find a server.** It reads a port from the copied text or checks 3000, 3001, 3002, 5173, 5174, 8000 and 8080 before sending a `trycloudflare.com` link.
+- **Detect buttons.** A green and a red patch on the right half of the screen count as Accept and Deny.
+- **Limit messages.** Saving a Telegram user ID filters text from other accounts. Prompts are capped at 10 a minute.
+- **Monitor the bot.** Home, Terminal and Settings provide connection controls, a live log and a start-with-Windows switch.
 
 ## Run it
 
-Windows 10 or 11, the Antigravity IDE installed in its default location, and a Telegram account.
+You need Windows 10 or 11, Antigravity in its default location and a Telegram account.
 
-1. Download the `.exe` from the releases page and run it.
-2. In Telegram, create a bot with @BotFather (`/newbot`) and copy its token. Get your numeric user ID from @userinfobot.
-3. In Settings, paste the bot token and the user ID, then click Save Configuration.
-4. On Home, click CONNECT SERVER. Message your bot `/start`, send a project folder path, reply `yes`, then send prompts.
+1. Download and run the release `.exe`.
+2. Send `/newbot` to @BotFather. Copy the token and get your numeric ID from @userinfobot.
+3. Enter both in Settings and click Save Configuration.
+4. Choose CONNECT SERVER on Home. Send `/start`, a project folder path, then `yes` to confirm before sending prompts.
 
 From source, in PowerShell
 
@@ -45,16 +43,15 @@ python ghostsync_gui.py
 
 ## Under the hood
 
-There is no IDE plugin and no API behind this. GhostSync works the way a person would: it finds the Antigravity window, clicks and types with PyAutoGUI, and reads the result back with select-all and copy. That ties it to the window layout: the chat input is clicked at a fixed spot, 75% across and 85% down the window.
+Without an IDE plugin or API, GhostSync targets chat at 75% across and 85% down the window. It reads back text with select-all and copy.
 
-- Bot: python-telegram-bot with polling; each user moves through three states: waiting for a path, waiting for confirmation, ready for prompts
-- Window control: Win32 calls through ctypes: EnumWindows, SetForegroundWindow, GetWindowRect
-- Input: PyAutoGUI for clicks and keys, pyperclip for the clipboard
-- Done detection: Pillow's `ImageChops.difference` between one screenshot and the next
-- Tunnel: `cloudflared tunnel --url`, with the address read from its output; the binary is downloaded on first use if it is missing
-- Window: CustomTkinter; the bot runs in a background thread
-- Settings: the bot token and user ID are kept in a `.env` file in a `.ghostsync` folder in your user profile
-- Build: PyInstaller with `GhostSync.spec`
+- Bot: python-telegram-bot polls in a background thread behind CustomTkinter. Each user moves from path to confirmation to prompts.
+- Window: Win32 through ctypes uses EnumWindows, SetForegroundWindow and GetWindowRect.
+- Input: PyAutoGUI handles clicks and keys, pyperclip the clipboard.
+- Comparison: Pillow’s `ImageChops.difference` compares successive captures.
+- Tunnel: The app downloads a missing binary on first use and reads the address from `cloudflared tunnel --url` output.
+- Settings: The bot token and user ID stay in a local `.env` file.
+- Packaging: PyInstaller uses `GhostSync.spec`.
 
 Tools and techniques · Python, API Integration, Desktop Application, Automation, Cloudflare Tunnel, Desktop Automation
 
@@ -70,9 +67,9 @@ Tools and techniques · Python, API Integration, Desktop Application, Automation
 
 ## Where it stands
 
-One release, v1.0.0, on 31 January 2026: a single Windows executable. MIT licensed.
+One Windows release under the MIT licence, v1.0.0 on 31 January 2026. It ships as a single executable.
 
-Know the limits before you run it, because this hands a Telegram chat your keyboard and mouse. If no user ID is saved, the bot does not filter senders, and `/start` is answered for anyone. Accept prompts are always accepted; they are never passed to you to decide. Disconnect changes the status in the window but does not stop the bot; a comment in the code says a real stop needs a restart. You get one screenshot per reply, not a live stream.
+The chat controls your keyboard and mouse. Without a saved user ID any sender can issue prompts. Anyone can use `/start`. GhostSync always clicks the green Accept target without asking you. Disconnect changes the displayed status only. Stopping the bot requires a restart. Each reply gives one screenshot with no live stream.
 
 ## Links
 

@@ -1,16 +1,16 @@
 # x-algorithm
 
-A reference fork of the code behind X’s For You feed
+An unchanged fork of the recommendation code behind X’s For You feed
 
 AI · Reference fork · 2026
 
 ## What it is
 
-The x-algorithm repository contains the recommendation code behind the For You feed on X. This copy follows xai-org/x-algorithm. I added no commits to its main branch.
+The x-algorithm project shows how X recommends posts for the For You feed.
 
 ## Where it stands
 
-I made the fork on 15 May 2026 and had pushed no changes by the review date. The latest upstream commit in this copy is from the same day. Everything in it belongs to the original authors, under the Apache 2.0 licence.
+I forked xai-org/x-algorithm on 15 May 2026, the date of the latest upstream commit in this copy. I added no commits to main and pushed no changes. All work belongs to the original authors under the Apache 2.0 licence.
 
 ## Links
 

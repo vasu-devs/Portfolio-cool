@@ -1,27 +1,27 @@
 # Kritrim
 
-Read a Telegram voice note as text in the same chat
+Get a transcript of a Telegram voice note in the same chat
 
 Learning · Prototype · 2026
 
 ## What it is
 
-Kritrim is a Telegram bot prototype that replies to a voice note with its transcript. A plain text message takes a shorter route through the same service.
+Kritrim is a Telegram bot prototype designed to reply to a voice note with its transcript. Text messages skip transcription and come straight back as an echo.
 
 ## What a message triggers
 
-1. For a text message, the service echoes the words back to the chat. This route skips transcription.
-2. For a voice note, it requests the audio from Telegram and sends it to Sarvam AI. The reply begins with “You said” and includes the transcript.
+1. Send text to trigger an echo.
+2. Send a voice note to trigger a download from Telegram and transcription by Sarvam AI. The reply starts with “You said”.
 
 ## Under the hood
 
-By its commit titles, six commits on 4 March 2026 built it in this order: a FastAPI skeleton with a WhatsApp webhook, a switch from WhatsApp to Telegram, voice download, then transcription.
+The first FastAPI webhook handled WhatsApp. The switch to Telegram came before voice downloads and transcription.
 
-- App: `app/main.py`: FastAPI; `GET /` answers “Kritrim is alive”
-- Webhook: `app/api/webhook.py`: `POST /webhook` reads the Telegram update and branches on voice or text
-- Telegram: `app/services/telegram.py`: httpx calls to the Bot API's `getFile` and `sendMessage`, plus the file download
-- Transcription: `app/services/sarvam.py`: the `sarvamai` SDK with model `saaras:v3` in transcribe mode
-- Settings: `app/config.py`: pydantic-settings reads `telegram_bot_token` and `sarvam_api_key` from the environment or a `.env` file
+- App: `GET /` answers “Kritrim is alive”.
+- Webhook: `POST /webhook` separates voice updates from text.
+- Telegram: httpx handles `getFile`, the audio download and `sendMessage`.
+- Transcription: The `sarvamai` SDK calls `saaras:v3` in transcribe mode.
+- Settings: pydantic-settings loads Telegram and Sarvam credentials.
 
 Languages in the public source · Python
 
@@ -34,7 +34,7 @@ Languages in the public source · Python
 
 ## Where it stands
 
-The six commits are from 4 March 2026. The repository contains the message handlers but no setup guide for connecting a bot, no automated tests and no recorded end-to-end exchange.
+Six commits on 4 March 2026. No bot connection guide, automated tests or recorded end-to-end exchange.
 
 ## Source
 

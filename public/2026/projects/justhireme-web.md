@@ -1,64 +1,60 @@
 # JustHireMe Web
 
-A local browser edition of the JustHireMe desktop app
+Review job matches and tailor a résumé in a local browser tab
 
 Work · Local work · 2026
 
 ## What it is
 
-JustHireMe Web lets one person review job matches and tailor a résumé in a browser tab. It uses the React interface and FastAPI backend from the desktop project.
-
-This version removes the Tauri desktop shell and packaging. The web launcher, report view and tests for how the software layers fit together are shared with the parent project.
+JustHireMe Web brings the desktop app’s job matches and résumé editor into a browser tab. The full React interface and FastAPI backend run locally without the Tauri shell. Even the backend token stays out of the browser.
 
 ## What it does
 
-- **The whole app, in a tab.** The full frontend and the full backend are here, not a subset or a lookalike. The same screens (overview, pipeline, scout, tailor, knowledge, learn, profile) render in a plain browser.
-- **One command starts both halves.** `npm run dev` starts the Python backend on a free loopback port, reads the port and the bearer token the backend prints at startup, and starts Vite with both. Vite's proxy attaches the token to every API request on the server side, so the browser never holds it.
-- **Browser stand-ins for desktop calls.** A few components still import desktop plugins by name. Three small shims answer them: opening a link becomes `window.open`, relaunching becomes a page reload, and the high-score notification uses the browser's Notification API.
-- **Starts empty.** No database, CV or generated draft was carried over. On the first request the backend creates a fresh database and runs its eight migrations, and every screen shows its empty state. Pointing `JHM_APP_DATA_DIR` at an existing data folder uses real data instead, and the ignore rules keep database files out of version control.
-- **A report screen the desktop app lacks.** A web-only audit view: the lead funnel, the confirm rate per source, daily volume and recent activity.
-- **Layer rules that fail the tests.** Twelve rules are written as tests, not just documented: dependencies point downward only, a route handler longer than 22 statements fails, no router may touch the data layer, business code may not import the web framework, and no `/api/v1` string may appear in the interface outside the API client folder.
-- **A smoke test that looks at the screens.** `npm run smoke:web-ui` starts the real backend and web server and drives the interface with Playwright at 1440 and 390 pixels wide. It screenshots every screen and fails on an error card, a console error, or a report figure that differs from what the API returned.
+- **Start both services.** `npm run dev` starts Python on a free local port and passes the port and token to Vite. Its server-side proxy adds the token to requests.
+- **Use browser controls.** Three adapters replace desktop calls with `window.open`, a page reload and browser notifications for high scores.
+- **Start empty.** The first request creates a database and runs eight migrations. No CV, database or drafts came across. Set `JHM_APP_DATA_DIR` to reuse existing data.
+- **Review activity.** The web report shows the funnel, confirmation rates by source, daily volume and recent activity.
+- **Enforce boundaries.** Twelve tests enforce dependency rules. Routers can’t access storage directly or exceed 22 statements per handler. Business services can’t import the web framework. Only the API client can contain `/api/v1` in the interface.
+- **Compare screen and API.** `npm run smoke:web-ui` uses Playwright with both services at 1440 and 390 pixels. It captures every screen and fails on error cards, console errors or report figures that disagree with the API.
 
 ## How it is used
 
-It needs Node.js 20 or later, Python 3.13 or later and `uv`. Everything runs on your own machine.
+Local use requires Node.js 20 or later, Python 3.13 or later and `uv`.
 
 ```
-npm install                      # frontend dependencies
-cd backend && uv sync --dev      # backend dependencies into backend/.venv
+npm install  # frontend
+cd backend && uv sync --dev  # backend
 cd ..
-npm run dev                      # backend + web app; open http://localhost:5273
+npm run dev  # http://localhost:5273
 
-JHM_APP_DATA_DIR=/path/to/your/data npm run dev    # use an existing data folder
+JHM_APP_DATA_DIR=/path/to/your/data npm run dev
 
-npx tsc --noEmit                 # type-check
-npx vitest run                   # frontend unit tests
-npm run smoke:web-ui             # end-to-end, with screenshots
+npx tsc --noEmit  # type-check
+npx vitest run  # frontend tests
+npm run smoke:web-ui  # screenshots
 ```
 
-Backend unit and regression tests run with `pytest` from the backend's virtual environment. To attach to a backend you started yourself, set `JHM_BACKEND_PORT` and `JHM_TOKEN` before `npm run dev` and it will be reused.
+Run `pytest` in the backend virtual environment. To reuse a running backend, set `JHM_BACKEND_PORT` and `JHM_TOKEN` before `npm run dev`.
 
 ## Under the hood
 
-A request passes through the same hops every time: screen, API client module, router, business service, data. Routers only parse, delegate and serialise; domain code raises its own error types and one handler maps them to HTTP status codes, so the same services can be called from a scheduler or a script. Long jobs run in the background and report over a WebSocket.
+The parent project shares the launcher, browser adapters, web report and architecture tests. This edition removes the desktop build, updater and PyInstaller packaging.
 
-Most of the code is shared with the desktop app. The extraction dropped the Tauri shell, its build, release and updater scripts and the PyInstaller packaging, made the web Vite config and HTML entry the only ones, and merged the browser replacements for the WebSocket hook, the update prompt and the API client into the real files.
+A screen calls an API module. A router parses the request and delegates to a service. One handler maps service errors to HTTP status codes so scripts can reuse the services. Background jobs report over a WebSocket.
 
 - Frontend: React 19, TypeScript, Vite, Tailwind 4, Framer Motion and d3-force
-- API client: `src/api/`: one module per backend feature, owning every URL the interface calls
-- Gateway: one FastAPI application under `/api/v1`, with sixteen router modules, one per feature
-- Business: feature packages for discovery, ranking, generation, profile, automation, leads, learning and reporting, depending on interfaces in `backend/ports/`
-- Model adapters: `backend/llm/`: Anthropic, Gemini, Groq, Ollama and OpenAI-compatible providers
-- Storage: SQLite for leads, settings and events; a Kùzu graph for the candidate profile; LanceDB for embeddings
-- Guards: the backend binds to 127.0.0.1 and rejects other `Host` headers, every route but `/health` needs the per-process token, user-supplied URLs pass an SSRF check, and the costly routes are rate-limited
-- Dev launcher: `scripts/web-dev.mjs`, which stands in for the desktop shell and gives up if the backend reports no port within 90 seconds
+- API: `src/api/` owns the URLs. FastAPI has sixteen feature routers under `/api/v1`.
+- Services: Discovery, ranking, generation and reporting depend on interfaces in `backend/ports/`.
+- Models: Anthropic, Gemini, Groq, Ollama and OpenAI-compatible providers
+- Storage: SQLite stores listings, settings and events. Kùzu holds the profile graph and LanceDB stores embeddings.
+- Access: The backend checks `Host` against 127.0.0.1 and requires a token except on `/health`. It checks supplied URLs for SSRF and rate-limits costly calls.
+- Launcher: `scripts/web-dev.mjs` waits up to 90 seconds for a port.
 
 ## Where it stands
 
-Version 0.1.0, AGPL-3.0-only like its parent. It is a local folder with no repository history. Its README has a section headed “Not production ready”, and the reasons are structural. The backend is single-tenant: one profile, one set of leads, one SQLite file, so every visitor to a shared deployment would see and edit the same data. There is no authentication; the token injected by the dev proxy suits one developer on one machine and is not a login system.
+Local version 0.1.0 under AGPL-3.0-only, with no version history. Unsuitable for production. There’s no user authentication. The proxy token protects a local process. Anyone on a shared deployment could view and edit the same profile and listings.
 
-It also runs a single Uvicorn worker over SQLite, and the main list endpoint returns the whole lead set in one unpaginated response. Groundwork for separate tenants is in the code (a tenant column added by a migration, and tenant identity injected into data adapters at construction), but the README's order of work puts a move to Postgres with row-level security first.
+One Uvicorn worker uses one SQLite database. The main list returns every listing without pagination. A tenant column and adapter identities are preliminary work only. The planned next step is Postgres with row-level security.
 
 ## Links
 

@@ -1,20 +1,20 @@
 # Imprint
 
-A plan for turning phone photos into scale 3D models
+A plan to scan a house with Android and check the model against tape measurements
 
 Creative · Written plan · 2026
 
 ## What it is
 
-Imprint is a written brief, not a built project. It describes an Android capture app and a laptop pipeline that together would turn a phone's photos into true-to-scale 3D models of objects, a room or a whole house. The folder holds that one document, written as a prompt to paste into a new chat to start the work, and no code.
+Imprint proposes a way to scan objects, rooms or a house at real-world scale with an Android phone and a laptop, without iPhone LiDAR or cloud storage. A language model would run the tools and write reports. Only measurements and images would determine the geometry.
 
-The brief's reason is that phone scanning apps either need an iPhone with LiDAR or keep their data in a cloud. It proposes a Kotlin app on ARCore that saves each photo with the camera's position in metres, its lens data and a depth map, with exposure and focus locked and a frame kept only when the phone has moved and the image is sharp. Five laptop steps would then check the capture, refine the camera poses with COLMAP, train a Gaussian splat with nerfstudio, build a textured mesh and report the measured error against tape-measure checks. A language model only runs the pipeline and writes reports; the brief says it never invents geometry.
+A Kotlin app using ARCore would lock focus and exposure and keep sharp frames after movement. Each photo would carry a position in metres, lens data and a depth map. The laptop would validate the scan, refine positions with COLMAP, train a Gaussian splat in nerfstudio, build a textured mesh and compare it with tape measurements.
 
 ## Where it stands
 
-Nothing in the folder is built. The file is dated 23 October 2026 and lists the capture tools and reconstruction software as not yet installed. It sets five milestones, from a device capability spike (M0) to merging several rooms into one house (M4), and asks that each end with proof from the real phone.
+Written plan only, dated 23 October 2026. Nothing was built. Capture and reconstruction tools were still awaiting installation. Five milestones run from device checks (M0) to merging rooms (M4), each requiring proof on the phone. Depth support and camera stream sizes during tracking still need checking.
 
-The brief names its own limits: plain white walls, glass, mirrors, shiny or black surfaces and dark rooms reconstruct badly, anything moving causes ghosting, and a phone reaches roughly centimetre accuracy on a room, not survey grade. It also lists what must be checked on the device before any of it is assumed, including whether depth is supported and which camera stream sizes work while tracking runs.
+Expected room accuracy is roughly a centimetre, below survey grade. Plain white walls, glass, mirrors, shiny or black surfaces and dark rooms pose problems. Movement can cause ghosting.
 
 ## Availability
 

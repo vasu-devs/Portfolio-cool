@@ -217,7 +217,12 @@ test('the map and each journal entry link to the author and a matching Markdown 
     assert.ok(head.includes(`type="text/markdown" href="${md}"`));
     assert.ok(head.includes(`rel="author" href="${root}about"`));
     assert.ok(head.includes(`href="${root}feed.xml"`));
-    assert.ok(head.includes('2026/assets/map.png?v='));
+    // A shared link shows the map for the journal, and the project's own card for a project.
+    const card = file === 'index.html' ? 'map' : 'cards/' + file.slice('projects/'.length, -'.html'.length);
+    assert.ok(existsSync(new URL(`assets/${card}.png`, source)), card);
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.ok(head.includes(`${tag} content="${url}/assets/${card}.png?v=`), file + ' ' + tag);
+    }
     assert.ok(html.includes('href="/about" rel="author"'));
     const graph = JSON.parse(head.match(/application\/ld\+json">(.+)<\/script>/)![1])['@graph'];
     const node = graph.find((n: Record<string, string>) => n['@id'] === page + '#page');

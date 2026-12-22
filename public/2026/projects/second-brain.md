@@ -1,41 +1,41 @@
 # Second Brain
 
-A plan for giving an agent a business manual and a working memory
+A plan for an AI agent to pick up past decisions from linked Markdown notes
 
 Tools · Written plan · 2026
 
 ## What it is
 
-Second Brain is a written plan and an empty folder structure for running a business from plain markdown files that an AI agent reads at the start of every session. Nothing is built yet: the repository is one commit of templates and instructions, with no scripts, and its README says the context files still need real content.
+Second Brain is a plan for giving an AI agent a business’s working history at the start of each session. Each note gets one line in an index the agent reads first. Linked notes preserve past decisions and the reasons behind them.
 
-The plan splits the work into three layers. Directives are step-by-step procedures in plain English, the agent reads context and chooses which procedure to follow, and deterministic scripts do the parts that must give the same output every time.
+The agent would choose a procedure written in plain English. Scripts would handle steps that need the same result every time.
 
 ## What it does
 
-- **An operating manual for the agent.** `CLAUDE.md` sets the order in which context is loaded, the flow from request to delivery, and standing rules such as never inventing a number or a name and using a placeholder instead.
-- **Templates.** A directive template with inputs, steps, quality gates and edge cases; a skill-file template; and a four-file client folder for profile, rules, preferences and history.
-- **A linked notes folder.** Notes are dated in the filename, joined with wikilinks so the folder opens as an Obsidian vault, and listed one line each in an index the agent reads first.
-- **A rule for learning from failures.** After each task the manual tells the agent to fix the script and the directive that called it, add new edge cases, and write any decision down as a dated note with its reasoning.
+- **Missing facts.** The manual tells the agent to use a placeholder whenever a name or number is missing.
+- **Procedures.** A template sets out inputs, steps, quality checks and edge cases.
+- **Linked notes.** Each filename carries a date. Wikilinks let you open the notes as an Obsidian vault.
+- **After a failure.** The instructions call for correcting both the script and the procedure that called it, then recording the new edge case.
 
 ## How it works
 
-Seven folders and one manual. Each folder holds a README or a template explaining what belongs there.
+`CLAUDE.md` sets the reading order for seven folders.
 
-- `context/`: who the business is: identity, voice, values and owner, loaded before any work
-- `directives/`: one markdown file per workflow, step by step
-- `execution/`: scripts the directives call, for deterministic work only
-- `skills/`: domain expertise files that cite their source and date
-- `clients/`: one folder per client: profile, rules, preferences and history
-- `brain/`: linked notes for decisions, references, metrics and ideas, with an index
-- `sources/`: raw exports such as transcripts and chat logs that the notes are drawn from
+- `context/`: Business identity, voice, values and owner
+- `directives/`: One Markdown file per workflow
+- `execution/`: Scripts called by procedures
+- `skills/`: Domain knowledge with sources and dates
+- `clients/`: A template with separate files for profile, rules, preferences and history
+- `brain/`: An index and linked notes on decisions, references, metrics and ideas
+- `sources/`: Raw transcripts and chat logs behind the notes
 
 Tools and techniques · AI Agent Development, Technical Writing, Process Design, Git, Automation
 
 ## Where it stands
 
-One commit, dated 7 July 2026, in a private repository. The README's seven-day build order has only day one ticked, with the note that the context files still need real content.
+One commit on 7 July 2026 covers the first day of a seven-day plan. The context still needs filling in. Only templates and instructions exist for procedures and skills. There are no scripts.
 
-There are no directives, no scripts and no skill files. The notes folder holds a single decision note, which records adopting this structure from a blueprint by another author.
+The sole decision note records adopting another author’s blueprint.
 
 ## Availability
 

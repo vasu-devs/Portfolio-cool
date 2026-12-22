@@ -1,33 +1,33 @@
 # WiFunds
 
-Trace changes in profit by store, product and period
+Compare store profits with changes in sales, processing fees and ad returns
 
 Work · Reporting dashboard · 2026
 
 ## What it is
 
-WiFunds is a profit and loss dashboard for comparing online stores. When sales rise but profit falls, the useful question is which costs changed in the same period. The dashboard separates product revenue, processing fees and advertising returns.
+WiFunds helps compare online stores when sales rise and profit falls. Its profit and loss dashboard separates product revenue, processing fees and advertising returns so you can see which costs changed.
 
 ## What it does
 
-- **Narrow the comparison.** Set a date range, product, store or payment connector. Check the previous period against the same selection.
-- **Follow the revenue.** Group sales by store or product, then examine fees by payment processor.
-- **Check advertising spend.** Compare the revenue attributed to ad spend across campaigns, products or days.
+- **Match periods.** Use the same product, store and payment connector filters when comparing with the previous period.
+- **Trace sales.** Group revenue by store or product and check fees by payment processor.
+- **Review advertising.** Compare revenue attributed to ad spend by campaign, product or day.
 
 ## How it is used
 
-1. Choose a reporting currency and a date range. Start with the period totals.
-2. Pick a store, then narrow the view to a product. Compare the revenue change with costs and fees over the same dates.
-3. Check the daily series before attributing a change to the whole period.
+1. Choose a reporting currency and date range. Read the period totals.
+2. Select a store and then a product. Compare sales, costs and fees over the same dates.
+3. Check the daily figures before drawing a conclusion about the whole period.
 
 ## Under the hood
 
-- View: A Next.js dashboard reads the initial filters from the URL and holds later changes in page state.
-- Calculations: The reporting endpoint validates the filters and requests the totals, time series, breakdowns and period comparison separately.
+- Filters: Next.js reads initial filters from the URL and keeps subsequent changes in page state.
+- Reports: The endpoint validates filters and requests totals, time series, breakdowns and period comparisons separately.
 
 ## Where it stands
 
-The store breakdown depends on a recorded link between a cost and a store. A missing link isn’t evidence of zero cost.
+A store breakdown includes a cost only if it has a recorded link to that store. A missing link doesn’t mean the cost was zero.
 
 ## Availability
 

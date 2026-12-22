@@ -1,18 +1,18 @@
 # RickPay
 
-Swipe through unpaid bills and offer to cover one
+Skip a bill in your browser or offer to pay it for someone else
 
 Creative · Prototype · 2026
 
 ## What it is
 
-RickPay is a prototype where one person posts a bill and another can choose to pay it. A swipe left is a personal decision. A completed payment changes the shared list.
+RickPay is a prototype for posting a bill someone else can offer to cover. Swipe left and the card disappears for you alone. Mark it paid and it leaves everyone’s deck.
 
 ## What it does
 
-- **Post a bill.** Enter a first name, a description and an amount in US dollars. The deck shows unpaid bills with the newest first.
-- **Pass on a card.** A left swipe saves the bill’s identifier in this browser. Other visitors can still see it.
-- **Offer to pay.** A right swipe starts checkout when payments are configured. The server checks the returned session’s payment status.
+- **Post a bill.** Enter a first name, description and amount in US dollars. Newest unpaid bills appear first.
+- **Pass.** A left swipe saves the bill’s identifier in this browser.
+- **Offer to pay.** With payments configured, a right swipe starts checkout. The server checks the returned session’s payment status.
 
 ## How it is used
 
@@ -26,7 +26,7 @@ RickPay is a prototype where one person posts a bill and another can choose to p
 
 ## Where it stands
 
-Demo mode marks the record paid without moving money. A checkout status alone does not establish that a bill reached its intended recipient.
+Demo payments only update a record. No money moves. Even a successful checkout can’t confirm the intended recipient received the funds.
 
 ## Availability
 

@@ -1,23 +1,23 @@
 # InfoVis
 
-Practise algorithms with visual traces, C++ and oral exam questions
+Change the size of an N-Queens board and study the C++ alongside the animation
 
 Learning · Public source · 2026
 
 ## What it is
 
-InfoVis is a study site for a competitive coding course: six units, each with animated visualisers, C++ code, revision notes and viva questions. In the code the project is named `algo-visualizer`.
+InfoVis pairs algorithm animations with C++ and oral exam practice for competitive coding. In N-Queens, choose a board size and slow down the animation before switching to the code.
 
 ## What it does
 
-- **Six units.** Complexity analysis, primality testing, recursion and backtracking, basic dynamic programming, advanced DP and sorting.
-- **Four tabs per topic.** Visualizer, C++ Code with a copy button, Revision Notes and Viva Q&A.
-- **18 visualisers.** Sieve of Eratosthenes, N-Queens, water overflow, next happy number, sum string, Fibonacci with memoisation and tabulation, tiling, 0/1 knapsack, LCS, LIS, edit distance, box stacking, binomial coefficients, balanced partition, sorting, sort by frequency, minimum unsorted subarray and pairs with difference K.
-- **You set the input.** The sieve takes a limit of up to 100, and N-Queens takes a board size (4, 5, 6 or 8) and a speed. Both have Start and Reset buttons.
+- **Six units.** Study complexity, primality, recursion and backtracking, basic and advanced dynamic programming, and sorting.
+- **Four tabs.** Switch between the visualiser, copyable C++ code, revision notes and viva questions.
+- **18 visualisers.** Examples include Fibonacci with memoisation and tabulation, 0/1 knapsack, edit distance, box stacking and balanced partition.
+- **Change the input.** Set the Sieve of Eratosthenes limit up to 100 or choose a board size of 4, 5, 6 or 8 for N-Queens. Both have Start and Reset controls.
 
 ## Run it
 
-Open the live site, or run the Vite app yourself with Node.js installed.
+Open the live site or run Vite locally with Node.js.
 
 From the repository root
 
@@ -28,7 +28,7 @@ npm run dev
 
 ## Under the hood
 
-One shared component, `StudyHub.tsx`, renders the topic list and the four tabs. A unit page passes it either a single topic or a list of them, and each topic carries its own visualiser, code, notes and questions.
+Each unit passes a topic or list of topics to `StudyHub.tsx`, which renders the same four tabs across the course.
 
 - App: React 19, TypeScript, Vite 7 and Tailwind CSS 4
 - Routing: react-router-dom, one route per unit
@@ -39,9 +39,9 @@ Languages in the public source · TypeScript, CSS, JavaScript
 
 ## Where it stands
 
-Two commits, on 7 and 8 January 2026. No releases. An MIT licence followed on 22 December 2026. The README is still the stock Vite template, so this page is drawn from the code alone.
+Two commits on 7 and 8 January 2026. No releases. MIT licence added on 22 December 2026. Project documentation remains the default Vite template.
 
-Unfinished parts are visible in the code. The sorting visualiser runs bubble sort only; quick sort and merge sort are marked as coming soon. Three of the four primality topics (Mansi and Her Series, Sieve of Atkin, Fermat) have code and notes but no visualiser. Unit I shows a complexity chart with no controls. The two buttons on the home page do nothing, and the home page mentions graph theory, which no unit covers.
+Only bubble sort runs. Quick sort and merge sort are marked as coming soon. Mansi and Her Series, Sieve of Atkin and Fermat have code and notes without animations. Unit I has a static chart. Both home page buttons do nothing and no unit covers the advertised graph theory.
 
 ## Links
 
