@@ -2,7 +2,7 @@
 
 Share access to a locally hosted AI model
 
-AI · Source on file · 2026
+AI · Public source · 2026
 
 ## What it is
 
@@ -47,12 +47,15 @@ Plain JavaScript modules with one dependency, `pg`, used only by the hosted edit
 - Hosted edition: Vercel Functions in `api/` over the `cloud/` modules, a Postgres database with one locked record per active week, and the encrypted job queue
 - Front end: one static page with plain JavaScript and CSS, served under a strict content security policy
 
+Languages in the public source · JavaScript, CSS, HTML
+
 ## Where it stands
 
 Three commits, all on 12 December 2026: the first build, the hosted edition, and a change that opened the hosted edition to guests and removed every payment step from it. The hosted edition has pilot limits of 50 listings, 250 requests and 1,000 receipts a week.
 
 A member-hosted model sees the prompts, can log or alter them, and Relay cannot verify which model a peer runs, so the README says to share only with people you trust and never send sensitive text. Pairing and in-flight locks live in one process, so several workers are not supported. Before opening it to strangers the README lists what is missing: abuse prevention, moderation, password recovery, dispute and refund handling, monitoring and backups.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · relay · MIT](https://github.com/vasu-devs/relay)
+- [Reviewed revision · 02af7876](https://github.com/vasu-devs/relay/commit/02af787630b911a631b53f3c8eac159ddb9dbaa4)

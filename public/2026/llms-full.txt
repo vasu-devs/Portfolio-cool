@@ -954,7 +954,7 @@ The source is not public.
 
 Share access to a locally hosted AI model
 
-AI · Source on file · 2026
+AI · Public source · 2026
 
 ## What it is
 
@@ -999,15 +999,18 @@ Plain JavaScript modules with one dependency, `pg`, used only by the hosted edit
 - Hosted edition: Vercel Functions in `api/` over the `cloud/` modules, a Postgres database with one locked record per active week, and the encrypted job queue
 - Front end: one static page with plain JavaScript and CSS, served under a strict content security policy
 
+Languages in the public source · JavaScript, CSS, HTML
+
 ## Where it stands
 
 Three commits, all on 12 December 2026: the first build, the hosted edition, and a change that opened the hosted edition to guests and removed every payment step from it. The hosted edition has pilot limits of 50 listings, 250 requests and 1,000 receipts a week.
 
 A member-hosted model sees the prompts, can log or alter them, and Relay cannot verify which model a peer runs, so the README says to share only with people you trust and never send sensitive text. Pairing and in-flight locks live in one process, so several workers are not supported. Before opening it to strangers the README lists what is missing: abuse prevention, moderation, password recovery, dispute and refund handling, monitoring and backups.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · relay · MIT](https://github.com/vasu-devs/relay)
+- [Reviewed revision · 02af7876](https://github.com/vasu-devs/relay/commit/02af787630b911a631b53f3c8eac159ddb9dbaa4)
 
 
 ---
@@ -1521,7 +1524,7 @@ The source is not public.
 
 An interactive history of AI model releases
 
-Learning · Source on file · 2026
+Learning · Public source · 2026
 
 ## What it is
 
@@ -1579,13 +1582,15 @@ Two repositories can ship the same number of releases in a year. One might ship 
 
 ## Where it stands
 
-Launched on 29 and 30 September 2026 in five commits, version 1.0.0. The site is live; the repository is private.
+Launched on 29 and 30 September 2026 in five commits, version 1.0.0. The site is live. The repository went public under the MIT licence on 22 December 2026.
 
 The data stops at 30 September 2026 and is refreshed by hand. The README says the catalogue is selective and that the quality of its sources varies from entry to entry. Tests cover the statistics and the frontier list; the interface is checked by screenshot.
 
 ## Links
 
 - [Website](https://ai-cadence.siddhvasudev.com/)
+- [Source · ai-cadence · MIT](https://github.com/vasu-devs/ai-cadence)
+- [Reviewed revision · c7d3e8d1](https://github.com/vasu-devs/ai-cadence/commit/c7d3e8d194316af07cd3bc5942ee6b8822a74d61)
 
 
 ---
@@ -1759,7 +1764,7 @@ The source is not public.
 
 Guess an object’s size, then compare it with the correct outline
 
-Learning · Source on file · 2026
+Learning · Public source · 2026
 
 ## What it is
 
@@ -1817,13 +1822,14 @@ A guess in centimetres gives me a score. Moving the animal next to something fam
 
 ## Where it stands
 
-Two commits, both on 7 September 2026: the first builds the game, the second replaces a size slider with direct pinch and drag. There is no release, and the repository is private.
+Two commits, both on 7 September 2026: the first builds the game, the second replaces a size slider with direct pinch and drag. There is no release. The repository went public under the MIT licence on 22 December 2026.
 
 It is small: 18 challenges in all. The animal sizes are chosen adult examples, not averages, and the doorway and the bus are stated examples of 2 m and 12 m. The README records that the two browser-agent tools were never checked in a browser that provides the API, because none was available when it was built.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · EstimateIO · MIT](https://github.com/vasu-devs/EstimateIO)
+- [Reviewed revision · ce4d0144](https://github.com/vasu-devs/EstimateIO/commit/ce4d01442541d1f7b9e67456595a5228f7991cc3)
 
 
 ---
@@ -2211,13 +2217,13 @@ An early interviewer praised buggy code and invented explanations of its complex
 
 ## Where it stands
 
-31 commits: 30 between 5 and 22 January 2026 and one in September. No releases. The README says MIT, but the repository has no licence file.
+31 commits: 30 between 5 and 22 January 2026 and one in September. No releases. An MIT licence followed on 22 December 2026.
 
 It is a local prototype. The front end calls the API at `localhost:4000`, and every session uses the same fixed id, so it handles one interview at a time. The API can move a session on to a second question, but the agent never asks it to. The report step is described here from the code and was not re-run for this page. The Python packages are not pinned to versions.
 
 ## Source
 
-- [Source · Socratis](https://github.com/vasu-devs/Socratis)
+- [Source · Socratis · MIT](https://github.com/vasu-devs/Socratis)
 - [Reviewed revision · 751059cd](https://github.com/vasu-devs/Socratis/commit/751059cdc6d5072059d02109acd30270020b51f8)
 
 
@@ -2493,14 +2499,14 @@ The fish, coral, ruins, textures and sounds are generated from code at runtime. 
 
 ## Where it stands
 
-Three commits, all on 22 September 2026, each co-authored with Claude Opus 5.5 according to the commit trailers. No releases and no licence file.
+Three commits, all on 22 September 2026, each co-authored with Claude Opus 5.5 according to the commit trailers. No releases. An MIT licence followed on 22 December 2026.
 
 On the last commit one of the eight browser tests failed in CI, the one that checks progress survives a reload, so GitHub Pages did not publish that commit. The linked demo is the build from the commit before it.
 
 ## Links
 
 - [Play it](https://vasu-devs.github.io/FishSlop_Opus5.5/)
-- [Source · FishSlop_Opus5.5](https://github.com/vasu-devs/FishSlop_Opus5.5)
+- [Source · FishSlop_Opus5.5 · MIT](https://github.com/vasu-devs/FishSlop_Opus5.5)
 - [Reviewed revision · 55de1509](https://github.com/vasu-devs/FishSlop_Opus5.5/commit/55de15091c789585a5d4ece952f841e6006af138)
 
 
@@ -2774,7 +2780,7 @@ The source is not public.
 
 Camera guides for solo and group poses
 
-Creative · Source on file · 2026
+Creative · Public source · 2026
 
 ## What it is
 
@@ -2832,13 +2838,14 @@ Once I hand someone the phone, my original composition is gone. A pose outline l
 
 ## Where it stands
 
-Two commits, both on 22 September 2026, in a private repository. The first built the camera app around photographed pose references and a browsing screen; the second replaced that with the camera-first flow and vector outlines described here.
+Two commits, both on 22 September 2026. The first built the camera app around photographed pose references and a browsing screen; the second replaced that with the camera-first flow and vector outlines described here. The repository went public under the MIT licence on 22 December 2026.
 
 The verification notes record what ran: 19 Node tests, the syntax checks, and the browser preview inspected at two phone sizes. Everything native is prepared but not executed: the Swift build, the XCTest and UI tests, a simulator or a real iPhone, camera capture, the accuracy of the people count and scene reading, StoreKit purchases, and the layout chooser against a live model. The catalogue is a fixed set of 19 arrangements, not a generative pose model.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · CamBud · MIT](https://github.com/vasu-devs/CamBud)
+- [Reviewed revision · fc8761d0](https://github.com/vasu-devs/CamBud/commit/fc8761d0bb496d36203ea539e3f55434cc5d3efc)
 
 
 ---
@@ -2907,13 +2914,13 @@ Tools and techniques · Next.js, TypeScript, Three.js, React, WebAssembly, Pyodi
 
 ## Where it stands
 
-31 commits: 30 between 17 and 28 February 2026 and one in September. No releases. The README says MIT, but the repository has no licence file.
+31 commits: 30 between 17 and 28 February 2026 and one in September. No releases. An MIT licence followed on 22 December 2026.
 
 C++ tracing covers statements inside `main()` and the variable types listed above; it has no linked-list or tree support, and none of the C++ templates uses a graph. A Python trace stops after 1,000 steps. The repository also holds an API route that runs Python on the server with a 15-second timeout; the page does not call it. There are no automated tests.
 
 ## Source
 
-- [Source · DryRunVisualised](https://github.com/vasu-devs/DryRunVisualised)
+- [Source · DryRunVisualised · MIT](https://github.com/vasu-devs/DryRunVisualised)
 - [Reviewed revision · b9ea91ee](https://github.com/vasu-devs/DryRunVisualised/commit/b9ea91eea8c0f851238fcb2a46a443f6fa571c10)
 
 
@@ -2979,13 +2986,13 @@ Tools and techniques · React, TypeScript, Recharts, Financial Modeling, Data Vi
 
 ## Where it stands
 
-No releases and no licence file. Eight commits: seven from the build in June 2026 and one on 9 September 2026.
+No releases. Eight commits: seven from the build in June 2026 and one on 9 September 2026. An MIT licence followed on 22 December 2026.
 
 The data file is dated 11 June 2026 and nothing in the repository updates it. The verification counts shown on the page are fixed values in the data file; the pipeline that produced them is not in the repository. The research files list their own limits: the financial figures are unaudited, 20 comparables is a small sample, and listings of this size sit far outside it.
 
 ## Source
 
-- [Source · Arohan](https://github.com/vasu-devs/Arohan)
+- [Source · Arohan · MIT](https://github.com/vasu-devs/Arohan)
 - [Reviewed revision · 1223e1b2](https://github.com/vasu-devs/Arohan/commit/1223e1b26dc3008ad420b171414b2b70ea34d561)
 
 
@@ -3277,14 +3284,14 @@ The browser builds a Git repository in a virtual filesystem. A dark square in th
 
 ## Where it stands
 
-No releases. The README says MIT, but the repository has no licence file. 23 commits, all on 13 and 14 April 2026.
+No releases. 23 commits, all on 13 and 14 April 2026. An MIT licence followed on 22 December 2026.
 
 The README disagrees with the code in places: it lists 30+ templates and a bitmap font file, while the code has 102 templates and draws text with browser fonts. It also says the app has no analytics, and the layout loads Vercel Analytics.
 
 ## Links
 
 - [Live site](https://git-art-iota.vercel.app)
-- [Source · GitArt](https://github.com/vasu-devs/GitArt)
+- [Source · GitArt · MIT](https://github.com/vasu-devs/GitArt)
 - [Reviewed revision · 02a2815a](https://github.com/vasu-devs/GitArt/commit/02a2815a444cea8e5ed77f4bdfaac6a26d3184e7)
 
 
@@ -3343,13 +3350,13 @@ Tools and techniques · Python, PyTorch, Qwen2-VL, Transformers, Computer Vision
 
 ## Where it stands
 
-Two commits, both on 28 February 2026. No releases. The README says MIT, but the repository has no licence file.
+Two commits, both on 28 February 2026. No releases. An MIT licence followed on 22 December 2026.
 
 There are no tests and no recorded runs in the repository, so the README's 5 to 10 seconds per image on an RTX 4060 is its own figure, not a benchmark. The README lists what is not built: duplicate detection, manual reclassification, folder watching, a mobile app and a cloud option. `SPEC.md` describes resizing large images and a confidence threshold that the code does not have, and the `image_size` setting in `config.yaml` is never read.
 
 ## Source
 
-- [Source · SSS](https://github.com/vasu-devs/SSS)
+- [Source · SSS · MIT](https://github.com/vasu-devs/SSS)
 - [Reviewed revision · 4ab82e73](https://github.com/vasu-devs/SSS/commit/4ab82e7352f9fd410c2f05b3853c29a17a912b6d)
 
 
@@ -3481,14 +3488,14 @@ Languages in the public source · TypeScript, CSS, JavaScript
 
 ## Where it stands
 
-Two commits, on 7 and 8 January 2026. No releases and no licence file. The README is still the stock Vite template, so this page is drawn from the code alone.
+Two commits, on 7 and 8 January 2026. No releases. An MIT licence followed on 22 December 2026. The README is still the stock Vite template, so this page is drawn from the code alone.
 
 Unfinished parts are visible in the code. The sorting visualiser runs bubble sort only; quick sort and merge sort are marked as coming soon. Three of the four primality topics (Mansi and Her Series, Sieve of Atkin, Fermat) have code and notes but no visualiser. Unit I shows a complexity chart with no controls. The two buttons on the home page do nothing, and the home page mentions graph theory, which no unit covers.
 
 ## Links
 
 - [Live site](https://info-vis-ten.vercel.app)
-- [Source · InfoVis](https://github.com/vasu-devs/InfoVis)
+- [Source · InfoVis · MIT](https://github.com/vasu-devs/InfoVis)
 - [Reviewed revision · 94f0eb7e](https://github.com/vasu-devs/InfoVis/commit/94f0eb7e6a5a1b36bff375e3fae9cbd381dc8d0c)
 
 
@@ -3559,13 +3566,13 @@ Languages in the public source · TypeScript, Python, CSS
 
 ## Where it stands
 
-Ten commits between 4 and 7 January 2026, and nothing since. There are no releases, and the repository links to no hosted version. The README shows an MIT badge, but the repository has no licence file.
+Ten commits between 4 and 7 January 2026, and nothing since. There are no releases, and the repository links to no hosted version. An MIT licence followed on 22 December 2026.
 
 Gaps you can see in the code: the README's clone address uses an earlier name, Finanjo, and does not resolve; `pymupdf4llm` is missing from the requirements file; the README lists Gemini and Plotly, but the page that runs uses neither (analysis is Groq only, the charts are Recharts). The header buttons and the “CREDITS: 99” counter are decoration with nothing behind them. If the analysis call fails, the server answers with an empty transaction list and a score of 50, not an error.
 
 ## Source
 
-- [Source · RupeeRoast](https://github.com/vasu-devs/RupeeRoast)
+- [Source · RupeeRoast · MIT](https://github.com/vasu-devs/RupeeRoast)
 - [Reviewed revision · ff9c3b0b](https://github.com/vasu-devs/RupeeRoast/commit/ff9c3b0bee5ad1f802dd2835b7b29c461ec7b575)
 
 
@@ -4398,7 +4405,7 @@ The six commits are from 4 March 2026. The repository contains the message handl
 
 ## Source
 
-- [Source · Kritrim](https://github.com/vasu-devs/Kritrim)
+- [Source · Kritrim · MIT](https://github.com/vasu-devs/Kritrim)
 - [Reviewed revision · 668a2bf8](https://github.com/vasu-devs/Kritrim/commit/668a2bf83e6d3b3893b7ada4294d6484400d5c1f)
 
 

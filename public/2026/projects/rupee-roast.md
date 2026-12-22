@@ -63,11 +63,11 @@ Languages in the public source · TypeScript, Python, CSS
 
 ## Where it stands
 
-Ten commits between 4 and 7 January 2026, and nothing since. There are no releases, and the repository links to no hosted version. The README shows an MIT badge, but the repository has no licence file.
+Ten commits between 4 and 7 January 2026, and nothing since. There are no releases, and the repository links to no hosted version. An MIT licence followed on 22 December 2026.
 
 Gaps you can see in the code: the README's clone address uses an earlier name, Finanjo, and does not resolve; `pymupdf4llm` is missing from the requirements file; the README lists Gemini and Plotly, but the page that runs uses neither (analysis is Groq only, the charts are Recharts). The header buttons and the “CREDITS: 99” counter are decoration with nothing behind them. If the analysis call fails, the server answers with an empty transaction list and a score of 50, not an error.
 
 ## Source
 
-- [Source · RupeeRoast](https://github.com/vasu-devs/RupeeRoast)
+- [Source · RupeeRoast · MIT](https://github.com/vasu-devs/RupeeRoast)
 - [Reviewed revision · ff9c3b0b](https://github.com/vasu-devs/RupeeRoast/commit/ff9c3b0bee5ad1f802dd2835b7b29c461ec7b575)

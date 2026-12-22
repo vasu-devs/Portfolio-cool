@@ -67,12 +67,12 @@ The browser builds a Git repository in a virtual filesystem. A dark square in th
 
 ## Where it stands
 
-No releases. The README says MIT, but the repository has no licence file. 23 commits, all on 13 and 14 April 2026.
+No releases. 23 commits, all on 13 and 14 April 2026. An MIT licence followed on 22 December 2026.
 
 The README disagrees with the code in places: it lists 30+ templates and a bitmap font file, while the code has 102 templates and draws text with browser fonts. It also says the app has no analytics, and the layout loads Vercel Analytics.
 
 ## Links
 
 - [Live site](https://git-art-iota.vercel.app)
-- [Source · GitArt](https://github.com/vasu-devs/GitArt)
+- [Source · GitArt · MIT](https://github.com/vasu-devs/GitArt)
 - [Reviewed revision · 02a2815a](https://github.com/vasu-devs/GitArt/commit/02a2815a444cea8e5ed77f4bdfaac6a26d3184e7)

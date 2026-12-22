@@ -2,7 +2,7 @@
 
 Guess an object’s size, then compare it with the correct outline
 
-Learning · Source on file · 2026
+Learning · Public source · 2026
 
 ## What it is
 
@@ -60,10 +60,11 @@ A guess in centimetres gives me a score. Moving the animal next to something fam
 
 ## Where it stands
 
-Two commits, both on 7 September 2026: the first builds the game, the second replaces a size slider with direct pinch and drag. There is no release, and the repository is private.
+Two commits, both on 7 September 2026: the first builds the game, the second replaces a size slider with direct pinch and drag. There is no release. The repository went public under the MIT licence on 22 December 2026.
 
 It is small: 18 challenges in all. The animal sizes are chosen adult examples, not averages, and the doorway and the bus are stated examples of 2 m and 12 m. The README records that the two browser-agent tools were never checked in a browser that provides the API, because none was available when it was built.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · EstimateIO · MIT](https://github.com/vasu-devs/EstimateIO)
+- [Reviewed revision · ce4d0144](https://github.com/vasu-devs/EstimateIO/commit/ce4d01442541d1f7b9e67456595a5228f7991cc3)

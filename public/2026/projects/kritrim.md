@@ -38,5 +38,5 @@ The six commits are from 4 March 2026. The repository contains the message handl
 
 ## Source
 
-- [Source · Kritrim](https://github.com/vasu-devs/Kritrim)
+- [Source · Kritrim · MIT](https://github.com/vasu-devs/Kritrim)
 - [Reviewed revision · 668a2bf8](https://github.com/vasu-devs/Kritrim/commit/668a2bf83e6d3b3893b7ada4294d6484400d5c1f)

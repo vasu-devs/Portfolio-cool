@@ -39,12 +39,12 @@ Languages in the public source · TypeScript, CSS, JavaScript
 
 ## Where it stands
 
-Two commits, on 7 and 8 January 2026. No releases and no licence file. The README is still the stock Vite template, so this page is drawn from the code alone.
+Two commits, on 7 and 8 January 2026. No releases. An MIT licence followed on 22 December 2026. The README is still the stock Vite template, so this page is drawn from the code alone.
 
 Unfinished parts are visible in the code. The sorting visualiser runs bubble sort only; quick sort and merge sort are marked as coming soon. Three of the four primality topics (Mansi and Her Series, Sieve of Atkin, Fermat) have code and notes but no visualiser. Unit I shows a complexity chart with no controls. The two buttons on the home page do nothing, and the home page mentions graph theory, which no unit covers.
 
 ## Links
 
 - [Live site](https://info-vis-ten.vercel.app)
-- [Source · InfoVis](https://github.com/vasu-devs/InfoVis)
+- [Source · InfoVis · MIT](https://github.com/vasu-devs/InfoVis)
 - [Reviewed revision · 94f0eb7e](https://github.com/vasu-devs/InfoVis/commit/94f0eb7e6a5a1b36bff375e3fae9cbd381dc8d0c)

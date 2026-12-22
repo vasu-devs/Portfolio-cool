@@ -58,11 +58,11 @@ Tools and techniques · React, TypeScript, Recharts, Financial Modeling, Data Vi
 
 ## Where it stands
 
-No releases and no licence file. Eight commits: seven from the build in June 2026 and one on 9 September 2026.
+No releases. Eight commits: seven from the build in June 2026 and one on 9 September 2026. An MIT licence followed on 22 December 2026.
 
 The data file is dated 11 June 2026 and nothing in the repository updates it. The verification counts shown on the page are fixed values in the data file; the pipeline that produced them is not in the repository. The research files list their own limits: the financial figures are unaudited, 20 comparables is a small sample, and listings of this size sit far outside it.
 
 ## Source
 
-- [Source · Arohan](https://github.com/vasu-devs/Arohan)
+- [Source · Arohan · MIT](https://github.com/vasu-devs/Arohan)
 - [Reviewed revision · 1223e1b2](https://github.com/vasu-devs/Arohan/commit/1223e1b26dc3008ad420b171414b2b70ea34d561)

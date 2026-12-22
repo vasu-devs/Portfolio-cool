@@ -2,7 +2,7 @@
 
 Camera guides for solo and group poses
 
-Creative · Source on file · 2026
+Creative · Public source · 2026
 
 ## What it is
 
@@ -60,10 +60,11 @@ Once I hand someone the phone, my original composition is gone. A pose outline l
 
 ## Where it stands
 
-Two commits, both on 22 September 2026, in a private repository. The first built the camera app around photographed pose references and a browsing screen; the second replaced that with the camera-first flow and vector outlines described here.
+Two commits, both on 22 September 2026. The first built the camera app around photographed pose references and a browsing screen; the second replaced that with the camera-first flow and vector outlines described here. The repository went public under the MIT licence on 22 December 2026.
 
 The verification notes record what ran: 19 Node tests, the syntax checks, and the browser preview inspected at two phone sizes. Everything native is prepared but not executed: the Swift build, the XCTest and UI tests, a simulator or a real iPhone, camera capture, the accuracy of the people count and scene reading, StoreKit purchases, and the layout chooser against a live model. The catalogue is a fixed set of 19 arrangements, not a generative pose model.
 
-## Availability
+## Source
 
-The source is not public.
+- [Source · CamBud · MIT](https://github.com/vasu-devs/CamBud)
+- [Reviewed revision · fc8761d0](https://github.com/vasu-devs/CamBud/commit/fc8761d0bb496d36203ea539e3f55434cc5d3efc)

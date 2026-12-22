@@ -62,12 +62,12 @@ The fish, coral, ruins, textures and sounds are generated from code at runtime. 
 
 ## Where it stands
 
-Three commits, all on 22 September 2026, each co-authored with Claude Opus 5.5 according to the commit trailers. No releases and no licence file.
+Three commits, all on 22 September 2026, each co-authored with Claude Opus 5.5 according to the commit trailers. No releases. An MIT licence followed on 22 December 2026.
 
 On the last commit one of the eight browser tests failed in CI, the one that checks progress survives a reload, so GitHub Pages did not publish that commit. The linked demo is the build from the commit before it.
 
 ## Links
 
 - [Play it](https://vasu-devs.github.io/FishSlop_Opus5.5/)
-- [Source · FishSlop_Opus5.5](https://github.com/vasu-devs/FishSlop_Opus5.5)
+- [Source · FishSlop_Opus5.5 · MIT](https://github.com/vasu-devs/FishSlop_Opus5.5)
 - [Reviewed revision · 55de1509](https://github.com/vasu-devs/FishSlop_Opus5.5/commit/55de15091c789585a5d4ece952f841e6006af138)

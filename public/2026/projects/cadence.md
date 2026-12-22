@@ -2,7 +2,7 @@
 
 An interactive history of AI model releases
 
-Learning · Source on file · 2026
+Learning · Public source · 2026
 
 ## What it is
 
@@ -60,10 +60,12 @@ Two repositories can ship the same number of releases in a year. One might ship 
 
 ## Where it stands
 
-Launched on 29 and 30 September 2026 in five commits, version 1.0.0. The site is live; the repository is private.
+Launched on 29 and 30 September 2026 in five commits, version 1.0.0. The site is live. The repository went public under the MIT licence on 22 December 2026.
 
 The data stops at 30 September 2026 and is refreshed by hand. The README says the catalogue is selective and that the quality of its sources varies from entry to entry. Tests cover the statistics and the frontier list; the interface is checked by screenshot.
 
 ## Links
 
 - [Website](https://ai-cadence.siddhvasudev.com/)
+- [Source · ai-cadence · MIT](https://github.com/vasu-devs/ai-cadence)
+- [Reviewed revision · c7d3e8d1](https://github.com/vasu-devs/ai-cadence/commit/c7d3e8d194316af07cd3bc5942ee6b8822a74d61)

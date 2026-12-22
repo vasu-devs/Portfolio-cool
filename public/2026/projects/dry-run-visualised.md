@@ -62,11 +62,11 @@ Tools and techniques · Next.js, TypeScript, Three.js, React, WebAssembly, Pyodi
 
 ## Where it stands
 
-31 commits: 30 between 17 and 28 February 2026 and one in September. No releases. The README says MIT, but the repository has no licence file.
+31 commits: 30 between 17 and 28 February 2026 and one in September. No releases. An MIT licence followed on 22 December 2026.
 
 C++ tracing covers statements inside `main()` and the variable types listed above; it has no linked-list or tree support, and none of the C++ templates uses a graph. A Python trace stops after 1,000 steps. The repository also holds an API route that runs Python on the server with a 15-second timeout; the page does not call it. There are no automated tests.
 
 ## Source
 
-- [Source · DryRunVisualised](https://github.com/vasu-devs/DryRunVisualised)
+- [Source · DryRunVisualised · MIT](https://github.com/vasu-devs/DryRunVisualised)
 - [Reviewed revision · b9ea91ee](https://github.com/vasu-devs/DryRunVisualised/commit/b9ea91eea8c0f851238fcb2a46a443f6fa571c10)

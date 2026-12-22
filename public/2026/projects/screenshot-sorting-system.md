@@ -51,11 +51,11 @@ Tools and techniques · Python, PyTorch, Qwen2-VL, Transformers, Computer Vision
 
 ## Where it stands
 
-Two commits, both on 28 February 2026. No releases. The README says MIT, but the repository has no licence file.
+Two commits, both on 28 February 2026. No releases. An MIT licence followed on 22 December 2026.
 
 There are no tests and no recorded runs in the repository, so the README's 5 to 10 seconds per image on an RTX 4060 is its own figure, not a benchmark. The README lists what is not built: duplicate detection, manual reclassification, folder watching, a mobile app and a cloud option. `SPEC.md` describes resizing large images and a confidence threshold that the code does not have, and the `image_size` setting in `config.yaml` is never read.
 
 ## Source
 
-- [Source · SSS](https://github.com/vasu-devs/SSS)
+- [Source · SSS · MIT](https://github.com/vasu-devs/SSS)
 - [Reviewed revision · 4ab82e73](https://github.com/vasu-devs/SSS/commit/4ab82e7352f9fd410c2f05b3853c29a17a912b6d)

@@ -67,11 +67,11 @@ An early interviewer praised buggy code and invented explanations of its complex
 
 ## Where it stands
 
-31 commits: 30 between 5 and 22 January 2026 and one in September. No releases. The README says MIT, but the repository has no licence file.
+31 commits: 30 between 5 and 22 January 2026 and one in September. No releases. An MIT licence followed on 22 December 2026.
 
 It is a local prototype. The front end calls the API at `localhost:4000`, and every session uses the same fixed id, so it handles one interview at a time. The API can move a session on to a second question, but the agent never asks it to. The report step is described here from the code and was not re-run for this page. The Python packages are not pinned to versions.
 
 ## Source
 
-- [Source · Socratis](https://github.com/vasu-devs/Socratis)
+- [Source · Socratis · MIT](https://github.com/vasu-devs/Socratis)
 - [Reviewed revision · 751059cd](https://github.com/vasu-devs/Socratis/commit/751059cdc6d5072059d02109acd30270020b51f8)
