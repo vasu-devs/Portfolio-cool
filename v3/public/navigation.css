@@ -15,6 +15,22 @@
 .nav .nav-cta { height: 38px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 999px; background: var(--blue); font: 600 0.9rem var(--text); white-space: nowrap; transition: background-color 0.3s var(--ease); }
 .nav .nav-cta:hover { background: #4a63ff; }
 @media (max-width: 640px) { .nav nav a, .nav .nav-mark { padding: 0.5rem 0.6rem; } .nav .nav-cta { padding: 0 0.8rem; font-size: 0.82rem; } }
+/* On a phone "Contact" takes the place of "Book a call" and opens every way to reach me from the bottom of the screen. */
+.nav .nav-contact { display: none; border: 0; cursor: pointer; }
+.nav .reach { position: fixed; inset: auto 0 0; width: auto; max-width: none; margin: 0; padding: 1.4rem 1.25rem calc(1.1rem + env(safe-area-inset-bottom)); border: 0; border-radius: 24px 24px 0 0; background: #f6f5f1; color: #0d0d12; font: 400 1rem/1.4 var(--text); overflow: visible; translate: 0 100%; transition: translate 0.45s var(--ease), display 0.45s allow-discrete, overlay 0.45s allow-discrete; }
+.nav .reach:popover-open { translate: 0 0; }
+@starting-style { .nav .reach:popover-open { translate: 0 100%; } }
+.nav .reach::backdrop { background: rgb(13 13 18 / 0.5); }
+.reach strong { font: 400 2.2rem/1 var(--display); text-transform: uppercase; }
+.reach p { margin: 0.4rem 0 0.9rem; }
+.nav .reach a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 54px; border-top: 1px solid rgb(13 13 18 / 0.14); color: #0d0d12; font-size: 0.92rem; }
+.nav .reach a:active { opacity: 0.6; }
+.reach a b { font-size: 1.05rem; font-weight: 600; }
+.nav .reach button { width: 100%; height: 48px; margin-top: 0.6rem; border: 0; border-radius: 999px; background: #0d0d12; color: #fff; font: 600 1rem var(--text); cursor: pointer; }
+.nav .reach .reach-out { position: absolute; left: 0; bottom: 100%; height: 100vh; margin: 0; border-radius: 0; background: none; cursor: default; }
+.nav .reach :focus-visible { outline-color: var(--blue); }
+@media (max-width: 640px) { .nav a.nav-cta { display: none; } .nav .nav-contact { display: inline-flex; } }
+@media (prefers-reduced-motion: reduce) { .nav .reach { transition: none; } }
 .nav .nav-sound[hidden] { display: none; }
 .nav .nav-sound svg { width: 18px; height: 18px; stroke: none; }
 .nav :focus-visible { outline: 2px solid #c6ff2e; outline-offset: 1px; }

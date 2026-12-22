@@ -468,3 +468,5 @@ html.swarming body { visibility: hidden; }
   .h-meta img { display: none; } /* the mascot is already in the nav */
   .foot-sheet div { grid-template-columns: 5.2rem 1fr; gap: 0.7rem; }
 }
+.ov-contact { display: none; height: 40px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font: 600 0.9rem var(--text); }
+@media (max-width: 640px) { .ov-label { display: none; } .ov-contact { display: inline-block; } }

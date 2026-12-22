@@ -111,7 +111,9 @@ export function ProjectOverlay({ project: w, background }: { project?: Work; bac
       <div className="ov-backdrop" onClick={close} />
       <div className="ov-sheet" ref={sheet}>
         <div className="ov-bar">
-          <span className="mono">{label}{i >= 0 && ` · ${i + 1} / ${pool.length}`}</span>
+          <span className="mono ov-label">{label}{i >= 0 && ` · ${i + 1} / ${pool.length}`}</span>
+          {/* The sheet covers the nav, so a phone gets its contact button here (the panel lives in Nav). */}
+          <button type="button" className="ov-contact" popoverTarget="reach">Contact</button>
           <div className="ov-actions">
             {resume ? <a className="ov-copy" href={asset('resume.pdf')} download="Vasudev-Siddh-Resume.pdf">Download PDF</a> : <>
               <CopyButton className="ov-copy" label="Copy" text={() => (w ? projectMd(w, siteRoot()) : roleMd(role!))} />

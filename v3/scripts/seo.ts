@@ -37,7 +37,7 @@ export function seo(): Plugin {
       const cardUrl = `${root}og.png?v=${createHash('sha256').update(image).digest('hex').slice(0, 12)}`;
       const byline = `<meta name="author" content="${esc(person.name)}" />\n    <link rel="author" href="${root}about" />`;
       const rss = `<link rel="alternate" type="application/rss+xml" title="Engineering notes by ${person.name}" href="${root}feed.xml" />`;
-      const journal = publishJournal(join(publicDir, '2026'), outDir, root, byline, rss);
+      const { journal, pages: journalPages } = publishJournal(join(publicDir, '2026'), outDir, root, byline, rss);
       const articles = notes.map((note) => ({
         note, url: root + note.path.slice(1), markdown: noteMd(note, root),
       }));
@@ -150,7 +150,7 @@ ${articles.map(({ note, url, markdown }) => `  <item>
       writeFileSync(join(outDir, 'resume.html'), resume.replace('</head>', () =>
         `${byline}\n    <script type="application/ld+json">${resumeLd(root)}</script>\n</head>`));
       urls.add(`${root}resume.html`);
-      urls.add(journal.url);
+      for (const url of [journal.url, ...journalPages]) urls.add(url);
       // Verification only. Notify search engines after the live URLs have been checked.
       if (base === '/' && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_ID) {
         const marker = indexNowMarker(process.env.VERCEL_PROJECT_ID, new URL(root).hostname);

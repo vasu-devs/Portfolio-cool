@@ -40,6 +40,19 @@ export function Nav() {
           : <path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}</svg>
       </button>
       <a className="nav-cta" href={person.call} target="_blank" rel="noreferrer">Book a call</a>
+      {/* On a phone the same spot opens every way to reach me. The 2026 pages carry a copy (showcase/portfolio_shell.py). */}
+      <button type="button" className="nav-cta nav-contact" popoverTarget="reach">Contact</button>
+      <div className="reach" id="reach" popover="auto" role="dialog" aria-label="Contact">
+        {/* Catches a tap outside the sheet, so it closes without pressing whatever is behind it. */}
+        <button type="button" className="reach-out" popoverTarget="reach" popoverTargetAction="hide" tabIndex={-1} aria-hidden="true" />
+        <strong>Let’s talk</strong>
+        <p>I’m open to freelance projects and AI engineering roles.</p>
+        <a href={`mailto:${person.email}`}><b>Email</b>{person.email}</a>
+        <a href={person.call} target="_blank" rel="noreferrer"><b>Book a call</b>cal.com/vasu-devs</a>
+        <a href={person.socials[2].url} target="_blank" rel="noreferrer"><b>LinkedIn</b>vasu-devs</a>
+        <a href={person.socials[1].url} target="_blank" rel="noreferrer"><b>X</b>@vasu_devs</a>
+        <button type="button" popoverTarget="reach" popoverTargetAction="hide">Close</button>
+      </div>
     </header>
   );
 }
