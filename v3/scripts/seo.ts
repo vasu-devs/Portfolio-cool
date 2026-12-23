@@ -150,7 +150,7 @@ ${articles.map(({ note, url, markdown }) => `  <item>
       writeFileSync(join(outDir, 'resume.html'), resume.replace('</head>', () =>
         `${byline}\n    <script type="application/ld+json">${resumeLd(root)}</script>\n</head>`));
       urls.add(`${root}resume.html`);
-      for (const url of [journal.url, ...journalPages]) urls.add(url);
+      for (const url of [journal.url, journal.url + '/wrapped', ...journalPages]) urls.add(url);
       // Verification only. Notify search engines after the live URLs have been checked.
       if (base === '/' && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_ID) {
         const marker = indexNowMarker(process.env.VERCEL_PROJECT_ID, new URL(root).hostname);

@@ -562,9 +562,10 @@ stage.addEventListener('wheel',e=>{
  }
  setHover(-1);zoomBy(Math.exp(-delta*(e.ctrlKey?.01:.0019)),p);
 },{passive:false});
+let landed=-1e9;$('.intro a').addEventListener('click',e=>{if(e.timeStamp-landed<700)e.preventDefault()});
 stage.addEventListener('pointerdown',e=>{
- if(opening){finish();cue('home');return} // a press that lands the opening does nothing else
- if(e.button||opened>=0||e.target.closest('button'))return;
+ if(opening){finish();cue('home');landed=e.timeStamp;return} // a press that lands the opening does nothing else
+ if(e.button||opened>=0||e.target.closest('button,.intro a'))return;
  if(!touches.size){moved=false;origin=point(e)}
  touches.set(e.pointerId,point(e));stage.setPointerCapture(e.pointerId);
 });
@@ -888,14 +889,14 @@ function open(){
   const text=ms>=WAVE0&&undated.length?'and '+undated.length+' more':dated.length?MONTHS[data[dated[Math.max(0,dk-1)]].born[0]-1]:'';
   if(text!==said)when.textContent=said=text;
   when.style.opacity=(part(ms,RUN0-80,140)*(1-part(ms,END+20,150))).toFixed(3);
-  const s=outCubic(part(ms,END+180,260));say.style.opacity=s.toFixed(3);say.style.translate='0 '+((1-s)*14).toFixed(1)+'px';
+  const s=outCubic(part(ms,END+180,260));say.style.opacity=s.toFixed(3);say.style.visibility=s?'':'hidden';say.style.translate='0 '+((1-s)*14).toFixed(1)+'px';
   {const g=part(ms,END+200,300);dock.style.opacity=g>0?1:0;dock.style.scale=backOut(g).toFixed(3)}
   // The whole map settles back a little as it lights.
   space.style.transformOrigin=box.cx+'px '+box.cy+'px';space.style.scale=(1+.06*(1-outCubic(t))).toFixed(4);
  },()=>{
   opening=false;count.textContent=total;when.textContent='';
   nodes.forEach(el=>el.style.setProperty('--pop',''));links.forEach(el=>el.style.transform=el.style.opacity='');tags.forEach(el=>el.firstChild.style.opacity='');
-  line1.style.clipPath=line2.style.clipPath=say.style.opacity=say.style.translate=when.style.opacity=space.style.transformOrigin=space.style.scale='';
+  line1.style.clipPath=line2.style.clipPath=say.style.opacity=say.style.visibility=say.style.translate=when.style.opacity=space.style.transformOrigin=space.style.scale='';
   dock.style.opacity=dock.style.scale='';
   greet();nap(idle);
  });

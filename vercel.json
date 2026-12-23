@@ -6,6 +6,17 @@
       "permanent": true
     },
     {
+      "source": "/2026/wrapped/index.html",
+      "destination": "/2026/wrapped",
+      "permanent": true
+    },
+    {
+      "source": "/2026/wrapped/",
+      "has": [{ "type": "host", "value": "siddhvasudev.com" }],
+      "destination": "https://www.siddhvasudev.com/2026/wrapped",
+      "permanent": true
+    },
+    {
       "source": "/2026/:path*",
       "has": [{ "type": "host", "value": "siddhvasudev.com" }],
       "destination": "https://www.siddhvasudev.com/2026/:path*",
@@ -79,6 +90,14 @@
     {
       "source": "/2026/",
       "destination": "/2026/index.html"
+    },
+    {
+      "source": "/2026/wrapped",
+      "destination": "/2026/wrapped/index.html"
+    },
+    {
+      "source": "/2026/wrapped/",
+      "destination": "/2026/wrapped/index.html"
     },
     {
       "source": "/bleach",

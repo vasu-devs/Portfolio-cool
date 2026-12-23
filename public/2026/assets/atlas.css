@@ -113,6 +113,11 @@ html:not(.js) .stage,html:not(.js) .project{display:none}
 /* While the map opens, the calendar runs where the sentence will be */
 .intro-sub{position:relative}
 .intro-sub .say{display:block}
+/* The one thing in the opening words that can be pressed */
+.intro-sub a{padding:.7rem 0;font-weight:600;white-space:nowrap;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em;pointer-events:auto}
+.intro-sub a:hover{color:var(--lime)}
+.intro-sub a:focus-visible{outline-color:var(--lime)}
+.gone .intro-sub a{visibility:hidden;pointer-events:none;transition:visibility 0s .2s} /* and only while it can be seen */
 .intro-sub .when{position:absolute;left:0;top:.1em;font-size:1em;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;opacity:0}
 /* Beside the map the way in sits under the words it belongs to; the bar at the bottom appears once you move */
 .dock[hidden]{display:none}
@@ -299,7 +304,7 @@ input::-webkit-search-cancel-button{display:none}
 @media(max-width:640px){
  .intro{top:4.9rem}
  .intro-title{font-size:clamp(2.5rem,12.5vw,3.3rem)}
- .intro-sub{font-size:.95rem}
+ .intro-sub{max-width:none;font-size:.95rem} /* two lines at most, so the map keeps its room */
  .dock{bottom:.9rem;max-width:calc(100vw - 12px)}
  .dock button{font-size:.9rem}
  .dock .whole{padding:0 .8rem}

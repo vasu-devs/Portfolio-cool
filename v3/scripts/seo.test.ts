@@ -53,7 +53,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation',
     'notes/svara-linux-dictation', 'notes/waldo-pdf-rag', ...work.map((w) => 'projects/' + w.slug)];
   const journal = JSON.parse(read('2026/projects.json')).map((entry: { html: string }) => '2026/' + entry.html);
-  assert.deepEqual(urls.sort(), [...pages, 'resume.html', '2026', ...journal].map((path) => root + path).sort());
+  assert.deepEqual(urls.sort(), [...pages, 'resume.html', '2026', '2026/wrapped', ...journal].map((path) => root + path).sort());
   const printable = readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8');
   assert.equal(read('resume.html').split('<body>')[1], printable.split('<body>')[1]);
   assert.ok(read('resume.html').includes(`rel="canonical" href="${root}resume.html"`));
@@ -189,6 +189,26 @@ test('a crawler can resolve every canonical, project and alternate from the publ
     assert.ok(read('llms.txt').includes(`(${url}.md)`));
     assert.ok(read('llms-full.txt').includes(`Case study: ${url}`));
     assert.ok(feed.projects.some((p: Record<string, string>) => p.url === url && p.markdown === url + '.md' && p.status === w.status));
+  }
+});
+
+test('the story of the year is linked from the map, and works at an address without a trailing slash', () => {
+  const journal = new URL('../../public/2026/', import.meta.url);
+  const html = readFileSync(new URL('wrapped/index.html', journal), 'utf8');
+  const page = 'https://www.siddhvasudev.com/2026/wrapped';
+  assert.ok(html.includes(`<link rel="canonical" href="${page}">`) && html.includes(`<meta property="og:url" content="${page}">`));
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+  // Every file is asked for from the root of the site, with a mark of its contents, and is really there.
+  const files = [...html.matchAll(/\/2026\/wrapped\/([\w.-]+)\?v=(\w+)/g)].map(([, name, mark]) => [name, mark]);
+  assert.equal(new Set(files.map(([name]) => name)).size, 21);
+  for (const [name, mark] of files) {
+    assert.equal(createHash('sha256').update(readFileSync(new URL('wrapped/' + name, journal))).digest('hex').slice(0, 10), mark, name);
+  }
+  assert.doesNotMatch(html, /(?:src|href)="(?!https?:|\/|data:)/);
+  assert.ok(readFileSync(new URL('index.html', journal), 'utf8').includes('<a href="/2026/wrapped">'));
+  const { rewrites } = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  for (const source of ['/2026/wrapped', '/2026/wrapped/']) {
+    assert.ok(rewrites.some((r: Record<string, string>) => r.source === source && r.destination === '/2026/wrapped/index.html'), source);
   }
 });
 
