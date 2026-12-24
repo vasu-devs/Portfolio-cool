@@ -5,10 +5,10 @@ let MIDX = 380, MIDY = 300, GROUND = 646; // for the room being drawn: the point
 const CVS = `#version 300 es
 in vec2 q;uniform vec4 uR,uM,uV;uniform vec3 uE;uniform float uZ;uniform vec2 uCam,uS;out vec2 uv,P,w;
 void main(){uv=q;vec2 l=(q-.5)*uR.zw;P=uR.xy+uR.zw*.5+vec2(uM.x*l.x+uM.y*l.y,uM.z*l.x+uM.w*l.y);w=uE.xy+(P-uE.xy)*(uE.z/(uE.z+uZ));vec2 c=uV.xy+(w-uCam)*uV.z;gl_Position=vec4(c/uS*vec2(2,-2)+vec2(-1,1),0,1);}`;
+const SOFT = `vec3 soft(vec3 c){float m=max(c.r,max(c.g,c.b));return m<.62?c:c*(.62+.46*(1.-exp(-(m-.62)/.46)))/m;}`; // bright things ease off instead of clipping, so no light ends in a hard ring
 const CFS = `#version 300 es
 precision highp float;in vec2 uv,P,w;out vec4 o;uniform float t;uniform vec3 uE,uAm,uLc[3],uNc[${LAMPS}],uNa;uniform vec4 uL[3],uN[${LAMPS}],uO;uniform float uNk;${NOISE}
-// bright things ease off instead of clipping, so no light ends in a hard ring
-vec3 soft(vec3 c){float m=max(c.r,max(c.g,c.b));return m<.62?c:c*(.62+.46*(1.-exp(-(m-.62)/.46)))/m;}
+${SOFT}
 // a lamp's light on something at p that faces n; and the light that windows spill on the outside wall
 float fall(int i,vec3 p,vec3 n,float wr){vec3 d=uL[i].xyz-p;float r=uL[i].w;if(r<=0.)return 0.;float q=dot(d,d),f=1./(1.+q/(r*r));return f*f*(wr<0.?1.:clamp((dot(n,d)*inversesqrt(q+1.)+wr)/(1.+wr),0.,1.));}
 vec3 spill(vec2 p){vec3 s=uNa;for(int i=0;i<${LAMPS};i++){if(uNc[i].r<=0.)continue;vec2 q=clamp(p,uN[i].xy,uN[i].zw),d=p-q;d.y*=d.y>0.?.86:1.2;float r=length(d)*uNk;s+=uNc[i]*(.62*exp(-r/50.)+.40*exp(-r/200.)+.15*exp(-r/620.));}return s;}
@@ -33,6 +33,15 @@ void main(){vec2 s=w/760.;float k=.0034,g=texture(T,s,1.5).r,lo=texture(T,s,4.6)
 for(int i=0;i<${LAMPS};i++){if(uNc[i].r<=0.)continue;vec2 q=clamp(w,uN[i].xy,uN[i].zw),d=w-q,e=normalize(w-(uN[i].xy+uN[i].zw)*.5);d.y*=d.y>0.?.86:1.2;float r=length(d)*uNk;l+=uNc[i]*(.62*exp(-r/50.)+.40*exp(-r/200.)+.15*exp(-r/620.))*clamp(1.+dot(b,e)*.55,.7,1.35);}
 if(uInk>0.){vec4 x=texture(U,uv)*(.93+.10*g);vec3 m=mix(l,vec3(.98,.93,.88)*(.80+.20*min(1.,dot(l,vec3(.5))))+l*.12,max(x.r,x.g)>.45*x.a?.9:.2);o=vec4(x.rgb*m,x.a)*uInk;return;} // words painted on the plaster
 o=vec4(uCo*(.985+mix(.16,.07,uDay)*lo+mix(.12,.085,uDay)*hi)*l*(1.+uDay*.13*dot(b,vec2(-.5,-.85))),1);}`); // a fine grain and the faintest stains; any more relief than this and the wall reads as cloth
+
+// thousands of small squares in one go, for dust and for dots. Each is four numbers: x, y, how wide, and its colour as one number
+const pDots = prog(`#version 300 es
+in vec4 q;uniform vec4 uV;uniform vec3 uE,uTo;uniform float uZ,uPx;uniform vec2 uCam,uS,uAt;flat out vec3 k;flat out float s;out vec2 w;${SOFT}
+void main(){vec2 P=uTo.xy+(uAt+q.xy-uTo.xy)*uTo.z;w=uE.xy+(P-uE.xy)*(uE.z/(uE.z+uZ));vec2 c=uV.xy+(w-uCam)*uV.z;gl_Position=vec4(c/uS*vec2(2,-2)+vec2(-1,1),0,1);s=q.z*uPx;gl_PointSize=s+1.;k=soft(vec3(floor(q.w/65536.),mod(floor(q.w/256.),256.),mod(q.w,256.))/255.);}`, `#version 300 es
+precision highp float;flat in vec3 k;flat in float s;in vec2 w;out vec4 o;uniform vec4 uO;uniform vec3 uE;uniform float uIn,uZ,uPx;
+void main(){vec2 d=(gl_PointCoord-.5)*(s+1.),e=clamp(s*.5+.5-abs(d),0.,min(1.,s));float a=e.x*e.y;if(uIn>0.){vec2 g=w+d/uPx,v=g+(g-uE.xy)/uE.z*min(uIn,uZ),h=min(min(v,g)-uO.xy,uO.zw-max(v,g));a*=clamp(min(h.x,h.y)*uPx+.5,0.,1.);}o=vec4(k*a,a);}`);
+const dvao = gl.createVertexArray(), dbuf = gl.createBuffer(); gl.bindVertexArray(dvao); gl.bindBuffer(gl.ARRAY_BUFFER, dbuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(vao);
+const ink = c => { const [r, g, b] = hex(c); return r * 65536 + g * 256 + b; };
 
 // ---------- sheets of drawing, and where they stand ----------
 const stand = () => [C.open, MIDX, MIDY, GROUND], standAt = a => { [C.open, MIDX, MIDY, GROUND] = a; };
@@ -84,14 +93,19 @@ function hang(kind, x, y, open, mid, o = {}) {
 function wall(F, q) {
   const { t, cam, eye = cam, zoom = 1 } = q, z = C.U * zoom, mid = [L.W / 2, L.H / 2], hw = L.W / z / 2, hh = L.H / z / 2, night = q.sky || [.25, .23, .60];
   const near = C.rooms.filter(r => { const [x0, y0, x1, y1] = r.open; return r.x + x1 > cam[0] - hw - 420 && r.x + x0 < cam[0] + hw + 420 && r.y + y1 > cam[1] - hh - 420 && r.y + y0 < cam[1] + hh + 420; }).slice(0, LAMPS), seenRooms = near.filter(r => { const [x0, y0, x1, y1] = r.open; return r.x + x1 > cam[0] - hw - 8 && r.x + x0 < cam[0] + hw + 8 && r.y + y1 > cam[1] - hh - 8 && r.y + y0 < cam[1] + hh + 8 && (REC || q.run(r) > -15); }); // at the start of the dive the shops are in view for a moment, far below and all but invisible: live, they aren't worth the wait
-  VIEW = { set: 'wall', cam, zoom: z }; for (const r of near) { r.s = q.run(r); r.a = r.R.on ? r.R.on(r) : q.on(r); }
+  VIEW = { set: 'wall', cam, zoom: z }; C.eye = eye; for (const r of near) { r.s = q.run(r); r.a = r.R.on ? r.R.on(r) : q.on(r); }
   gl.bindVertexArray(vao); onto(F.F, W2, H2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const nr = [], nc = []; for (let i = 0; i < LAMPS; i++) { const r = near[i]; if (r) { const [x0, y0, x1, y1] = r.open, k = r.glow ?? 1; nr.push(r.x + x0, r.y + y0, r.x + x1, r.y + y1); nc.push(...(r.R.spill || [1, .7, .4]).map(v => v * r.a * k)); } else { nr.push(0, 0, 0, 0); nc.push(0, 0, 0); } }
+  const nr = [], nc = []; for (let i = 0; i < LAMPS; i++) { const r = near[i]; if (r) { const [x0, y0, x1, y1] = r.open, k = r.glow ?? 1; nr.push(r.x + x0, r.y + y0, r.x + x1, r.y + y1); nc.push(...(r.R.spill?.call ? r.R.spill(r.s) : r.R.spill || [1, .7, .4]).map(v => v * r.a * k)); } else { nr.push(0, 0, 0, 0); nc.push(0, 0, 0); } }
   const ready = new Set(), start = p => { use(p); if (!ready.has(p)) { ready.add(p); gl.uniform1f(p.l('t'), t); gl.uniform3f(p.l('uE'), eye[0], eye[1], EYE); gl.uniform4f(p.l('uV'), mid[0], mid[1], z, 0); gl.uniform2f(p.l('uCam'), cam[0], cam[1]); gl.uniform2f(p.l('uS'), L.W, L.H); gl.uniform3f(p.l('uNa'), ...night); gl.uniform1f(p.l('uNk'), q.tight || 1); gl.uniform4fv(p.l('uN'), nr); gl.uniform3fv(p.l('uNc'), nc); } gl.uniform4f(p.l('uM'), 1, 0, 0, 1); return p; };
   const quad = (p, x, y, w, h, d) => { gl.uniform4f(p.l('uR'), x, y, w, h); gl.uniform1f(p.l('uZ'), d); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   { const p = start(pWall); bind(p, 'T', C.plaster(), 0); bind(p, 'U', C.air.T, 1); gl.uniform1f(p.l('uInk'), 0); gl.uniform1f(p.l('uDay'), q.sky ? 1 : 0); gl.uniform3f(p.l('uCo'), ...(q.paint || [.66, .55, .56])); quad(p, cam[0] - hw - 20, cam[1] - hh - 20, hw * 2 + 40, hh * 2 + 40, 0); for (const { S, x, y, a } of C.paint) { if (y > cam[1] + hh || y + S.h < cam[1] - hh) continue; const v = (a ? a(q.at ?? 1e9) : 1) * (q.words ?? 1); if (v < .004) continue; bind(p, 'U', S.T, 1); gl.uniform1f(p.l('uInk'), v); quad(p, x, y, S.w, S.h, 0); } }
   // a sheet of drawing. In a room x, y is where it looks to be through the window; outside it is where it is
+  const dots = (r, S, d) => { // x, y are where each one looks to be through the window; at the glass or in front of it, where it is
+    const p = start(pDots), [x0, y0, x1, y1] = r.open; gl.uniform3f(p.l('uTo'), r.x + MIDX, r.y + MIDY, d > 0 ? deep(d) : 1); gl.uniform1f(p.l('uZ'), d); gl.uniform1f(p.l('uPx'), z * W2 / L.W); gl.uniform4f(p.l('uO'), r.x + x0, r.y + y0, r.x + x1, r.y + y1); gl.uniform1f(p.l('uIn'), d > 0 ? REVEAL : 0); gl.uniform2f(p.l('uAt'), r.x, r.y);
+    gl.bindVertexArray(dvao); gl.bindBuffer(gl.ARRAY_BUFFER, dbuf); gl.bufferData(gl.ARRAY_BUFFER, S.dots.subarray(0, S.n * 4), gl.STREAM_DRAW); gl.drawArrays(gl.POINTS, 0, S.n); gl.bindVertexArray(vao);
+  };
   const put = (r, S, x, y, d, o = {}) => {
+    if (S.dots) { if (S.n) dots(r, S, d); return; }
     const p = start(pSheet), out = (d <= 0 || o.out) && !o.lit, k = out || o.lit ? 1 : deep(d), [X, Y] = out || o.lit ? [x, y] : back(x, y, d), sx = (o.sx ?? 1) * (o.flip ? -1 : 1), sy = o.sy ?? 1, c = Math.cos(o.turn || 0), s = Math.sin(o.turn || 0), M = [c * sx, -s * sy, s * sx, c * sy], px = (o.px ?? S.w / 2) * k, py = (o.py ?? S.h / 2) * k, dx = S.w * k / 2 - px, dy = S.h * k / 2 - py, cx = X + px + M[0] * dx + M[1] * dy, cy = Y + py + M[2] * dx + M[3] * dy;
     bind(p, 'T', S.T, 0); gl.uniform4f(p.l('uM'), ...M); { const [x0, y0, x1, y1] = r.open || [0, 0, 0, 0]; gl.uniform4f(p.l('uO'), r.x + x0, r.y + y0, r.x + x1, r.y + y1); } gl.uniform1f(p.l('uA'), o.a ?? 1); gl.uniform1f(p.l('uEm'), o.em || 0); gl.uniform1f(p.l('uRim'), (o.rim || 0) * k); gl.uniform1f(p.l('uRk'), o.rk ?? 1); gl.uniform1f(p.l('uIn'), out || o.lit ? 0 : REVEAL); gl.uniform1f(p.l('uOut'), out ? (o.out || 1) : 0); gl.uniform1f(p.l('uFw'), 1 / (z * Z * L.d)); gl.uniform3f(p.l('uTi'), ...(o.tint || ONE)); if (!out) light(p, r);
     if (o.add) gl.blendFunc(gl.ONE, gl.ONE); quad(p, r.x + cx - S.w * k / 2, r.y + cy - S.h * k / 2, S.w * k, S.h * k, d); if (o.add) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

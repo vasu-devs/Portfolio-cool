@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { seo } from './seo.ts';
@@ -200,7 +200,7 @@ test('the story of the year is linked from the map, and works at an address with
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   // Every file is asked for from the root of the site, with a mark of its contents, and is really there.
   const files = [...html.matchAll(/\/2026\/wrapped\/([\w.-]+)\?v=(\w+)/g)].map(([, name, mark]) => [name, mark]);
-  assert.equal(new Set(files.map(([name]) => name)).size, 21);
+  assert.deepEqual([...new Set(files.map(([name]) => name))].sort(), readdirSync(new URL('wrapped/', journal)).filter((name) => name !== 'index.html').sort()); // all of them, and nothing left over
   for (const [name, mark] of files) {
     assert.equal(createHash('sha256').update(readFileSync(new URL('wrapped/' + name, journal))).digest('hex').slice(0, 10), mark, name);
   }
