@@ -358,8 +358,8 @@ const chapters=[
   'In January my phone was a remote. In December I published AgentChat so I could review and approve a coding agent’s next command from my phone. The buttons here only change the illustration.',['agentchat','ghostsync','paraglide','relay']),
  chapter(55.25,13,'commits','Year in review / 01','My busiest month went to one project.',
   'All 221 of my public commits in May went to JustHireMe. September had the most new entries in my archive. The chart compares 784 default-branch commits in 27 public, non-fork repositories through 22 December with the 94 portfolio entries that have a dated first record. Fifteen more have no date. Private and client commits are outside this chart.',['justhireme','svara','cadence']),
- chapter(59,13,'fields','Year in review / 02','My smallest category became my job.',
-  'Of 109 portfolio entries, 95 are personal. Fourteen cover work, study and other projects. These include prototypes and plans. Voice has just four entries. In June I joined an AI startup to work on voice AI. Choose a field to see what’s in it.',['svara','paraglide','socratis','booking-test']),
+ chapter(59,13,'fields','Year in review / 02','One year. Seven fields.',
+  'Of 109 portfolio entries, 95 are personal. Fourteen cover work, study and other projects. These include prototypes and plans. In June I joined an AI startup to work on voice AI. Choose a field to see what’s in it.',['svara','paraglide','socratis','booking-test']),
  chapter(63.25,13,'card','Year in review / 03','My 2026, in one frame.',
   '109 projects across seven fields, including prototypes and plans. JustHireMe earned 1,003 stars in its first three days and reached 6,962 installer downloads by 27 December, including repeats. I joined an AI startup in June. The 784 public commits cover 27 repositories through 22 December.',['justhireme','svara','pocketpad','meeteffects','agentchat'])
 ]
@@ -1191,11 +1191,11 @@ function finish(t){
  hit('Open all 109 projects',x-r,y-r,2*r,2*r,'all')
  const l=attr(826,89),w=attr(647,730),gap=attr(73,71),top=attr(267,780)
  if(tall){
-  middle('Voice AI became my job.',168,88,lime)
-  copy('It was my smallest category.',450,735,41,white)
+  middle('One year. Seven fields.',168,88,lime)
+  copy('Each mark is one project.',450,735,41,white)
  }else{
-  big('My smallest category',l,130,89,white,'left',w)
-  big('became my job.',l,214,94,lime,'left',w)
+  big('One year.',l,130,89,white,'left',w)
+  big('Seven fields.',l,214,94,lime,'left',w)
  }
  for(let k=0;k<7;k++){
    const [name,total]=grouped[k],yy=top+k*gap

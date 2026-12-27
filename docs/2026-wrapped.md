@@ -28,7 +28,7 @@ The computer on the cover ties the year together. In January, Vasu asks it for a
 | Svara | 35 training clips from one speaker. Mean word error rates compare the same 12 held-out clips. The July demo uses a separate synthetic benchmark clip. No personal recordings or private messages are included. |
 | Open source | Four repositories made public with MIT licences and nine existing public repositories newly licensed on 22 December. Individual assets can have separate terms. |
 
-All dates use India time. The seven fields come from the portfolio catalogue. Voice has four entries, the smallest field. Vasu began his voice AI internship in June. The story makes no claim that JustHireMe secured the role.
+All dates use India time. The seven fields come from the portfolio catalogue. The chart counts projects in each field, regardless of how much time each one took. Vasu began his voice AI internship in June. The story makes no claim that JustHireMe secured the role.
 
 ## Sound
 
