@@ -611,6 +611,7 @@ function layer(i,t,{cam,clip,ground=true,alpha=1,byline=true,words=1}={}){
   c.setTransform(base);c.lineCap='round';c.lineJoin='round'
  }
  const mine=[choice,padXY,dust],marks=controls
+ if(i!==index)controls=[]
  if(i!==index)[choice,padXY,dust]=past?.index===i?past.state:[null,null,0]
  c.save()
  if(clip){clip();c.clip()}
@@ -857,7 +858,7 @@ function voice(t){
  const dx=(W-100)/3
  ;['Ship','the','release.'].forEach((s,j)=>{
   const x=50+dx*(j+.5),top=y+attr(211,323)
-  if(!baton?.say)copy(i===j?s.toUpperCase():s,x,top+87,attr(121,87),i===j?lime:white,'center',dx-10,i===j?680:530)
+  if(!baton?.say||j<2)copy(i===j?s.toUpperCase():s,x,top+87,attr(121,87),i===j?lime:white,'center',dx-10,i===j?680:530)
   hit('Emphasise '+s,x-dx/2,top-65,dx,190,'word'+j)
  })
  mono(capture?'Svara   /   synthetic test clip':'Tap a word to stress it',W/2,attr(825,1255),34,pale,'center')
@@ -1373,6 +1374,8 @@ function stamp(now,when,t,how,early,foot=false){
   for(const g of list)letter(g,{x:x+(g.x-x)*kx,y:y+(g.y-y)*ky+dy,sx:kx,sy:ky})
  })
 }
+// What the visitor picked in a scene, also when that is the scene being left.
+const chosen=(art,rest)=>(chapters[index].art===art?choice:past?.state[0])??rest
 // Each entry draws one change: p runs from 0 to 1, a and b paint the old and new scene, ta and tb are their clocks.
 const moves={}
 moves.phone=(()=>{
@@ -1851,7 +1854,9 @@ function role(p,a,b,ta,tb){
  for(const [x,y,w,h,at] of attr([[90,98,700,52,.16],capture?[900,779,520,42,.3]:[856,758,600,92,.3]],[[180,372,540,54,.12],[60,1125,780,96,.5]])){
   const q=Math.max(0,t-at);if(q<.5){c.save();c.translate(x+w/2,y+h/2-200*q+4600*q*q);c.rotate(q*.7);part(art,x,y,w,h,-w/2,-h/2,w,h);c.restore()}
  }
- tail.forEach((g,i)=>{const q=Math.max(0,t-.3-.02*((i*5)%tail.length)),side=i%2?1:-1;if(q<.5)letter(g,{x:g.x+side*140*q,y:g.y-560*q+4600*q*q,a:side*5*q,drop:8*between(q,0,.05),edge:5*between(q,0,.05)})})
+ // The last line loses its right-hand nail, swings down and drops in one piece.
+ const q3=Math.max(0,t-.28)
+ if(tail.length&&q3<.6){const px=tail[0].x-tail[0].w/2,py=tail[0].y,go=Math.max(0,q3-.1);c.save();c.translate(px-60*go,py+5200*go*go);c.rotate(lerp(0,.34,between(q3,0,.12)**1.6)+1.5*go);c.translate(-px,-py);for(const g of tail)letter(g,{drop:8*between(q3,0,.05),edge:5*between(q3,0,.05)});c.restore()}
  // The tip of the strap finishes its run in the folder and knocks it off the page.
  const fx=attr(1156,450),fy=attr(430,747),k=Math.max(0,t-jab)
  if(k<.42){
@@ -1959,7 +1964,7 @@ function voice(p,a,b,ta,tb){
   cell(g,lerp(x,x1,u*u),lerp(y,midY,e),lerp(w,bar*.63,u**3),lerp(h,20,1-(1-u)**1.7),tint(col,'#8194ff',between(u,.88,.1)),hollow&&u<.4)
  }
  // The line of dashes springs up as the recording.
- const loudest=attr(.75,.3),active=choice??(still?2:0)
+ const loudest=attr(.75,.3),active=chosen('voice',still?2:0)
  if(t>.74)wordShape.forEach((energy,j)=>{
   const at=.79+.0011*Math.abs(j-n/2),s=t-at;if(s<-.05)return
   const on=Math.floor(j/31)===active,h=(14+attr(323,436)*(energy/255)**.57*(on?1:.32)*(.91+beat*.1)*ring1(s,0,13,27,end))*Math.min(1,(s+.05)/.05)
@@ -1986,7 +1991,6 @@ moves.again=(()=>{
 // ---- again: the July page folds into a parcel, and August jumps out of it ----
 const long=1.42,burst=.58,kraft=['#e8b06a','#dda052','#efbc7b','#d79649'],dark='#b57834'
 const slam=u=>u<=0?0:u>=1?1:.35*u+.65*u**2.6
-const chosen=(art,rest)=>(chapters[index].art===art?choice:past?.state[0])??rest
 function again(p,a,b,ta,tb){
  const t=p*long,{x:X,y:Y,w:VW,h:VH}=view,E=X+VW,F=Y+VH
  if(t<.001)return a({words:1})
@@ -2038,7 +2042,7 @@ function again(p,a,b,ta,tb){
   // Tape and label.
   const g=ease(between(t,.36,.07)),tx=rx-16,tw=(rw+32)*g
   if(g>0){box(tx,my-24+rh*.06,tw,48,lime,2,ink,7);if(g<1)within(tx+tw,my+rh*.06,t*40,1,()=>{circle(0,0,46,lime,ink,8);circle(0,0,20,paper,ink,7)})}
-  const v=between(t,.41,.05);if(v>0)within(mx+attr(69,4),my-rh*.12,-.09,lerp(1.9,1,v*v)*attr(1,.84),()=>{box(-120,-48,240,104,ink,6);box(-126,-56,240,104,white,6,ink,7);big('Shipped',-6,24,70,ink,'center',210)})
+  const v=between(t,.41,.05);if(v>0)within(mx+attr(69,4),my-rh*.12,-.09,lerp(attr(1.9,1.4),1,v*v)*attr(1,.84),()=>{box(-120,-48,240,104,ink,6);box(-126,-56,240,104,white,6,ink,7);big('Shipped',-6,24,70,ink,'center',210)})
  })
  // Popped open: the inside is dark, four flaps lie outwards, everything flies up.
  const open=ring1(s,.2,13,26)
@@ -2076,7 +2080,6 @@ moves.briefs=(()=>{
 const long=1.5,go=.5,lap=.52,ticks=[1.06,1.14,1.245,1.33,1.43]
 // How far the big hand has turned, in laps. One hour, then sixteen minutes more.
 const sweep=t=>t<.42?0:t<go?-.045*Math.sin(Math.PI/2*between(t,.42,.08)):t<go+lap?lerp(-.045,1,between(t,go,lap)**1.35):1+(96/360)*ease(between(t,go+lap,.2))
-const chosen=(art,rest)=>(chapters[index].art===art?choice:past?.state[0])??rest
 function briefs(p,a,b,ta,tb){
  const t=p*long
  if(t<.001)return a({words:1})
@@ -2225,7 +2228,7 @@ function flight(p,a,b,ta,tb){
  }else if(t<grab)part(page,X,Y,VW,VH)
  // The one real fly comes last, and stays.
  const f=between(t,.7,long-.7)
- if(f>0){const [fx,fy,fa,fs]=flySpot(tb),e=ease(f);fly(lerp(X-190,fx,e),fy+attr(170,210)*(1-e)-60*Math.sin(Math.PI*e),fa-.25*(1-f),fs,still?tb:tb)}
+ if(f>0){const now=choice;choice=chosen('fly',null);const [fx,fy,fa,fs]=flySpot(tb);choice=now;const e=ease(f);fly(lerp(X-190,fx,e),fy+attr(170,210)*(1-e)-60*Math.sin(Math.PI*e),fa-.25*(1-f),fs,still?tb:tb)}
  // The old sentence: wings out, hover, dive for the hem, heave.
  old.forEach((g,i)=>{
   const w=pop(t,.02+i*.004,.14),k=i>>1,low=i%2===0,dive=between(t,.15+(i*7%n)*.004,.22),e=swoop(dive)
@@ -2240,7 +2243,7 @@ return {lead:.5,dur:long,run:flight}
 })()
 moves.pad=(()=>{
 // ---- pad: the cursor pulls the sentence, and the garden comes with it -------
-const grab=.11,yank=.37,off=.52,slack=.76
+const grab=.11,yank=.37,off=.44,slack=.69
 function pad(p,a,b,ta,tb){
  const t=p,{x:vx,y:vy,w:vw,h:vh}=view,R=vx+vw,floor=vy+vh
  const hide=n=>({bit:(id,x,y,run)=>{if(!n.includes(id))run()}})
@@ -2250,7 +2253,7 @@ function pad(p,a,b,ta,tb){
  cast(b,null,{},{bit(){},bare:t<.86,note:between(t,.8,.15)})
  const fall=(at,from)=>{const s=t-at;if(s<0)return [-from*(1-clamp(1+s/.17)**2),1];return [-Math.abs(Math.sin(s*17))*46*Math.exp(-11*s)*(1-between(t,.9,.09)),ring1(s,.8,17,34,1-between(t,.9,.09))]}
  const land=(id,x,y,run)=>{
-  const [dy,k]=fall(id==='laptop'?.69:.77,floor+400-vy),foot=id==='laptop'?attr(300,170):attr(272,250),lean=(id==='laptop'?-.2:.24)*(1-between(t,id==='laptop'?.53:.6,.24))
+  const [dy,k]=fall(id==='laptop'?.61:.7,floor+400-vy),foot=id==='laptop'?attr(300,170):attr(272,250),lean=(id==='laptop'?-.2:.24)*(1-between(t,id==='laptop'?.45:.53,.24))
   c.save();c.translate(x,y+dy+foot);c.rotate(lean);c.scale(2-k,k);c.translate(-x,-y-foot);run();c.restore()
  }
  cast(b,null,{ground:false,byline:false},{bare:true,note:0,bit:land,mouse:m=>rest=base.inverse().multiply(m)})
@@ -2317,14 +2320,14 @@ function pad(p,a,b,ta,tb){
  }
  // The next sentence is elastic: it is let go and snaps home.
  const w0=Math.min(...now.map(g=>g.x-g.w/2)),z=t-slack
- if(t>.64){
-  const k=z<0?lerp(3.4,2.15,ease(between(t,.64,slack-.64))):ring1(z,2.15,24,36,1-between(t,.9,.09))
+ if(t>.56){
+  const k=z<0?lerp(3.4,2.15,ease(between(t,.56,slack-.56))):ring1(z,2.15,24,36,1-between(t,.9,.09))
   now.forEach((g,i)=>{const x=w0+(g.x-w0)*k,wob=z<0?0:Math.sin(z*70-i*.7)*26*Math.exp(-15*z)*(1-between(t,.9,.09));letter(g,{x,y:g.y+wob,sx:lerp(1,k,.72),sy:1-.11*(k-1),drop:9*clamp((k-1)*2),under:white});})
  }
  const m=[rest.e,rest.f,0,rest.a],arrow=(x,y,r,k)=>within(x,y,r,k,()=>path('M0 0L8 152 49 117 78 177 113 160 85 101 137 94Z',white,ink,10))
  if(t<yank+.16)arrow(px,py,-.18+strain*.34-heave*.2+(t<grab?.5*(1-come):0),1.5*(t>=grab?ring1(t-grab,.8,20,50):1))
- else if(t>.64){
-  const u=swoop(between(t,slack,.2)),hx=R-attr(170,150),hy=now.at(-1).y+20,into=ease(between(t,.64,.09))
+ else if(t>.56){
+  const u=swoop(between(t,slack,.2)),hx=R-attr(170,150),hy=now.at(-1).y+20,into=ease(between(t,.56,.09))
   const x=lerp(lerp(R+260,hx,into)+Math.sin(Math.PI*between(t,slack-.01,.06))*50,m[0],u),y=lerp(hy,m[1],u)-Math.sin(Math.PI*u)*60
   arrow(x,y,-.18+.3*Math.sin(Math.PI*u),lerp(1.5,m[3],u))
  }
@@ -2368,7 +2371,7 @@ function flaps(now){
  }
  return plan=list
 }
-// Six boards of wrong letters. The one before the last says NOICE.
+// Four boards of wrong letters, painted when a flap first needs one. The last says NOICE.
 const abc='QKZRBXMEWGHPDSUFTAYJ'
 function wrong(k,now){
  const list=flaps(now),rand=seeded(50+k)
@@ -2384,7 +2387,7 @@ function tuning(p,a,b,ta,tb){
  const t=p*1.1
  if(t<.012)return a({words:1})
  const A=pic('a',()=>a({words:1})),B=pic('b',()=>b({words:1})),[,now]=cast(b,'none',{ground:false,byline:false})
- const list=flaps(now),bad=[0,1,2,3,4,5].map(k=>kept('tuning-wrong'+k,()=>wrong(k,now)))
+ const list=flaps(now),board=k=>kept('tuning-wrong'+k,()=>wrong(k,now))
  box(view.x-9,view.y-9,view.w+18,view.h+18,ink)
  // Drawn in layers, one snapshot at a time: hopping between nine big pictures for every flap is far too slow.
  const flat=new Map(),flap=new Map(),dark=[],frames=[],gaps=[]
@@ -2394,7 +2397,7 @@ function tuning(p,a,b,ta,tb){
   const wait=f.v?.075:0,end=f.at+f.flips*beat1+wait
   let q=(t-f.at)/beat1;if(f.v&&q>f.flips-1)q=Math.max(f.flips-1,q-wait/beat1)
   const n=clamp(Math.floor(q),0,f.flips),u=q<0||n>=f.flips?0:q-n
-  const face=k=>k<=0?A:k>=f.flips?B:f.v?bad[k===f.flips-1?5:(k+f.deal)%5]:bad[(k+f.deal)%5]
+  const face=k=>k<=0?A:k>=f.flips?B:board(f.v&&k===f.flips-1?5:(k+f.deal)%3)
   const open=Math.min(between(t,f.at-.03,.03),1-between(t,end+.03,.08)),m=2.6*open,{x,w,y}=f,h2=f.h/2,hinge=y+h2
   const old=face(n),next=u?face(n+1):old
   if(old===next)put(flat,old,x,y,w,f.h,x+m,y,w-2*m,f.h)
@@ -2830,90 +2833,82 @@ function commits(p,a,b,ta,tb){
   if(slam>.6)box(x-ww/2,y-h/2,ww,h+.6,col,pair&&!one?0:[7,7,0,0])
  })
  // October's hit prints the first word, and the rest follow it.
- stamp(now,(g,n)=>[.87,.97,1.05,1.14,1.24][n],t,(g,u,s)=>{const k=u<1?lerp(3.4,.66,u*u):ring1(s,.66,14,30,calm(t));return [1+(1-Math.min(1.5,k))*.12,k,u<1?-(1-u)*90:0]},.08,true)
+ stamp(now,(g,n)=>[.87,.97,1.05,1.14,1.24][n],t,(g,u,s)=>{
+  // On a phone the second line grows up from below, clear of the first.
+  if(tall&&g.str!==now[0].str)return [1,u<1?.02+1.1*u:1+(ring1(s,1.12,14,30,calm(t))-1),0]
+  const k=u<1?lerp(3.4,.66,u*u):ring1(s,.66,14,30,calm(t));return [1+(1-Math.min(1.5,k))*.12,k,u<1?-(1-u)*90:0]},.08,true)
 }
 return {lead:.75,dur:1.6,run:commits}
 })()
 moves.fields=(()=>{
-// ---- fields: seven printed ribbons sweep September away, then curl into the ring ---
-const LAST=1.4,begin=k=>.02+k*.048,cross=.17,curl=.5,round=.4,gather=.81,tight=.17,rattle=.98
+// ---- fields: the page turns into a dial with seven rings, one for each field -----
+const LAST=1.4,shrink=.56,gather=.83,tight=.16,rattle=.99
 const settle=t=>1-between(t,1.27,.11)
-const names=grouped.map(g=>g[0].toUpperCase()),tilt=[.026,-.03,.034,-.024,.032,-.034,.026]
-const slope=k=>tilt[k]*attr(.5,1)
+const names=grouped.map(g=>g[0].toUpperCase()),way=k=>k%2?-1:1,swing=[.9,1.5,.8,1.7,1.1,2.1,2.8]
 const soft=u=>u*u*(3-2*u)
-// Every letter the ribbons need, printed once. Setting type afresh at each new size is what costs time.
+// Every letter the rings need, printed once. Setting type afresh at each new size is what costs time.
 const cell=260,type=220,sheet=document.createElement('canvas'),glyphs=[...new Set(names.join(''))],wide={}
 function print(){
  sheet.width=cell*glyphs.length;sheet.height=cell;const g=sheet.getContext('2d')
  g.font='400 '+type+'px Tanker';g.textAlign='center';g.fillStyle=ink
- glyphs.forEach((ch,i)=>{wide[ch]=g.measureText(ch).width/type;g.fillText(ch,(i+.5)*cell,cell*.86)});wide[' ']=g.measureText(' ').width/type
+ glyphs.forEach((ch,i)=>{wide[ch]=g.measureText(ch).width/type;g.fillText(ch,(i+.5)*cell,cell*.86)})
 }
-// A band of even thickness on an arc about (x,y). Angles are measured from the top.
-function band(k,x,y,R,from,to,T,P,shift,edge=9){
- const span=to-from;if(span<=0)return
- const n=Math.max(2,Math.ceil(Math.min(64,span/tau*90+4))),at=(r,a)=>[x+r*Math.sin(a),y-r*Math.cos(a)],pts=[]
- for(let i=0;i<=n;i++)pts.push(at(R+T/2,from+span*i/n))
- for(let i=n;i>=0;i--)pts.push(at(R-T/2,from+span*i/n))
+// How wide a name is at size 1, and an arc of even thickness. Angles are measured clockwise from the top.
+const long=k=>[...names[k]].reduce((v,ch)=>v+wide[ch],0)
+function band(k,x,y,R,from,to,T,edge){
+ if(to-from>tau-.001){
+  // All the way round there are no ends to outline.
+  c.beginPath();c.arc(x,y,R+T/2,0,tau);if(R>T/2+.5){c.moveTo(x+R-T/2,y);c.arc(x,y,R-T/2,0,tau,true)}
+  c.fillStyle=palette[k];c.fill();c.strokeStyle=ink;c.lineWidth=edge;c.stroke();return
+ }
+ const n=Math.max(2,Math.ceil((to-from)/tau*90)),pts=[],at=(r,a)=>[x+r*Math.sin(a),y-r*Math.cos(a)]
+ for(let i=0;i<=n;i++)pts.push(at(R+T/2,from+(to-from)*i/n))
+ for(let i=n;i>=0;i--)pts.push(at(Math.max(0,R-T/2),from+(to-from)*i/n))
  polygon(pts,palette[k],ink,edge)
- const px=P*(T>P?.74:.8),lift=(T-P)/(k?2:4),word=names[k]+' ',half=span*R/2,mid=(from+to)/2
- if(!wide[' '])print()
- const adv=[...word].reduce((v,ch)=>v+wide[ch],0)*px,cap=.7*px,size=cell*px/type
- for(let w=Math.floor((-half-shift)/adv);w*adv+shift<half;w++){let s=w*adv+shift;for(const ch of word){
-  const g=wide[ch]*px,m=s+g/2;s+=g;if(ch===' '||m-g/2<-half+4||m+g/2>half-4)continue
-  const a=mid+m/R,[X,Y]=at(R+lift-cap/2,a);if(X<view.x-px||X>view.x+view.w+px||Y<view.y-px||Y>view.y+view.h+px)continue
-  c.save();c.translate(X,Y);c.rotate(a);c.drawImage(sheet,glyphs.indexOf(ch)*cell,0,cell,cell,-size/2,-size*.86,size,size);c.restore()
- }}
+}
+// The name of a field, once, bent along its ring.
+function name(k,x,y,R,mid,px){
+ const size=cell*px/type;let s=-long(k)*px/2
+ for(const ch of names[k]){const g=wide[ch]*px,a=mid+(s+g/2)/R;s+=g;c.save();c.translate(x+(R-.35*px)*Math.sin(a),y-(R-.35*px)*Math.cos(a));c.rotate(a);c.drawImage(sheet,glyphs.indexOf(ch)*cell,0,cell,cell,-size/2,-size*.86,size,size);c.restore()}
 }
 function fields(p,a,b,ta,tb){
- const t=p*LAST,x=attr(392,450),y=attr(429,437),r=attr(313,239),tick=tau/topics
- const L=view.w*1.18,pitch=view.h/7,T0=pitch+view.w*.05,way=k=>k%2?-1:1
- const mid=k=>view.y+pitch*(k+.5),head=k=>{const u=(t-begin(k))/cross;return -L/2-160+(L+160)*Math.min(1,u*.8+u*u*.2)}
- if(t<curl){
-  const [img,old]=cast(a,'chart',{},{slabs:true}),q=t>begin(0)
-  part(img,view.x,view.y,view.w,view.h)
-  // What lies in a ribbon's path rides along on its nose.
-  const ride=(X,Y,i,draw)=>{
-   let k=0;while(k<6&&Math.abs(Y-mid(k)-(X-view.cx)*Math.tan(slope(k)))>T0/2)k++
-   const d=way(k),along=(X-view.cx)*d,h=head(k),jig=seeded(i*7+3),j1=jig(),j2=jig()
-   if(t<begin(k)||h<along-20)return draw(X,Y,0)
-   const far=h-along,go=h-90-j1*420-Math.max(0,h-L*.42)*-1.5;if(h>=L/2-1)return
-   const nx=view.cx+d*Math.max(along,go),ny=Y+(j2-.5)*Math.min(150,far*.5)
-   return draw(nx,ny,d*(j2-.3)*Math.min(2.4,far*.005))
-  }
-  const width=attr(1392,800),dx=width/12,left=(W-width)/2,floor=attr(461,753)+63,each=attr(202,241)/26
-  const sel=still?(chapters[index].art==='commits'?choice:past?.state[0])??9:8,riders=[]
-  slabs.forEach(({month,n},j)=>{if(month)riders.push([left+dx*(month-.5),floor+each*(n+.5),j,(X,Y,A)=>within(X,Y,A,1,()=>box(-.33*dx,-each/2-.4,.66*dx,each+.8,month===sel+1?orange:'#ffa17c',0,A?ink:'',4))])})
-  if(!q){a();return}
-  old.forEach((g,i)=>riders.push([g.x,g.y,200+i,(X,Y,A)=>letter(g,A?{x:X,y:Y,a:g.a+A,col:white,edge:7}:{x:X,y:Y})]))
-  const flying=[];for(const o of riders){let moved=false;const probe=(X,Y,A)=>{moved=A!==0||X!==o[0]};ride(o[0],o[1],o[2],probe);if(moved)flying.push(o);else ride(o[0],o[1],o[2],o[3])}
+ const t=p*LAST;if(t<.001)return a({words:1})
+ if(!wide.C)print()
+ const x=attr(392,450),y=attr(429,437),r=attr(313,239),tick=tau/topics,far=reach(x,y)+30,W0=far/7
+ const lap=k=>between(t,.13+.036*(6-k),.21),z=soft(between(t,shrink,gather-shrink+.02)),v=between(t,gather,tight)
+ if(t<shrink){
+  // The page is cut into rings, sentence and all, and each ring turns its own way.
+  const img=pic('chart',()=>a({words:1}))
+  box(view.x-9,view.y-9,view.w+18,view.h+18,paper)
   for(let k=0;k<7;k++){
-   if(t<begin(k))continue
-   const h=head(k),d=way(k),e=t-begin(k)-cross,jolt=e>0?Math.sin(e*60)*Math.exp(-22*e)*.012:0
-   c.save();c.translate(view.cx,mid(k));c.rotate(slope(k)+jolt)
-   const F=2e7,s=h-L/2
-   // Straight is an arc of a very large circle. The nose is cut like a flag.
-   c.beginPath();const E=d*h;if(h<L/2){c.moveTo(-d*L,-T0);c.lineTo(E,-T0);c.lineTo(E,-T0/2);c.lineTo(E-d*70,0);c.lineTo(E,T0/2);c.lineTo(E,T0);c.lineTo(-d*L,T0);c.closePath();c.clip()}
-   c.translate(-view.cx,-mid(k));band(k,view.cx,mid(k)+F,F,-L/2/F,L/2/F,T0,pitch,d*s);c.translate(view.cx,mid(k))
-   if(h<L/2){c.beginPath();c.moveTo(E,-T0/2);c.lineTo(E-d*70,0);c.lineTo(E,T0/2);c.strokeStyle=ink;c.lineWidth=18;c.stroke()}
-   c.restore()
+   if(lap(k)>=1&&k<6)continue
+   const R=far-k*W0,turn=way(k)*swing[k]*swoop(between(t,.02+.018*(6-k),.6))
+   c.save();c.beginPath();c.arc(x,y,R,0,tau);c.clip();c.fillStyle=paper;c.fillRect(view.x-9,view.y-9,view.w+18,view.h+18)
+   c.translate(x,y);c.rotate(turn);c.translate(-x,-y);part(img,view.x,view.y,view.w,view.h);c.restore()
+   const w=9*between(t,.01*(6-k),.05);if(w){circle(x,y,R,'transparent',ink,w)}
   }
-  flying.forEach(o=>ride(...o));return
- }
- box(view.x-9,view.y-9,view.w+18,view.h+18,ink)
+ }else box(view.x-9,view.y-9,view.w+18,view.h+18,ink)
  if(t>.62)chrome?.(b.i,1)
- const u=clamp((t-curl)/round),e=soft(u)*(.35+.65*u),v=between(t,gather,tight),R1=attr(238,172),thin=attr(48,36)
- const phi=Math.max(1e-4,tau*e),R0=lerp(L,tau*R1,e)/phi,P=lerp(pitch,thin,soft(u)),T=lerp(T0,thin,Math.min(1,soft(u)*1.25)),m=soft(u)
- const cx=lerp(view.cx,x,m),cy=lerp(view.cy,y-R1,m)+R0
- const [img,now]=cast(b,'fin',{ground:false,byline:false},{slabs:true},undefined,80)
+ const [img,now]=t>.7?cast(b,'fin',{ground:false,byline:false},{slabs:true},undefined,80):[]
  let j=0
  for(let k=0;k<7;k++){
   const qty=grouped[k][1],a0=j*tick,a1=(j+qty)*tick,out=k===6?10:0;j+=qty
-  const open=1-(1-v)**4,near=soft(v)*v*v,span=lerp(phi,a1-a0,open),aim0=lerp(0,(a0+a1)/2,1-(1-v)**3),R=lerp(R0+(3-k)*P,r*.86+out,near),TT=lerp(T,.25*r,near)
+  const q=lap(k);if(!q)continue
+  // Colour runs round the ring with the name at its head. Then the dial closes and every ring shrinks to its share.
+  const open=1-(1-v)**4,near=soft(v)*v*v,R1=far-(k+.5)*W0,R=lerp(lerp(R1,r*(1.33-.185*k),z),r*.86+out,near),T=lerp(lerp(W0,r*.165,z),.25*r,near)
+  const rest=Math.acos(clamp((y-view.y-T*.45)/R1,-1,1)),spin=way(k)*(1-between(t,.13,gather-.13))**2*2.4
+  const place=lerp(lerp(R1>y-view.y?rest+attr(.3,.45):0,0,z)+spin,(a0+a1)/2,1-(1-v)**3)
+  const span=lerp(tau*soft(q),a1-a0,open),head=place+way(k)*.32,mid=q<1?head-way(k)*span/2:place
   const pop1=v<1?0:16*Math.exp(-16*(t-gather-tight))*Math.sin((t-gather-tight)*40)
-  const gone=clamp(Math.ceil((t-rattle)/.0017)-(j-qty),0,qty),from=aim0-span/2+gone*tick
+  const gone=clamp(Math.ceil((t-rattle)/.0017)-(j-qty),0,qty),from=mid-span/2+gone*tick
   if(gone<qty){
-   c.save();const z=t-begin(k)-cross,lean=(slope(k)+Math.sin(z*60)*Math.exp(-22*z)*.012)*(1-clamp(e*4));if(lean){c.translate(view.cx,mid(k));c.rotate(lean);c.translate(-view.cx,-mid(k))}
-   band(k,cx,cy,R+pop1,gone?from:aim0-span/2,aim0+span/2,TT,lerp(Math.min(T,P),TT,near),0,lerp(9,5,v));c.restore()
+   band(k,x,y,R+pop1,gone?from:mid-span/2,mid+span/2,T,lerp(9,5,v))
+   const px=Math.min(T*.74,(R*Math.max(span,.02)*.9)/long(k)),see=clamp(1-(v-.35)/.4)
+   if(q>.12&&see>0)fade(see,()=>{
+    if(k<6)return name(k,x,y,R,place,px)
+    // The middle one starts as a disc, so its name lies flat and bends only as a hole opens.
+    const B=lerp(9*W0,R,z**.5),up=lerp(-.35*W0*.52,R,z);c.save();c.translate(x,y);c.rotate(place);name(k,0,B-up,B,0,lerp(W0*.62,Math.min(px,R*1.1),z));c.restore()
+   })
   }
   // The band breaks into its marks, one click each.
   for(let i=0;i<gone;i++){
@@ -2921,6 +2916,7 @@ function fields(p,a,b,ta,tb){
    within(x,y,tick*(j-qty+i+.5)-Math.PI/2,1,()=>box(r*.735+out+hop,-h/2,.25*r,h,palette[k],r*.012))
   }
  }
+ if(!img)return
  const show=(X,Y,w,h,at,dx=0)=>{const s=t-at;if(s<0)return;const k=ring1(s,.4,17,24,settle(t));c.save();c.translate(X+(dx?0:w/2),Y+h/2);c.scale(dx?1:k,k);part(img,X,Y,w,h,dx?dx*(1-between(s,0,.08)):-w/2,-h/2);c.restore()}
  const l=attr(826,89),w=attr(647,730),gap=attr(73,71),top=attr(267,780)
  show(x-r*.5,y+r*.18,r,r*.24,1)
@@ -3031,7 +3027,7 @@ function frame(time,canvas,resting){
  aim(canvas);controls=[]
  still=resting;beat=still?0:(pulse[Math.floor(30*time)]||0)/255
  if(!resting)for(const i of [index,index+1]){
-  if(i<1||i>last)continue
+  if(i<1||i>last||i===index&&i===skip)continue
   const p=(time-chapters[i].at+leadOf(i))/lengthOfMove(i)
   if(p>0&&p<1)return handover(i,p,time-chapters[i-1].at,Math.max(0,time-chapters[i].at))
  }
@@ -3299,9 +3295,12 @@ function render(){
   const p=lerp(.08,1,clamp((performance.now()-move.start)/move.time)),i=Math.max(move.from,index),rest=k=>lengthOf(k)-.08
   if(Math.abs(move.from-index)===1)handover(i,index===i?p:1-p,rest(i-1),rest(i))
   else slide(move.from,index,p,rest(move.from),rest(index))
+  controls=move.controls
  }else frame(position,film,manual||reduced.matches)
  syncActions()
 }
+// Playing on from a finished scene does not bring that scene in again.
+let skip=-1
 let move=null,moving=0
 function settle(){
  cancelAnimationFrame(moving);move=past=null
@@ -3311,6 +3310,8 @@ function travel(from,state){
  past={index:from,state}
  move={from,start:performance.now(),time:Math.abs(from-index)===1?Math.min(900,lengthOfMove(Math.max(from,index))*650):430}
  stage.dataset.moving=''
+ // The new scene's buttons work from the first moment, wherever its parts still are.
+ aim(film);controls=[];still=true;beat=0;layer(index,lengthOf(index)-.08);move.controls=controls
  const next=()=>{
   if(performance.now()-move.start>=move.time)settle()
   else moving=requestAnimationFrame(next)
@@ -3344,7 +3345,8 @@ function pause(){
 }
 function tick(clock){
  if(!playing)return
- position=clamp((clock-started)/1000,0,duration)
+ // The first frame can carry a time from just before the click. Never step back.
+ position=clamp((clock-started)/1000,position,duration)
  const next=chapterAt(position)
  if(next!==index)show(next)
  if(index>0&&index<startCharts){
@@ -3362,6 +3364,7 @@ function play(){
  if(playing){pause();return}
  if((index===last&&manual)||position>=duration)go(0)
  if(!lib.hidden)go(index)
+ if(manual)skip=index;else if(skip!==index)skip=-1
  settle();choice=null;manual=false;playing=true
  started=performance.now()-position*1000
  nav();syncMusic();raf=requestAnimationFrame(tick)
@@ -3432,7 +3435,10 @@ function step(delta){
 }
 function activate(key){
  if(suppressClick||!drawer.hidden||!lib.hidden)return
+ // The picture must not stay halfway through a change behind a panel or a download.
+ const moved=!!move
  settle();pause()
+ if(moved)render()
  const n=Number(key.match(/\d+$/)?.[0])
  feedback(key)
  if(key==='all')return library()
@@ -3443,7 +3449,7 @@ function activate(key){
  if(key.startsWith('field'))return library(grouped[n][0])
  if(key.startsWith('idea'))return showNotes(false,n)
  if(key==='notes'||key==='filter')return showNotes()
- if(key==='send'){position=nowPlaying().at;choice=null;manual=false;playOnce();return}
+ if(key==='send'){position=nowPlaying().at;choice=null;manual=false;skip=index;playOnce();return}
  const state=choice??(manual||reduced.matches?2:[0,1,2,3,2,1][clamp(Math.floor((position-nowPlaying().at)/.42),0,5)])
  manual=true
  if(key==='approve'||key==='deny')choice=key==='approve'?1:2
@@ -3537,7 +3543,9 @@ playButton.onclick=play
 toggleAudioIcon();show(0)
 const observer=new ResizeObserver(fit)
 observer.observe(hero);observer.observe(document.body)
-ready.then(()=>{loaded=true;fit();stage.dataset.ready='true'}).catch(()=>say('Could not load the artwork. Reload to try again.'))
+// Work out the cover's fall before anyone presses play, then paint the page again.
+function warm(){if(capture)return;aim(film);still=false;handover(1,.1,lengthOf(0)-.3,0);render()}
+ready.then(()=>{loaded=true;fit();warm();stage.dataset.ready='true'}).catch(()=>say('Could not load the artwork. Reload to try again.'))
 /* CAPTURE */
 const fieldChoices=document.createElement('optgroup')
 fieldChoices.label='Field'
