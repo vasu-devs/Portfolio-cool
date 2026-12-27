@@ -199,7 +199,7 @@ test('the 2026 Wrapped index and charts use the same public project records', ()
   assert.ok(match, 'the player needs a self-contained snapshot');
   type Entry = { slug: string; name: string; field: string; status: string };
   const portfolio: Entry[] = JSON.parse(readFileSync(new URL('projects.json', journal), 'utf8'));
-  const { catalog, months, daily, launches, downloads, after, allHours, ideas } = JSON.parse(match[1]) as {
+  const { catalog, months, daily, launches, downloads, after, allHours, ideas, github } = JSON.parse(match[1]) as {
     catalog: Array<{slug: string; name: string; kind: string; status: string; personal: boolean; month: number}>;
     months: number[][];
     daily: number[];
@@ -208,6 +208,7 @@ test('the 2026 Wrapped index and charts use the same public project records', ()
     after: [string, string][];
     allHours: number[];
     ideas: [string, string][];
+    github: { stars: number; contributions: number[][] };
   };
   assert.equal(catalog.length, 109);
   assert.equal(new Set(catalog.map(p => p.slug)).size, catalog.length);
@@ -226,6 +227,12 @@ test('the 2026 Wrapped index and charts use the same public project records', ()
   assert.equal(total(months.flat()), 784);
   assert.deepEqual(months[4], [221, 0, 0]);
   assert.deepEqual(daily, [390, 496, 117]);
+  // The card shows full GitHub totals. Each month leads with its contributions,
+  // followed by public commits to JustHireMe, Svara and everything else.
+  assert.equal(github.stars, 2298);
+  assert.equal(github.contributions.length, 12);
+  assert.equal(total(github.contributions.map(([all]) => all)), 5152);
+  for (const [all, ...commits] of github.contributions) assert.ok(total(commits) <= all);
   assert.deepEqual(launches.map(day => day.count), [1, 11, 17]);
   assert.equal(total(downloads), 6962);
 

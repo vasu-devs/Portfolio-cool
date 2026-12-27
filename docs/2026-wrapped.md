@@ -14,7 +14,7 @@ The computer on the cover ties the year together. In January, Vasu asks it for a
 - In September, open a brief, send the simulated fruit fly home or drag a finger on PocketPad’s illustrated trackpad. Only the pointer inside the drawing moves.
 - Compare Svara’s results and tap Snap in MeetEffects to dissolve the computer into dust. Bring it back, regenerate the November forest and answer the December prompt. The demos cannot record, submit applications or run commands.
 
-**Recap** cycles through two charts and a final card. Select a month to compare public commits with projects first logged. The notes give the split across repositories. Each coloured mark in the final ring represents one project. Select a field to browse the entries or use **Save charts** to keep both charts in one PNG. The final frame holds for 4.25 seconds and stays visible when the player stops. Download the same artwork in 16:9 (1920 × 1080) or 4:5 (1440 × 1800). The widescreen layout also supplies the 1200 × 630 social preview.
+**Recap** cycles through two charts and a final card. Select a month to compare GitHub contributions with projects first logged. The notes give the split across public repositories. Each coloured mark in the final ring represents one project. Select a field to browse the entries or use **Save charts** to keep both charts in one PNG. The final frame holds for 4.25 seconds and stays visible when the player stops. Download the same artwork in 16:9 (1920 × 1080) or 4:5 (1440 × 1800). The widescreen layout also supplies the 1200 × 630 social preview.
 
 ## Counting the year
 
@@ -22,8 +22,9 @@ The computer on the cover ties the year together. In January, Vasu asks it for a
 | --- | --- |
 | 109 projects | 95 personal entries and 14 others covering work and study. Includes plans and prototypes. Ten unused or reference entries from the map are excluded. |
 | 94 dated entries | Month of the earliest recorded activity, which may differ from the launch date. Fifteen undated projects still count in their fields. September has 26 first records. |
-| 784 public commits | Default-branch commits by Vasu across 27 public, non-fork repositories through 22 December. All 221 in May went to JustHireMe. Private activity is outside this measure. |
-| JustHireMe | Stars still present on 27 December grouped by their original dates. The first three days had 17 releases including a preview. The eight releases from July through December exclude a test preview. The 6,962 installer downloads across 94 releases include repeats. |
+| 5,152 contributions | The 2026 total on Vasu’s GitHub profile, read on 28 December. It counts commits, pull requests, reviews, issues and new repositories, public and private. GitHub reported 1,435 public commits across 38 repositories and 3,632 private contributions. The monthly bars add up to the same total. |
+| Busiest hour | 2–3 am, from 784 default-branch commits across 27 public repositories through 22 December. This older sample is used for the hour only. |
+| JustHireMe | The card shows all 2,298 stars, read on 28 December. The launch scene shows the stars still present on 27 December grouped by their original dates, 1,003 in three days. The first three days had 17 releases including a preview. The eight releases from July through December exclude a test preview. The 6,962 installer downloads across 94 releases include repeats. |
 | Eight briefs | Time of first notes on 22 September, from 14:12 to 15:28. The interval measures when the ideas were written down. Building them took longer. |
 | Svara | 35 training clips from one speaker. Mean word error rates compare the same 12 held-out clips. The July demo uses a separate synthetic benchmark clip. No personal recordings or private messages are included. |
 | Open source | Four repositories made public with MIT licences and nine existing public repositories newly licensed on 22 December. Individual assets can have separate terms. |
