@@ -1358,7 +1358,7 @@ const moves={
   baton={fly:true}
   b({cam:pan(dx,0),clip:shape([[edge,view.y-9],[view.x+view.w+9,view.y-9],[view.x+view.w+9,view.y+view.h+9],[edge,view.y+view.h+9]])});baton=null
   const [x,y,turn,s]=flySpot(tb),arc=Math.sin(Math.PI*p)
-  fly(lerp(view.x-230,x,p)+arc*view.w*.5,lerp(attr(610,900),y,ease(p))-arc*30,turn-.12*arc,s*(1+.35*arc),Math.max(ta,p))
+  fly(lerp(view.x-230,x,p)+arc*view.w*.5,lerp(attr(610,900),y,ease(p))-arc*30,turn-.12*arc,s*(1+.35*arc),still?tb:ta-lengthOf(a.i))
  }},
  // Tilt down. The meadow is already the colour of the next scene.
  pad:{run(p,a,b){
@@ -1391,7 +1391,7 @@ const moves={
   const w=153*s,h=180*s,k=Math.max(view.w/w,view.h/h)*1.03,u=glide(p),m=blend([x,y,turn,1],[view.cx,view.cy,0,k],u)
   a({cam:spot(m).multiply(spot([x,y,turn]).inverse()),byline:p<.5})
   b({alpha:between(p,.05,.3),clip:outline(m,w,h,1),cam:spot([m[0],m[1],m[2],m[3]/k*lerp(Math.max(w*k/view.w,h*k/view.h),1,u)]).multiply(pan(-view.cx,-view.cy)),byline:p>=.5})
-  fade(1-between(p,.42,.3),()=>within(...m,()=>{line(-2*s,-h/2,-2*s,h/2,ink,6*s);line(-w/2,6*s,w/2,6*s,ink,6*s)}))
+  fade(between(p,.05,.3)-between(p,.42,.3),()=>within(...m,()=>{line(-2*s,-h/2,-2*s,h/2,ink,6*s);line(-w/2,6*s,w/2,6*s,ink,6*s)}))
  }},
  // Pull back. The forest was on the computer's screen.
  agent:{lead:.3,dur:.98,run(p,a,b,ta,tb){
