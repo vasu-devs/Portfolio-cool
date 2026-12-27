@@ -6,7 +6,7 @@ The 67.5-second story lives at `/2026-wrapped`. The project map stays at `/2026`
 
 Play the year with sound, jump to any month or step through 19 scenes. Tap the artwork during playback to pause. Use the arrows, swipe or press the left and right keys to move between scenes. Home goes to the cover, End opens the share card and Escape closes a panel. The date above the scene opens context, sources and project links. The story respects reduced motion.
 
-Each change of scene is carried by something already on screen. The cover’s computer becomes January’s, a chat bubble opens into February, eight releases turn over into eight briefs, and every project in the monthly chart flies to its place in the ring. Moving one scene at a time uses the same handover in either direction. Jumping across months slides. The next scene’s buttons work as soon as it is chosen, and reduced motion changes scenes instantly. The picture fills the window behind the controls.
+The words change the scenes. Each headline breaks out of its page and does a job of its own: WRAPPED falls and drags the wall down, SHIP breaks off INTERNSHIP and sails away, a sentence curls into a clock, letters grow wings and lift the page. No two of the 18 changes work the same way. Moving one scene at a time uses the same handover in either direction. Jumping across months slides. The next scene’s buttons work as soon as it is chosen, and reduced motion changes scenes instantly. The picture fills the window behind the controls.
 
 The computer on the cover ties the year together. In January, Vasu asks it for a screenshot through GhostSync. In December, the computer asks him to approve a command through AgentChat. In between, a job search becomes a public launch. Vasu joins a voice AI team, trains a speech model and builds a habitat for a simulated fruit fly.
 
@@ -43,7 +43,7 @@ In July, “Ship the release” plays once at its original pace. The last word l
 
 ## Maintaining the page
 
-The handovers live in `moves`, one entry per incoming scene, with its length and how long before the cut it starts. Chapter times and sound cues do not depend on them. `match` keeps one object in the same place in two scenes, so its two positions must follow any change to that object’s layout.
+The handovers live in `moves`, one entry per incoming scene, with its length and how long before the cut it starts. Chapter times and sound cues do not depend on them. `cast` paints a scene without its headline and returns the headline as separate letters, each at the exact spot where the scene prints it, so the words land without a jump. `pic` takes a snapshot of a scene, and `part` and `tri` cut or bend it. While a handover draws something itself, it names it in `baton` and the scene leaves it out. Snapshots are as large as the screen, so `keepPics` drops them when a handover ends. Draw all pieces of one snapshot before moving to the next one: switching between large canvases for every piece makes the graphics card stutter.
 
 The static entry point is `public/2026-wrapped/index.html`. It contains the typefaces, GSAP easing functions, illustrations, public snapshot, chapter timings, interactive controls and share-card renderer. The soundtrack and social image are adjacent files. Update their ten-character SHA-256 URL suffixes whenever they change. Keep project URLs absolute so shared copies work offline and at the path without a trailing slash.
 
