@@ -336,7 +336,7 @@ const chapters=[
   'I kept finding the same opening on different sites. My first JustHireMe alpha grouped the links so I only had to check each job once.',['justhireme','gitart','health-os']),
  chapter(15,5,'launch','6–8 May / JustHireMe','1,003 GitHub stars in three days.',
   'The first Windows installer was a preview. Linux and macOS packages followed just over a day later. Each date shows the running total of releases and stars.',['justhireme']),
- chapter(20.625,6,'role','June / withlayer.ai','I joined a voice AI team.',
+ chapter(20.625,6,'role','June / withlayer.ai','I joined an AI startup.',
   'I started as an AI engineering intern at withlayer.ai while still in college. I worked on streaming speech, agent permissions and a native Mac app. On a separate consumer AI contract, I brought the wait for the first results down from 72–122 seconds to under ten.',['dreamer','engram','forge']),
  chapter(26,7,'voice','July / Svara','I wanted dictation to hear emphasis.',
   'Svara compares a word’s volume with the rest of the sentence. A louder word lands in capitals. Tap a word to hear “ship the release” from Svara’s synthetic benchmark recording. Each pass raises one word in the same clip. The bars show the measured signal, scaled to each word.',['svara','second-brain','mohini']),
@@ -359,9 +359,9 @@ const chapters=[
  chapter(55.25,13,'commits','Year in review / 01','My busiest month went to one project.',
   'All 221 of my public commits in May went to JustHireMe. September had the most new entries in my archive. The chart compares 784 default-branch commits in 27 public, non-fork repositories through 22 December with the 94 portfolio entries that have a dated first record. Fifteen more have no date. Private and client commits are outside this chart.',['justhireme','svara','cadence']),
  chapter(59,13,'fields','Year in review / 02','My smallest category became my job.',
-  'Of 109 portfolio entries, 95 are personal. Fourteen cover work, study and other projects. These include prototypes and plans. Voice has just four entries, and in June I joined a voice AI team. Choose a field to see what’s in it.',['svara','paraglide','socratis','booking-test']),
+  'Of 109 portfolio entries, 95 are personal. Fourteen cover work, study and other projects. These include prototypes and plans. Voice has just four entries. In June I joined an AI startup to work on voice AI. Choose a field to see what’s in it.',['svara','paraglide','socratis','booking-test']),
  chapter(63.25,13,'card','Year in review / 03','My 2026, in one frame.',
-  '109 projects across seven fields, including prototypes and plans. JustHireMe earned 1,003 stars in its first three days and reached 6,962 installer downloads by 27 December, including repeats. I joined a voice AI team in June. The 784 public commits cover 27 repositories through 22 December.',['justhireme','svara','pocketpad','meeteffects','agentchat'])
+  '109 projects across seven fields, including prototypes and plans. JustHireMe earned 1,003 stars in its first three days and reached 6,962 installer downloads by 27 December, including repeats. I joined an AI startup in June. The 784 public commits cover 27 repositories through 22 December.',['justhireme','svara','pocketpad','meeteffects','agentchat'])
 ]
 const duration=67.5,last=chapters.length-1,startCharts=last-2
 const chapterAt=t=>Math.max(0,chapters.findLastIndex(c=>c.at<=t))
@@ -797,11 +797,11 @@ function badge(t){
   for(let j=0;j<27;j++)box(172+8*j,244,2+(j*3)%6,54,ink)
  })
  fade(up(t,.46,.36),()=>{
-   if(tall){middle('I joined a',1121,128,white);middle('voice AI team.',1261,144,lime)}
+   if(tall){middle('I joined an',1121,128,white);middle('AI startup.',1261,144,lime)}
    else{
     within(333,149,-.09,pop(t,.49),()=>{
      box(-293,-62,586,124,lime,65,ink,6)
-     big('I joined a voice AI team.',0,26,68,ink,'center',516)
+     big('I joined an AI startup.',0,26,68,ink,'center',516)
     })
    }
  })
