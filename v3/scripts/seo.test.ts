@@ -53,7 +53,7 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   const pages = ['', 'projects', 'about', 'lab/gate', 'expertise/voice-ai', 'expertise/rag', 'expertise/browser-automation',
     'notes/svara-linux-dictation', 'notes/waldo-pdf-rag', ...work.map((w) => 'projects/' + w.slug)];
   const journal = JSON.parse(read('2026/projects.json')).map((entry: { html: string }) => '2026/' + entry.html);
-  assert.deepEqual(urls.sort(), [...pages, 'resume.html', '2026', '2026/wrapped', ...journal].map((path) => root + path).sort());
+  assert.deepEqual(urls.sort(), [...pages, 'resume.html', '2026', '2026-wrapped', ...journal].map((path) => root + path).sort());
   const printable = readFileSync(new URL('../../public/resume.html', import.meta.url), 'utf8');
   assert.equal(read('resume.html').split('<body>')[1], printable.split('<body>')[1]);
   assert.ok(read('resume.html').includes(`rel="canonical" href="${root}resume.html"`));
@@ -192,23 +192,96 @@ test('a crawler can resolve every canonical, project and alternate from the publ
   }
 });
 
+test('the 2026 Wrapped index and charts use the same public project records', () => {
+  const journal = new URL('../../public/2026/', import.meta.url);
+  const html = readFileSync(new URL('../2026-wrapped/index.html', journal), 'utf8');
+  const match = html.match(/^const data=(\{.*\})$/m);
+  assert.ok(match, 'the player needs a self-contained snapshot');
+  type Entry = { slug: string; name: string; field: string; status: string };
+  const portfolio: Entry[] = JSON.parse(readFileSync(new URL('projects.json', journal), 'utf8'));
+  const { catalog, months, daily, launches, downloads, after, allHours, ideas } = JSON.parse(match[1]) as {
+    catalog: Array<{slug: string; name: string; kind: string; status: string; personal: boolean; month: number}>;
+    months: number[][];
+    daily: number[];
+    launches: Array<{ count: number }>;
+    downloads: number[];
+    after: [string, string][];
+    allHours: number[];
+    ideas: [string, string][];
+  };
+  assert.equal(catalog.length, 109);
+  assert.equal(new Set(catalog.map(p => p.slug)).size, catalog.length);
+  assert.equal(catalog.filter(p => p.personal).length, 95);
+  assert.equal(new Set(catalog.map(p => p.kind)).size, 7);
+  for (const p of catalog) {
+    const project = portfolio.find(item => item.slug === p.slug);
+    assert.ok(project, p.slug);
+    assert.equal(p.kind, project.field);
+    assert.equal(p.name, project.name);
+    assert.equal(p.status, project.status);
+    assert.ok(existsSync(new URL('projects/' + p.slug + '.html', journal)), p.slug);
+  }
+  const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  assert.equal(months.length, 12);
+  assert.equal(total(months.flat()), 784);
+  assert.deepEqual(months[4], [221, 0, 0]);
+  assert.deepEqual(daily, [390, 496, 117]);
+  assert.deepEqual(launches.map(day => day.count), [1, 11, 17]);
+  assert.equal(total(downloads), 6962);
+
+  // The two charts measure separate histories. Keep undated work in the
+  // field totals without assigning it to a month.
+  const starts = months.map((_, i) => catalog.filter(p => p.month === i + 1).length);
+  assert.equal(total(starts), 94);
+  assert.equal(starts.indexOf(Math.max(...starts)), 8);
+  assert.equal(starts[8], 26);
+  const sizes = new Map<string, number>();
+  for (const p of catalog) sizes.set(p.kind, (sizes.get(p.kind) ?? 0) + 1);
+  assert.equal(sizes.get('Voice'), 4);
+  assert.equal(Math.min(...sizes.values()), 4);
+  assert.equal(sizes.get('Creative'), 27);
+  assert.equal(total(allHours), total(months.flat()));
+  assert.equal(allHours.indexOf(Math.max(...allHours)), 2);
+  assert.equal(ideas.length, 8);
+  assert.deepEqual([ideas[0][0], ideas.at(-1)?.[0]], ['14:12', '15:28']);
+  assert.equal(new Set(after.map(([, version]) => version)).size, 8);
+  assert.equal(after.length, 8);
+  for (const [date, version] of after) {
+    assert.ok(date >= '2026-07-01' && date <= '2026-12-27');
+    assert.match(version, /^v\d+\.\d+\.\d+$/);
+  }
+});
+
 test('the story of the year is linked from the map, and works at an address without a trailing slash', () => {
   const journal = new URL('../../public/2026/', import.meta.url);
-  const html = readFileSync(new URL('wrapped/index.html', journal), 'utf8');
-  const page = 'https://www.siddhvasudev.com/2026/wrapped';
+  const wrapped = new URL('../2026-wrapped/', journal);
+  const html = readFileSync(new URL('index.html', wrapped), 'utf8');
+  const page = 'https://www.siddhvasudev.com/2026-wrapped';
   assert.ok(html.includes(`<link rel="canonical" href="${page}">`) && html.includes(`<meta property="og:url" content="${page}">`));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   // Every file is asked for from the root of the site, with a mark of its contents, and is really there.
-  const files = [...html.matchAll(/\/2026\/wrapped\/([\w.-]+)\?v=(\w+)/g)].map(([, name, mark]) => [name, mark]);
-  assert.deepEqual([...new Set(files.map(([name]) => name))].sort(), readdirSync(new URL('wrapped/', journal)).filter((name) => name !== 'index.html').sort()); // all of them, and nothing left over
+  const files = [...html.matchAll(/\/2026-wrapped\/([\w.-]+)\?v=(\w+)/g)].map(([, name, mark]) => [name, mark]);
+  assert.deepEqual([...new Set(files.map(([name]) => name))].sort(), readdirSync(wrapped).filter((name) => name !== 'index.html').sort()); // all of them, and nothing left over
   for (const [name, mark] of files) {
-    assert.equal(createHash('sha256').update(readFileSync(new URL('wrapped/' + name, journal))).digest('hex').slice(0, 10), mark, name);
+    assert.equal(createHash('sha256').update(readFileSync(new URL(name, wrapped))).digest('hex').slice(0, 10), mark, name);
   }
-  assert.doesNotMatch(html, /(?:src|href)="(?!https?:|\/|data:)/);
-  assert.ok(readFileSync(new URL('index.html', journal), 'utf8').includes('<a href="/2026/wrapped">'));
-  const { rewrites } = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
-  for (const source of ['/2026/wrapped', '/2026/wrapped/']) {
-    assert.ok(rewrites.some((r: Record<string, string>) => r.source === source && r.destination === '/2026/wrapped/index.html'), source);
+  // An inline SVG uses document-local shapes. Check each reference before
+  // applying the site-root requirement to external resources and links.
+  const withoutShapes = html.replace(/<use href="#([\w-]+)"/g, (_, id: string) => {
+    assert.ok(html.includes(`id="${id}"`), `missing inline shape ${id}`);
+    return '<use';
+  });
+  assert.doesNotMatch(withoutShapes, /(?:src|href)="(?!https?:|\/|data:)/);
+  assert.ok(readFileSync(new URL('index.html', journal), 'utf8').includes('<a href="/2026-wrapped">'));
+  const { redirects, rewrites } = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  for (const source of ['/2026', '/2026-wrapped']) {
+    assert.ok(rewrites.some((r: Record<string, string>) => r.source === source && r.destination === source + '/index.html'), source);
+  }
+  for (const source of ['/2026/wrapped', '/2026/wrapped/', '/2026/wrapped/index.html', '/2026wrapped', '/2026-wrapped/', '/2026-wrapped/index.html']) {
+    assert.ok(redirects.some((r: Record<string, string>) => r.source === source && r.destination === page), source);
+  }
+  for (const asset of ['story.mp3', 'card.jpg']) {
+    assert.ok(rewrites.some((r: Record<string, string>) => r.source === '/2026/wrapped/' + asset && r.destination === '/2026-wrapped/' + asset), asset);
   }
 });
 
