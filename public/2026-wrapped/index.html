@@ -36,14 +36,14 @@ SOFTWARE.
 *{box-sizing:border-box}
 body{margin:0}
 #sample{margin:auto;container:sample / inline-size;width:100%}
-body:not(.chat){display:grid;min-height:100svh;align-content:center;background:var(--back,#2d4bff)}
+body:not(.chat){transition:background-color .32s;display:grid;min-height:100svh;align-content:center;background:var(--back,#2d4bff)}
 body:not(.chat) #sample{max-width:min(1680px,140svh)}
 body:not(.chat) #stage{border-radius:0}
 #stage{
  --blue:#2d4bff;--lime:#c6ff2e;--ink:#0d0d12;--paper:#f6f5f1;--orange:#ff5a1f;--nav:#232329;
  --signal:var(--lime);--display:Tanker,Impact,sans-serif;--mono:Commit,monospace;
  --fg:#fff;--bg:var(--blue);--action:var(--lime);--onAction:var(--ink);
- position:relative;isolation:isolate;overflow:hidden;background:var(--bg);color:var(--fg);
+ position:relative;isolation:isolate;overflow:hidden;background:var(--bg);color:var(--fg);transition:background-color .32s,color .32s;
  border-radius:var(--radius,14px);font:550 16px/1.2 General,sans-serif;-webkit-font-smoothing:antialiased;user-select:none
 }
 #stage [hidden]{display:none!important}
@@ -69,6 +69,12 @@ header{padding-top:2.1cqw}
 .hero{width:100%;aspect-ratio:16/9;position:relative;touch-action:pan-y pinch-zoom}
 #film,#actions{display:block;position:absolute;width:100%;height:100%;inset:0}
 #actions{pointer-events:none}
+body:not(.chat) #stage{overflow:visible}
+body:not(.chat):not(.record){overflow-x:clip}
+#stage>:is(header,footer){position:relative;z-index:2}
+#drawer{box-shadow:0 0 0 100vmax #111a5999}
+#stage[data-chapter=forest] footer{--fg:#fff;--bg:#0e205e;--action:#c6ff2e;--onAction:#0d0d12;color:#fff}
+#stage footer,#stage #next{transition:color .32s,background-color .32s,border-color .32s}
 #stage #actions button{position:absolute;pointer-events:auto;border-radius:10px;outline-offset:-1px}
  #stage #actions button[data-action=pad]{touch-action:none;cursor:crosshair}
 #stage #actions button:hover{background:#ffffff18;box-shadow:inset 0 0 0 2px #ffffff55}
@@ -556,49 +562,91 @@ function cover(t){
 }
 
 
-function draw(item,t,canvas,paused=false){
+// Every change of scene is carried by something already on screen. Two scenes
+// share the canvas for under a second while that object passes between them.
+let view=null,base=null,baton=null,past=null,chrome=null
+const glide=p=>p<.5?4*p**3:1-(2-2*p)**3/2
+const lerp=(a,b,u)=>a+(b-a)*u
+const spot=([x,y,a=0,s=1])=>new DOMMatrix().translateSelf(x,y).rotateSelf(a*180/Math.PI).scaleSelf(s)
+const pan=(x,y)=>new DOMMatrix().translateSelf(x,y)
+// Turn about a point that stays put on screen.
+const push=(x,y,s)=>spot([x,y,0,s]).multiply(pan(-x,-y))
+const blend=(p,q,u)=>[lerp(p[0],q[0],u),lerp(p[1],q[1],u),lerp(p[2],q[2],u),p[3]*(q[3]/p[3])**u]
+const tint=(a,b,u)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),u)).toString(16).padStart(2,'0')).join('')
+// Cameras for both scenes that keep one object in register: p in the first, q in the second.
+function match(p,q,u){
+ const m=blend(p,q,u),now=spot(m)
+ return [now.multiply(spot(p).inverse()),now.multiply(spot(q).inverse()),m]
+}
+const iris=(x,y,r)=>()=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,tau)}
+const reach=(x,y)=>Math.hypot(Math.max(x-view.x,view.x+view.w-x),Math.max(y-view.y,view.y+view.h-y))+8
+const through=m=>c.transform(m.a,m.b,m.c,m.d,m.e,m.f)
+const outline=(m,w,h,r)=>()=>{c.save();through(spot(m));c.beginPath();c.roundRect(-w/2,-h/2,w,h,r);c.restore()}
+const shape=points=>()=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}
+// On the page the picture runs behind the controls to the edges of the window.
+// The stage area keeps its own size, so buttons stay on the drawings.
+let area=null
+function aim(canvas){
  c=canvas.getContext('2d',{alpha:false})
- tall=canvas.height>canvas.width
+ const own=canvas===film?area:null
+ tall=own?own.h>own.w:canvas.height>canvas.width
  W=tall?900:1600;H=tall?1400:900
- const scale=Math.min(canvas.width/W,canvas.height/H)*(capture&&!tall?.882:1)
- c.setTransform(scale,0,0,scale,(canvas.width-W*scale)/2,(canvas.height-H*scale)/2+(capture&&!tall?scale*17:0))
- c.lineCap='round';c.lineJoin='round';c.imageSmoothingQuality='high'
- still=paused;beat=still?0:(pulse[Math.floor(30*position)]||0)/255
- controls=[]
- const [bg,fg,accent,onColor,scene]=scenes[item.art]
- if(!capture&&lastMaterial!==item.art){
-   lastMaterial=item.art
-   for(const [k,v] of Object.entries({'--bg':bg,'--fg':fg,'--action':accent,'--onAction':onColor}))stage.style.setProperty(k,v)
-   document.body.style.setProperty('--back',bg)
-   $('meta[name=theme-color]').content=bg
- }
- box(-1200,-1200,W+2400,H+2400,bg)
- scene(t)
- if(item.art==='role'&&tall&&!capture)box(0,0,W,Math.max(84,32400/canvas.clientWidth),bg)
- if(!paused)connect(item.art,t)
+ const scale=own?own.w/W:Math.min(canvas.width/W,canvas.height/H)*(capture&&!tall?.882:1)
+ const x=own?own.x:(canvas.width-W*scale)/2,y=own?own.y:(canvas.height-H*scale)/2+(capture&&!tall?scale*17:0)
+ base=new DOMMatrix([scale,0,0,scale,x,y])
+ view={x:-x/scale,y:-y/scale,w:canvas.width/scale,h:canvas.height/scale}
+ view.cx=view.x+view.w/2;view.cy=view.y+view.h/2
+ c.setTransform(base);c.lineCap='round';c.lineJoin='round';c.imageSmoothingQuality='high'
 }
-// Only transitions with a visual link cross the cut.
-function connect(art,t){
- const open=(x,y,r,color)=>{
-  c.save();c.beginPath();c.rect(-600,-600,W+1200,H+1200)
-  c.moveTo(x+r,y);c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill('evenodd');c.restore()
- }
- if(art==='phone'&&t<.38)open(W*.7,H*.52,2000*up(t,0,.38),blue)
- if(art==='briefs'&&t>2.52){
-  const q=between(t,2.52,.74)
-  fly(W*1.24-W*1.56*(1-q),H*(.44+.14*Math.sin(6.28*q)),.17,1.3,t)
- }
- if(art==='tuning'&&t<.44)open(W/2,H*.48,1800*up(t,0,.43),lime)
- if(art==='fields'&&t<.41)open(attr(392,450),attr(429,450),1800*up(t,0,.4),paper)
- if(art==='agent'&&t<.68&&oldSeed===('28x'+(tall?135:240))){
-   const q=swoop(t/.68)
-   const w=W+(attr(222,249)-W)*q,h=H+(attr(149,173)-H)*q
-   within(W/2+(attr(1220,450)-W/2)*q,H/2+(attr(566,632)-H/2)*q,.09*q,1,()=>{
-    c.beginPath();c.roundRect(-w/2,-h/2,w,h,q*15);c.clip()
-    c.imageSmoothingEnabled=false;c.drawImage(scenery,-w/2,-h/2,w,h)
-   })
- }
+// The film uses the finished card edge to edge, so its artwork has its own scale.
+function cardSpot(){
+ if(!capture)return pan(attr(14,0),attr(-66,-20)).scale(attr(.983,.9))
+ const w=tall?1000:1600,h=tall?1250:900,f=Math.min(c.canvas.width/w,c.canvas.height/h)
+ return base.inverse().multiply(new DOMMatrix([f,0,0,f,(c.canvas.width-w*f)/2,(c.canvas.height-h*f)/2]))
 }
+const spare=document.createElement('canvas')
+// Paint one whole scene, optionally through a camera, inside a shape, or faded.
+function layer(i,t,{cam,clip,ground=true,alpha=1,byline=true,words=1}={}){
+ if(alpha<=0)return
+ const target=c,item=chapters[i],[bg,,,,scene]=scenes[item.art]
+ if(alpha<1){
+  if(spare.width!==c.canvas.width||spare.height!==c.canvas.height){spare.width=c.canvas.width;spare.height=c.canvas.height}
+  c=spare.getContext('2d');c.resetTransform();c.clearRect(0,0,spare.width,spare.height)
+  c.setTransform(base);c.lineCap='round';c.lineJoin='round'
+ }
+ const mine=[choice,padXY,dust],marks=controls
+ if(i!==index)[choice,padXY,dust]=past?.index===i?past.state:[null,null,0]
+ c.save()
+ if(clip){clip();c.clip()}
+ if(ground)box(view.x-9,view.y-9,view.w+18,view.h+18,bg)
+ c.save()
+ if(cam)through(cam)
+ if(capture&&item.art==='card'){through(cardSpot());yearCard(tall)}
+ else scene(t)
+ c.restore()
+ // The lanyard passes behind the controls, and behind the date on a phone.
+ if(item.art==='role'&&!capture)box(view.x,view.y,view.w,(tall?Math.max(84,32400/hero.clientWidth):0)-view.y,bg)
+ if(byline)chrome?.(i,words)
+ c.restore()
+ if(i!==index){[choice,padXY,dust]=mine;controls=marks}
+ c=target
+ if(alpha<1){c.save();c.resetTransform();c.globalAlpha=alpha;c.drawImage(spare,0,0);c.restore()}
+}
+// A flat shape in the first scene opens into the page behind it. The new page
+// stays whole inside the shape and grows with it.
+function unfold(p,a,b,[x,y,turn,w,h,r],color,deep=1.2){
+ const u=glide(p),m=[lerp(x,view.cx,u),lerp(y,view.cy,u),turn*(1-u),1]
+ const ww=lerp(w,view.w+30,u),hh=lerp(h,view.h+30,u),edge=outline(m,ww,hh,r*(1-u))
+ const fit=Math.min(ww/(view.w+30),hh/(view.h+30))
+ a({cam:push(x,y,lerp(1,deep,u))})
+ fade(between(p,0,.16),()=>{
+  c.save();edge();c.fillStyle=color;c.fill()
+  c.strokeStyle=ink;c.lineWidth=5*(1-u);if(u<1)c.stroke()
+  c.restore()
+ })
+ b({clip:edge,ground:p>=1,byline:p>.5,alpha:between(p,.14,.2),cam:spot([m[0],m[1],m[2],fit]).multiply(pan(-view.cx,-view.cy))})
+}
+const agentSpot=t=>[attr(1220,450),attr(596,675),.09+(still?0:Math.sin(t*4)*.025),attr(.94,1.08)]
 
 // Four recurring objects, drawn once and animated to suit each moment.
 function conversation(t,dec=false){
@@ -779,8 +827,9 @@ function waveform(x,y,w,size,n,t,col,focus=-1){
 function badge(t){
  const mid=attr(813,450),y=attr(429,626)
  const a=(still?0:Math.sin(t*4.4)*.22*Math.exp(-t*1.1))-.086
- waveform(-30,y,W+60,attr(450,1035),attr(86,60),t,'#425cfc')
- within(mid,y-(1-up(t,0,.6))*667,a,attr(.97,.875),()=>{
+ fade(baton?.wave??1,()=>waveform(view.x-20,y,view.w+40,attr(450,1035),attr(96,60),t,'#425cfc'))
+ const [bx,by,turn,size]=blend([attr(1200,470),attr(262,585),.1,.27],[mid,y,a,attr(.97,.875)],baton?.badge??1)
+ within(bx,by,turn,size*(baton?.size??1),()=>{
   for(const side of [-1,1]){
    line(0,-240,side*191,-889,ink,62)
    line(0,-240,side*191,-889,lime,49)
@@ -843,9 +892,20 @@ const scenes={
 }
 
 // The post-internship releases double as a tiny interactive changelog.
+const rowSpot=i=>[tall?450+(i%4-1.5)*187:191+i*174,tall?(i<4?618:820):498]
+function releaseCard(i,x,y,turn,s,sx,selected){
+ const [d,v]=data.after[i],w=attr(174,187)
+ within(x,y,turn,s,()=>{
+  c.scale(sx,1)
+  box(-w*.46,-84,w*.92,179,ink,16)
+  box(-w*.46,-90,w*.92,175,selected?lime:white,15,ink,5)
+  box(-w*.46,-90,w*.92,50,selected?ink:blue,[15,15,0,0],ink,4)
+  mono(Number(d.slice(-2))+' '+months[+d.slice(5,7)-1],0,-54,29,white,'center')
+  big(v,0,46,53,ink,'center',w-25)
+ })
+}
 function stayed(t){
  const focus=choice??(still?4:clamp(Math.floor((t-.35)*3),0,7))
- const y=attr(498,692)
  if(tall){
   middle('I kept shipping',231,127,ink)
   middle('JustHireMe.',367,161,blue)
@@ -854,20 +914,10 @@ function stayed(t){
   middle('I kept shipping JustHireMe.',192,160,blue)
   copy('Eight more releases after June.',W/2,284,60)
  }
- const w=attr(174,187),x=(W-7*w)/2
  data.after.forEach(([d,v],i)=>{
-  const xx=tall?450+(i%4-1.5)*w:x+i*w
-  const yy=y+(tall?(i<4?-74:128):0)
-  const selected=i===focus
-  const m=months[+d.slice(5,7)-1],day=Number(d.slice(-2))
-  within(xx,yy-selected*14,selected?-.09:(i%2?1:-1)*.037,pop(t,i*.12,.4),()=>{
-   box(-w*.46,-84,w*.92,179,ink,16)
-   box(-w*.46,-90,w*.92,175,selected?lime:white,15,ink,5)
-   box(-w*.46,-90,w*.92,50,selected?ink:blue,[15,15,0,0],ink,4)
-   mono(day+' '+m,0,-54,29,white,'center')
-   big(v,0,46,53,ink,'center',w-25)
-  })
-  hit('Release '+v+' on '+day+' '+m,xx-w*.49,yy-100,w*.98,199,'version'+i)
+  const [x,y]=rowSpot(i),w=attr(174,187),selected=i===focus
+  if(!baton?.cards)releaseCard(i,x,y-selected*14,selected?-.09:(i%2?1:-1)*.037,pop(t,i*.12,.4),1,selected)
+  hit('Release '+v+' on '+Number(d.slice(-2))+' '+months[+d.slice(5,7)-1],x-w*.49,y-100,w*.98,199,'version'+i)
  })
 
  const when=['July','July','August','August','August','September','December','December'][focus]
@@ -875,25 +925,42 @@ function stayed(t){
  copy(caption,W/2,attr(722,1080),attr(55,44),ink,'center',W-110,610)
  button('Try the stipend check',W/2,attr(819,1213),460,blue,white,'filter')
 }
+const briefSpot=i=>attr([[194,210],[551,167],[1020,153],[1396,219],[218,693],[615,743],[1014,718],[1382,671]],
+ [[207,209],[651,241],[203,416],[666,447],[205,1003],[683,1001],[237,1227],[631,1232]])[i]
+const briefTurn=(rand=>data.ideas.map(()=>(rand()-.5)*.37))(seeded(391))
+// A release travels here from the August row, then turns over to show a brief.
+function turnCard(i,t,p=1){
+ const g=glide(between(p,i*.045,.62)),turn=still?between(p,.5+i*.035,.2):between(t,.03+i*.185,.24)
+ const [x,y]=rowSpot(i),[bx,by]=briefSpot(i),sx=Math.abs(Math.cos(turn*Math.PI))
+ const xx=lerp(x,bx,g),yy=lerp(y,by,g)-Math.sin(Math.PI*g)*54,lift=1+.09*Math.sin(Math.PI*turn)
+ if(turn<.5){
+  const sel=still?(chapters[index].art==='again'?choice:past?.state[0])??4:7
+  releaseCard(i,xx,yy-(i===sel)*14*(1-g),lerp(i===sel?-.09:(i%2?1:-1)*.037,briefTurn[i],g),lift,sx,i===sel)
+  return
+ }
+ const [at,name]=data.ideas[i],w=attr(327,349),h=attr(162,177)
+ within(xx,yy,briefTurn[i],lift,()=>{
+  c.scale(sx,1)
+  box(-w/2+5,-h/2+9,w,h,'#060928',15)
+  box(-w/2,-h/2,w,h,[lime,white,gold,cyan,orange,pale,'#ff95c6',lime][i],14,ink,4)
+  mono(at,26-w/2,47-h/2,31)
+  path('M105-30H132V-57M105-57L132-30',null,ink,4)
+  big(name,25-w/2,h/2-19,64,ink,'left',w-45)
+ })
+}
 function notebook(t){
- const rand=seeded(391)
- const pos=attr([[194,210],[551,167],[1020,153],[1396,219],[218,693],[615,743],[1014,718],[1382,671]],
- [[207,209],[651,241],[203,416],[666,447],[205,1003],[683,1001],[237,1227],[631,1232]])
- data.ideas.forEach(([at,name],i)=>{
-  const [x,y]=pos[i],r=rand()-.5
-  const q=pop(t,.1+i*.185,.44)
-  within(x,y+(1-q)*55,r*.37,q,()=>{
-    const w=attr(327,349),h=attr(162,177)
-    box(-w/2+5,-h/2+9,w,h,'#060928',15)
-    box(-w/2,-h/2,w,h,[lime,white,gold,cyan,orange,pale,'#ff95c6',lime][i],14,ink,4)
-    mono(at,26-w/2,47-h/2,31)
-    path('M105-30H132V-57M105-57L132-30',null,ink,4)
-    big(name,25-w/2,h/2-19,64,ink,'left',w-45)
-  })
+ data.ideas.forEach(([,name],i)=>{
+  const [x,y]=briefSpot(i)
+  if(!baton?.cards)turnCard(i,t)
   hit('Read the '+name+' brief',x-164,y-77,328,154,'idea'+i)
  })
  if(tall){middle('8 briefs in',688,139,white);middle('76 minutes.',840,165,lime)}
  else middle('8 briefs in 76 minutes.',517,187,white,1380)
+}
+function flySpot(t){
+ const ground=attr(624,995),q=choice===1?1:still?.55:between(t,0,2.8)
+ const v=ground-attr(171,253)-101*Math.sin(Math.PI*q)+55*Math.sin(q*4*Math.PI)
+ return [lerp(attr(143,144),attr(1185,491),q),v+(q===1?255:0),Math.sin(t*6)*.1,q===1?.33:attr(.99,1.12)]
 }
 function habitat(t){
  const ground=attr(624,995),x=attr(1185,491)
@@ -904,8 +971,8 @@ function habitat(t){
     path('M-140 12Q-145-33-93-34C-80-128 68-124 74-36Q143-42 148 12Z',white,ink,5)
   })
  }
- path(tall?'M-5 997Q175 789 542 942T913 902V1618H-5Z':'M-5 592Q620 374 875 553T1610 520V1109H-5Z','#62ae48',ink,6)
- path(tall?'M-3 1091Q536 827 905 999V1610H-3Z':'M-5 523Q567 787 815 633T1605 579V1148H-5Z',lime,ink,6)
+ path(tall?'M-400 1200Q-150 1164-5 997Q175 789 542 942T913 902T1500 930V3400H-400Z':'M-700 760Q-300 695-5 592Q620 374 875 553T1610 520T2300 540V3400H-700Z','#62ae48',ink,6)
+ path(tall?'M-400 1230Q-150 1163-3 1091Q536 827 905 999T1500 1040V3400H-400Z':'M-700 420Q-300 387-5 523Q567 787 815 633T1605 579T2300 600V3400H-700Z',lime,ink,6)
  within(x,ground+70,0,attr(.97,1.04),()=>{
   oval(0,90,267,36,'#85b918')
   box(-159,-132,314,218,paper,10,ink,8)
@@ -929,12 +996,10 @@ function habitat(t){
  if(tall){middle('I also built a home',221,111,ink);middle('for a fruit fly.',364,140,ink)}
  else middle('I also built a home for a fruit fly.',172,126,ink)
  const q=choice===1?1:still?.55:between(t,0,2.8)
- const u=attr(143,144)+(x-attr(143,144))*q
- const v=ground-attr(171,253)-101*Math.sin(Math.PI*q)+55*Math.sin(q*4*Math.PI)
  if(q<1){
   trail(tall?'M-44 699Q177 487 242 699C245 777 24 730 326 545':'M-20 462C250 111 489 465 318 424C176 390 374 207 612 333',ink)
  }
- fly(u,v+(q===1?255:0),Math.sin(t*6)*.1,q===1?.33:attr(.99,1.12),t)
+ if(!baton?.fly)fly(...flySpot(t),t)
  within(attr(382,450),attr(694,1178),-.064,pop(t,.66,.34),()=>{
   box(-297,-51,594,102,paper,17,ink,6)
   big('139,255 simulated neurons',0,22,60,ink,'center',546)
@@ -1000,7 +1065,10 @@ function landscape(t){
    }
   }
  }
- c.imageSmoothingEnabled=false;c.drawImage(scenery,0,0,W,H);c.imageSmoothingEnabled=true
+ c.imageSmoothingEnabled=false;const fill=Math.max(1,view.w/W),low=view.y+view.h
+ for(const [from,x] of [[0,view.cx-W*fill/2-1200],[width-1,view.cx+W*fill/2-1]])c.drawImage(scenery,from,0,1,height,x,low-H*fill,1201,H*fill)
+ c.drawImage(scenery,view.cx-W*fill/2,low-H*fill,W*fill,H*fill);c.imageSmoothingEnabled=true
+ box(view.x-1200,low-3,view.w+2400,2400,'#0e205e')
  if(tall){middle('Five lines of code.',239,110,navy);middle('45 trees.',365,131,navy)}
  else middle('Five lines of code. 45 trees.',185,137,navy)
  button('Change seed  /  '+n,W/2,H-103,407,paper,ink,'seed')
@@ -1162,7 +1230,7 @@ function activity(t){
   const h1=height*totals[j]/Math.max(...totals)*q,h2=height*starts[j]/26*q
   if(active)box(x-dx*.48,y-height-21,dx*.96,height*2+80,'#e1e4fc',13)
   box(x-dx*.33,y-h1,.66*dx,h1,active?blue:'#92a3ff',[7,7,0,0])
-  box(x-dx*.33,y+63,.66*dx,h2,active?orange:'#ffa17c',[0,0,7,7])
+  if(!baton?.slabs)box(x-dx*.33,y+63,.66*dx,h2,active?orange:'#ffa17c',[0,0,7,7])
   mono(tall?months[j][0]:months[j],x,y+43,attr(35,36),ink,'center')
   hit(months[j]+', '+fmt(totals[j])+' contributions, '+starts[j]+' first records',x-dx/2,y-height-15,dx,height*2+98,'month'+j)
  }
@@ -1172,7 +1240,7 @@ function activity(t){
 function ring(x,y,r,t,caption=true){
  const tick=tau/topics
  let j=0
- for(let k=0;k<grouped.length;k++){
+ if(!baton?.slabs)for(let k=0;k<grouped.length;k++){
   const qty=grouped[k][1]
   for(let i=0;i<qty;i++,j++){
    const q=up(t,j*.008,.37)
@@ -1190,7 +1258,7 @@ function ring(x,y,r,t,caption=true){
 }
 function finish(t){
  const x=attr(392,450),y=attr(429,437),r=attr(313,239)
- ring(x,y,r,t)
+ ring(x,y,r,still?t:2)
  hit('Open all 109 projects',x-r,y-r,2*r,2*r,'all')
  const l=attr(826,89),w=attr(647,730),gap=attr(73,71),top=attr(267,780)
  if(tall){
@@ -1221,6 +1289,173 @@ function finish(t){
 }
 scenes.commits=[paper,ink,blue,white,activity]
 scenes.fields=[ink,white,lime,ink,finish]
+// Undated projects grow from the middle. All others leave their month in the chart.
+const slabs=(()=>{
+ const stacked=Array(13).fill(0),list=[]
+ grouped.forEach(([kind],k)=>data.catalog.filter(p=>p.kind===kind).forEach(p=>list.push({k,month:p.month,n:stacked[p.month]++})))
+ return list
+})()
+const moves={
+ // The computer on the cover is the one he texts in January.
+ phone:{run(p,a,b){
+  const u=glide(p),[ca,cb,[x,y]]=match([attr(171,213),attr(549,1149),-.18,attr(.735,.88)],[attr(350,450),attr(596,684),-.07,attr(.94,1.08)],u)
+  a({cam:ca});b({cam:cb,clip:iris(x,y,reach(x,y)*glide(between(p,.04,.96)))})
+ }},
+ // The reply is lime, and so is February.
+ trace:{run(p,a,b){unfold(p,a,b,[attr(1067,450),attr(651,1163),0,596,112,50],lime)}},
+ // The next page prints out of the top, torn edge first.
+ receipt:{run(p,a,b){
+  const u=glide(p),edge=view.y-30+(view.h+60)*u,step=attr(31,30),points=[[view.x-60,view.y-99]]
+  for(let i=0,x=view.x-60;x<view.x+view.w+90;x+=step,i++)points.push([x,edge+(i%2?17:0)])
+  points.push([view.x+view.w+90,view.y-99])
+  a({cam:pan(0,view.h*u)});b({cam:pan(0,-view.h*(1-u)),clip:shape(points)})
+ }},
+ // The receipt is the sheet of paper April starts on.
+ hunt:{run(p,a,b){const s=attr(1,1.04);unfold(p,a,b,[W/2,attr(433,658),-.055,680*s,760*s,2],paper,1.3)}},
+ // The lime label on the one real opening becomes the release folder.
+ launch:{run(p,a,b){
+  const u=glide(p),[ca,cb,[x,y]]=match([attr(1037,566),attr(649,974),-.106,.52],[attr(1156,450),attr(478,794),-.1,attr(1,.925)],u)
+  a({cam:ca});b({cam:cb,clip:iris(x,y,reach(x,y)*glide(between(p,.05,.95)))})
+ }},
+ // A sheet leaves the folder and turns into the staff badge.
+ role:{lead:.26,dur:.82,run(p,a,b){
+  const fall=clamp(p/.8)**2.3,u=glide(p)
+  a({cam:pan(0,view.h*1.12*fall).multiply(push(attr(1156,450),attr(430,747),1).multiply(spot([0,0,.16*fall])))})
+  baton={badge:u,size:up(p,0,.26),wave:between(p,.5,.5)}
+  b({ground:false});baton=null
+ }},
+ // The voice printed on the badge is the sound of July.
+ voice:{dur:.78,run(p,a,b){
+  const u=glide(p),[ca,cb,[x,y]]=match([attr(1043,658),attr(526,714),-.086,attr(319,288)/(W-120)],[W/2,attr(416,728),0,1],u)
+  a({cam:ca});b({cam:cb,clip:iris(x,y,reach(x,y)*glide(between(p,.06,.86)))})
+ }},
+ // Loud, louder, page. The bars grow from the last word back to the first.
+ again:{dur:.8,run(p,a,b){
+  const n=wordShape.length,w=(W-120)/n,y=attr(416,728),side=60-view.x
+  a({cam:push(W/2,y,1+.05*glide(p))})
+  b({cam:pan(0,46*(1-ease(p))),byline:true,clip(){
+   c.beginPath()
+   for(let j=0;j<n;j++){
+    const g=glide(between(p,.42*(1-j/(n-1)),.58))
+    if(!g)continue
+    const h=view.h*2.1*g**1.7,x=60+j*w,more=side*g**3
+    c.rect(x-(j?0:more),y-h/2,w*lerp(.55,1.08,g)+(j&&j<n-1?0:more),h)
+   }
+  }})
+ }},
+ // Eight releases leave the row and turn over into eight briefs.
+ briefs:{lead:.3,dur:.86,run(p,a,b,ta,tb){
+  const x=attr(1409,730),y=attr(484,806)
+  baton={cards:true}
+  a({cam:push(W/2,H/2,1+.06*glide(p))})
+  b({clip:iris(x,y,reach(x,y)*glide(between(p,.02,.78))),byline:true});baton=null
+  data.ideas.forEach((_,i)=>turnCard(i,tb,p))
+ }},
+ // The camera follows the fly out of the notes and into its garden.
+ fly:{lead:.46,dur:1,run(p,a,b,ta,tb){
+  const u=glide(p),dx=view.w*(1-u),edge=view.x+dx
+  a({cam:pan(-view.w*u,0)})
+  baton={fly:true}
+  b({cam:pan(dx,0),clip:shape([[edge,view.y-9],[view.x+view.w+9,view.y-9],[view.x+view.w+9,view.y+view.h+9],[edge,view.y+view.h+9]])});baton=null
+  const [x,y,turn,s]=flySpot(tb),arc=Math.sin(Math.PI*p)
+  fly(lerp(view.x-230,x,p)+arc*view.w*.5,lerp(attr(610,900),y,ease(p))-arc*30,turn-.12*arc,s*(1+.35*arc),Math.max(ta,p))
+ }},
+ // Tilt down. The meadow is already the colour of the next scene.
+ pad:{run(p,a,b){
+  const u=glide(p)
+  a({cam:pan(0,-view.h*u),byline:p<.5})
+  b({cam:pan(0,view.h*(1-u)),ground:p>=1,byline:p>=.5})
+ }},
+ // Into the laptop screen.
+ tuning:{run(p,a,b){
+  const u=glide(p),x=attr(1046,602),y=attr(508,804),w=764*attr(.946,.525),h=474*attr(.946,.525)
+  const m=blend([x,y,0,1],[view.cx,view.cy,0,Math.max(view.w/w,view.h/h)*1.04],u)
+  a({cam:spot(m).multiply(pan(-x,-y)),byline:p<.5})
+  const glass=outline(m,w,h,17)
+  fade(between(p,.34,.24),()=>{c.save();glass();c.fillStyle=blue;c.fill();c.restore()})
+  b({alpha:between(p,.56,.2),clip:glass,ground:p>=1,byline:p>=.5,cam:push(view.cx,view.cy,lerp(.72,1,u))})
+ }},
+ // The better score runs off the end of its scale, then opens the next page.
+ meet:{run(p,a,b){
+  const x=attr(351,224),y=attr(650,1026),w=(W-2*attr(137,74)-attr(482,312))*.752
+  const run=glide(between(p,0,.6)),open=glide(between(p,.3,.7))
+  const l=lerp(x,view.x-12,run**1.6),r=lerp(x+w,view.x+view.w+12,run),top=lerp(y-23,view.y-12,open),low=lerp(y+23,view.y+view.h+12,open)
+  const band=()=>{c.beginPath();c.roundRect(l,top,r-l,low-top,24*(1-run))}
+  a();c.fillStyle=tint(lime,gold,between(p,.1,.4));band();c.fill()
+  b({clip:band,ground:p>=1,alpha:between(p,.36,.14),cam:push(view.cx,y,lerp(.86,1,ease(between(p,.3,.7))))})
+ }},
+ // Through the window behind the call.
+ forest:{lead:.32,dur:.92,run(p,a,b){
+  const s=attr(.97,.94),turn=-.038,wx=224.5*s,wy=-89*s
+  const x=attr(1104,450)+wx*Math.cos(turn)-wy*Math.sin(turn),y=attr(424,830)+wx*Math.sin(turn)+wy*Math.cos(turn)
+  const w=153*s,h=180*s,k=Math.max(view.w/w,view.h/h)*1.03,u=glide(p),m=blend([x,y,turn,1],[view.cx,view.cy,0,k],u)
+  a({cam:spot(m).multiply(spot([x,y,turn]).inverse()),byline:p<.5})
+  b({alpha:between(p,.05,.3),clip:outline(m,w,h,1),cam:spot([m[0],m[1],m[2],m[3]/k*lerp(Math.max(w*k/view.w,h*k/view.h),1,u)]).multiply(pan(-view.cx,-view.cy)),byline:p>=.5})
+  fade(1-between(p,.42,.3),()=>within(...m,()=>{line(-2*s,-h/2,-2*s,h/2,ink,6*s);line(-w/2,6*s,w/2,6*s,ink,6*s)}))
+ }},
+ // Pull back. The forest was on the computer's screen.
+ agent:{lead:.3,dur:.98,run(p,a,b,ta,tb){
+  const seat=agentSpot(tb),face=spot(seat).multiply(pan(-8,-37.5)),end=[face.e,face.f,seat[2],seat[3]]
+  const k=Math.max(view.w/228,view.h/161),u=glide(p),m=blend([view.cx,view.cy,0,k],end,u)
+  b({cam:spot(m).multiply(spot(end).inverse()),byline:p>=.5})
+  a({alpha:1-between(p,.88,.12),clip:outline(m,228,161,16),cam:spot([m[0],m[1],m[2],m[3]/k*lerp(1,Math.max(228*k/view.w,161*k/view.h),u)]).multiply(pan(-view.cx,-view.cy)),byline:p<.5})
+ }},
+ // The paper plane drags the clean page in behind it.
+ commits:{lead:.3,dur:.86,run(p,a,b){
+  const u=glide(p),lean=view.h*.2,x=lerp(view.x-460,view.x+view.w+460,u)
+  const at=y=>x+lean*(.5-(y-view.y)/view.h)*2-130
+  a({cam:pan(90*u,0)})
+  b({cam:pan(-130*(1-u),0),clip:shape([[view.x-9,view.y-9],[at(view.y),view.y-9],[at(view.y+view.h),view.y+view.h+9],[view.x-9,view.y+view.h+9]])})
+  const y=lerp(view.y+view.h*.72,view.y+view.h*.3,u)
+  plane(x-attr(20,30),y,-.1-.25*Math.sin(Math.PI*u),attr(1.5,1.35))
+ }},
+ // Each project in the monthly bars flies to its own place in the ring.
+ fields:{lead:.22,dur:1.05,run(p,a,b){
+  const x=attr(392,450),y=attr(429,437),r=attr(313,239)
+  baton={slabs:true}
+  a({cam:push(x,y,1+.06*glide(p))})
+  b({clip:iris(x,y,reach(x,y)*glide(between(p,.06,.74)))});baton=null
+  const width=attr(1392,800),dx=width/12,left=(W-width)/2,floor=attr(461,753)+63,each=attr(202,241)/26
+  const sel=still?(chapters[index].art==='commits'?choice:past?.state[0])??9:8
+  slabs.forEach(({k,month,n},j)=>{
+   const g=glide(between(p,.34*j/topics,.62)),angle=tau/topics*(j+.5)-Math.PI/2,far=r*.86+(k===6?10:0)
+   const tx=x+Math.cos(angle)*far,ty=y+Math.sin(angle)*far,flat=Math.atan(Math.tan(angle)),swing=Math.sin(Math.PI*g)*attr(74,52)
+   const sx=month?left+dx*(month-.5):x,sy=month?floor+each*(n+.5):y
+   within(lerp(sx,tx,g),lerp(sy,ty,g)-swing,flat*g,month?1:g,()=>{
+    const w=lerp(.66*dx,.25*r,g),h=lerp(each+.7,.034*r,g)
+    box(-w/2,-h/2,w,h,tint(month===sel+1?orange:'#ffa17c',palette[k],clamp(g*1.4)),r*.012*g)
+   })
+  })
+ }},
+ // The ring rolls across and the card builds itself around it.
+ card:{lead:.32,dur:.9,run(p,a,b){
+  const k=cardSpot(),o=k.transformPoint(new DOMPoint(attr(1344,721),attr(321,580))),u=glide(p)
+  const [ca,cb,[x,y]]=match([attr(392,450),attr(429,437),0,attr(313,239)],[o.x,o.y,0,attr(190,202)*k.a],u)
+  a({cam:ca});b({cam:cb,clip:iris(x,y,reach(x,y)*glide(between(p,.05,.9)))})
+ }}
+}
+const leadOf=i=>moves[chapters[i].art].lead??.27,lengthOfMove=i=>moves[chapters[i].art].dur??.72
+function handover(i,p,ta,tb){
+ const paint=(k,t,words)=>Object.assign(options=>layer(k,t,{words,...options}),{i:k})
+ moves[chapters[i].art].run(p,paint(i-1,ta,1-between(p,.06,.22)),paint(i,tb,between(p,.7,.28)),ta,tb)
+}
+// A jump across months slides in the direction of travel.
+function slide(from,to,p,ta,tb){
+ const u=glide(p),d=to>from?1:-1,x=view.x+(d>0?view.w*(1-u):0),w=d>0?view.w*u:view.w*u
+ layer(from,ta,{cam:pan(-d*view.w*u*.35,0)})
+ layer(to,tb,{cam:pan(d*view.w*(1-u),0),clip:shape([[x,view.y-9],[x+w,view.y-9],[x+w,view.y+view.h+9],[x,view.y+view.h+9]])})
+}
+// The picture at one moment of the story.
+function frame(time,canvas,resting){
+ aim(canvas);controls=[]
+ still=resting;beat=still?0:(pulse[Math.floor(30*time)]||0)/255
+ if(!resting)for(const i of [index,index+1]){
+  if(i<1||i>last)continue
+  const p=(time-chapters[i].at+leadOf(i))/lengthOfMove(i)
+  if(p>0&&p<1)return handover(i,p,time-chapters[i-1].at,Math.max(0,time-chapters[i].at))
+ }
+ layer(index,resting?lengthOf(index)-.08:Math.max(0,time-chapters[index].at))
+}
 function saveCharts(){
  const sheet=document.createElement('canvas')
  sheet.width=1350;sheet.height=1688
@@ -1437,10 +1672,13 @@ function nav(){
  if(archive){lastMaterial='archive';document.body.style.setProperty('--back',blue)}
 }
 function fit(){
- const w=film.clientWidth,h=film.clientHeight
- if(!w||!h)return
- const r=Math.min(2.5,Math.max(1.4,window.devicePixelRatio),2560/Math.max(w,h))
- const a=Math.round(w*r),b=Math.round(h*r)
+ const inner=hero.getBoundingClientRect(),outer=(document.body.classList.contains('chat')?stage:document.body).getBoundingClientRect()
+ if(!inner.width||!inner.height)return
+ const x=inner.left-outer.left,y=inner.top-outer.top
+ if(!capture)film.style.cssText='left:'+-x+'px;top:'+-y+'px;width:'+outer.width+'px;height:'+outer.height+'px'
+ const r=Math.min(2.5,Math.max(1.4,window.devicePixelRatio),2700/Math.max(outer.width,outer.height))
+ const a=Math.round(outer.width*r),b=Math.round(outer.height*r)
+ area=capture?null:{x:x*r,y:y*r,w:inner.width*r,h:inner.height*r}
  if(film.width!==a||film.height!==b){film.width=a;film.height=b}
  render()
 }
@@ -1461,16 +1699,45 @@ function syncActions(){
  $('#actions').replaceChildren(...list)
  if(focused)list.find(b=>b.dataset.action===focused)?.focus({preventScroll:true})
 }
+function dress(item){
+ if(capture||lastMaterial===item.art)return
+ lastMaterial=item.art
+ const [bg,fg,accent,onColor]=scenes[item.art]
+ for(const [k,v] of Object.entries({'--bg':bg,'--fg':fg,'--action':accent,'--onAction':onColor}))stage.style.setProperty(k,v)
+ document.body.style.setProperty('--back',bg)
+ $('meta[name=theme-color]').content=bg
+}
 function render(){
  if(!loaded||!lib.hidden)return
- const time=position-nowPlaying().at
- const resting=manual||reduced.matches
- const t=resting?lengthOf(index)-.08:Math.max(0,time)
- draw(nowPlaying(),t,film,resting)
+ dress(nowPlaying())
+ if(move){
+  // Tapping through uses the same handovers, a little faster. The new scene
+  // is already live, so its buttons work straight away.
+  aim(film);controls=[];still=true;beat=0
+  const p=lerp(.17,1,clamp((performance.now()-move.start)/move.time)),i=Math.max(move.from,index),rest=k=>lengthOf(k)-.08
+  if(Math.abs(move.from-index)===1)handover(i,index===i?p:1-p,rest(i-1),rest(i))
+  else slide(move.from,index,p,rest(move.from),rest(index))
+ }else frame(position,film,manual||reduced.matches)
  syncActions()
 }
+let move=null,moving=0
+function settle(){
+ cancelAnimationFrame(moving);move=past=null
+ delete stage.dataset.moving
+}
+function travel(from,state){
+ past={index:from,state}
+ move={from,start:performance.now(),time:Math.abs(from-index)===1?Math.min(620,lengthOfMove(Math.max(from,index))*650):430}
+ stage.dataset.moving=''
+ const next=()=>{
+  if(performance.now()-move.start>=move.time)settle()
+  else moving=requestAnimationFrame(next)
+  render()
+ }
+ moving=requestAnimationFrame(next)
+}
 function show(i){
- cancelAnimationFrame(anim)
+ cancelAnimationFrame(anim);settle()
  index=clamp(i,0,last);choice=null;padXY=null;dust=0;dustTarget=0;padDragClick=false
  const item=nowPlaying()
  lib.hidden=true
@@ -1480,10 +1747,13 @@ function show(i){
  film.setAttribute('aria-label',item.title+' '+item.note)
  nav()
 }
-function go(i){
+function go(i,smooth=false){
+ const from=index,state=[choice,padXY,dust],travels=smooth&&loaded&&lib.hidden&&i!==from&&!reduced.matches
  const restoreFocus=!lib.hidden&&lib.contains(document.activeElement)
  pause();hush();closeNotes(false);manual=true
- position=chapters[i].at;show(i);render()
+ position=chapters[i].at;show(i)
+ if(travels)travel(from,state)
+ render()
  if(restoreFocus)(archiveReturn?.isConnected&&!archiveReturn.closest('[hidden]')?archiveReturn:projectsButton).focus({preventScroll:true})
 }
 function pause(){
@@ -1510,13 +1780,13 @@ function play(){
  if(playing){pause();return}
  if((index===last&&manual)||position>=duration)go(0)
  if(!lib.hidden)go(index)
- choice=null;manual=false;playing=true
+ settle();choice=null;manual=false;playing=true
  started=performance.now()-position*1000
  nav();syncMusic();raf=requestAnimationFrame(tick)
 }
 function library(field=''){
   if(lib.hidden)archiveReturn=drawer.hidden?document.activeElement:focusBack
-  pause();hush();closeNotes(false)
+  settle();pause();hush();closeNotes(false)
   lib.hidden=false
   $('#search').value=''
   $('#category').value=field
@@ -1576,11 +1846,11 @@ function closeNotes(restore=true){
 }
 function step(delta){
  if(!lib.hidden){go(index);return}
- go(clamp(index+delta,0,last))
+ go(clamp(index+delta,0,last),true)
 }
 function activate(key){
  if(suppressClick||!drawer.hidden||!lib.hidden)return
- pause()
+ settle();pause()
  const n=Number(key.match(/\d+$/)?.[0])
  feedback(key)
  if(key==='all')return library()
@@ -1606,7 +1876,7 @@ function activate(key){
    trace:['5, 3, 1','5, 1, 3','1, 5, 3','1, 3, 5'][choice],
    again:data.after[choice]?.join(' '),launch:fmt(cumulative[choice]||0)+' stars',
    agent:choice===1?'Approved in the demo.':'Denied in the demo.',
-   commits:months[choice]+', '+fmt(totals[choice])+' contributions, '+starts[choice]+' projects first logged.',
+   commits:months[choice]+', '+fmt(totals[choice]||0)+' contributions, '+starts[choice]+' projects first logged.',
    forest:'Seed '+choice,fly:choice?'The fly landed at home.':'The fly took off.'
  }[nowPlaying().art]
  if(msg)$('#caption').textContent=msg
@@ -1679,12 +1949,12 @@ months.forEach((name,i)=>{
  b.setAttribute('aria-label',name+' 2026')
  b.title=name+' · '+chapters[startOfMonth(i+1)].title
  b.innerHTML=name[0]+'<span>'+name.slice(1)+'</span>'
- b.onclick=()=>go(startOfMonth(i+1));years.append(b)
+ b.onclick=()=>go(startOfMonth(i+1),true);years.append(b)
 })
 playButton.onclick=play
 toggleAudioIcon();show(0)
 const observer=new ResizeObserver(fit)
-observer.observe(film)
+observer.observe(hero);observer.observe(document.body)
 ready.then(()=>{loaded=true;fit();stage.dataset.ready='true'}).catch(()=>say('Could not load the artwork. Reload to try again.'))
 /* CAPTURE */
 const fieldChoices=document.createElement('optgroup')
@@ -1700,10 +1970,10 @@ $('#category').value=''
 $('#category').onchange=updateRows
 $('#search').oninput=updateRows
 $('#clear').onclick=()=>library()
-$('#home').onclick=()=>go(0)
-storyButton.onclick=()=>go(index>=startCharts&&lib.hidden?0:index)
+$('#home').onclick=()=>go(0,true)
+storyButton.onclick=()=>go(index>=startCharts&&lib.hidden?0:index,true)
 projectsButton.onclick=()=>library()
-chartsButton.onclick=()=>go(index>=startCharts&&index<last&&lib.hidden?index+1:startCharts)
+chartsButton.onclick=()=>go(index>=startCharts&&index<last&&lib.hidden?index+1:startCharts,true)
 sound.onclick=()=>{muted=!muted;if(muted)hush();toggleAudioIcon();syncMusic()}
 $('#why').onclick=()=>showNotes()
 $('#prev').onclick=()=>step(-1)
@@ -1755,7 +2025,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,select,textarea')||!lib.hidden)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
    e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
- }else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:last)}
+ }else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:last,true)}
  else if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();play()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();hush()}})

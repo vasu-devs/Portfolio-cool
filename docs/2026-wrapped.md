@@ -6,6 +6,8 @@ The 67.5-second story lives at `/2026-wrapped`. The project map stays at `/2026`
 
 Play the year with sound, jump to any month or step through 19 scenes. Tap the artwork during playback to pause. Use the arrows, swipe or press the left and right keys to move between scenes. Home goes to the cover, End opens the share card and Escape closes a panel. The date above the scene opens context, sources and project links. The story respects reduced motion.
 
+Each change of scene is carried by something already on screen. The cover’s computer becomes January’s, a chat bubble opens into February, eight releases turn over into eight briefs, and every project in the monthly chart flies to its place in the ring. Moving one scene at a time uses the same handover in either direction. Jumping across months slides. The next scene’s buttons work as soon as it is chosen, and reduced motion changes scenes instantly. The picture fills the window behind the controls.
+
 The computer on the cover ties the year together. In January, Vasu asks it for a screenshot through GhostSync. In December, the computer asks him to approve a command through AgentChat. In between, a job search becomes a public launch. Vasu joins a voice AI team, trains a speech model and builds a habitat for a simulated fruit fly.
 
 - In February, step through the array in either direction.
@@ -40,6 +42,8 @@ The keyboard recordings come from the portfolio’s copy of Keyboard Soundpack #
 In July, “Ship the release” plays once at its original pace. The last word lands as “release” lights up. The recording is the closing phrase of Svara’s public synthetic benchmark, `bench/corpus/sample-long.wav`. Tapping a word replays the phrase with extra emphasis on the selected word. The 93 waveform bars measure the sample, with 31 bars per word. The July scene is separate from the training and evaluation in October.
 
 ## Maintaining the page
+
+The handovers live in `moves`, one entry per incoming scene, with its length and how long before the cut it starts. Chapter times and sound cues do not depend on them. `match` keeps one object in the same place in two scenes, so its two positions must follow any change to that object’s layout.
 
 The static entry point is `public/2026-wrapped/index.html`. It contains the typefaces, GSAP easing functions, illustrations, public snapshot, chapter timings, interactive controls and share-card renderer. The soundtrack and social image are adjacent files. Update their ten-character SHA-256 URL suffixes whenever they change. Keep project URLs absolute so shared copies work offline and at the path without a trailing slash.
 
